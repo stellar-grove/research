@@ -1,6 +1,6 @@
 {
  "site": "https://research.stellargrove.com",
- "updated": "2026-11-24",
+ "updated": "2026-12-01",
  "sections": [
   {
    "key": "econ",
@@ -112,7 +112,7 @@
    "summary": "Merging Ardent and Brio would raise their prices about 7.1% and 8.2%. The standard simulation recovers that within 0.01 points, but only with properly instrumented demand: naive OLS demand predicts 8%/9%.",
    "date": "2026-11-21",
    "url": "/econ/merger_sim/",
-   "simulated": false,
+   "simulated": true,
    "group": "",
    "kind": "analysis"
   },
