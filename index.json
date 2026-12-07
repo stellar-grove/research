@@ -1,6 +1,6 @@
 {
  "site": "https://research.stellargrove.com",
- "updated": "2026-12-02",
+ "updated": "2026-12-07",
  "sections": [
   {
    "key": "econ",
@@ -43,6 +43,22 @@
    "kind": "analysis",
    "layout": "list",
    "accent": "#A54A28"
+  },
+  {
+   "key": "ops",
+   "label": "Operations Research",
+   "blurb": "Simulated businesses: pricing, routing, queues and dispatch, each behind a live prototype.",
+   "kind": "analysis",
+   "layout": "list",
+   "accent": "#1D5B92"
+  },
+  {
+   "key": "biosci",
+   "label": "Lab Science",
+   "blurb": "Simulated assays: dose-response fitting, plate quality, growth and qPCR.",
+   "kind": "analysis",
+   "layout": "list",
+   "accent": "#1F6F3D"
   }
  ],
  "pages": [
@@ -722,6 +738,126 @@
    "summary": "Calloway Bay's main campus runs at 78% occupancy in a normal week, but its medicine floors run at 94%. A respiratory surge is the hardest week: the median peak reaches 88% and the main ED spends 58 h on diversion. Continuous monitoring…",
    "date": "2026-11-23",
    "url": "/hospital/command_center/",
+   "simulated": true,
+   "group": "",
+   "kind": "analysis"
+  },
+  {
+   "section": "ops",
+   "title": "Sew to order or build ahead? Planning a denim plant's capacity",
+   "summary": "With the plant running at 101% of its actual output, sewing only to order leaves customers waiting 3.7 days on average and loses 2,120 pairs to cancellations over the season. Using spare days to build stock toward a capacity-aware forecast…",
+   "date": "2026-12-01",
+   "url": "/ops/apparel_capacity/",
+   "simulated": true,
+   "group": "",
+   "kind": "analysis"
+  },
+  {
+   "section": "ops",
+   "title": "Which product, which plant, which channel? Allocating a whole apparel line",
+   "summary": "Across nine categories, three plants and seven channels, allocating by margin instead of first come, first served adds $692K a year of contribution (1.8%) on the same demand and the same plants. A wholesale partner costs $357K a year even…",
+   "date": "2026-12-01",
+   "url": "/ops/apparel_network/",
+   "simulated": true,
+   "group": "",
+   "kind": "analysis"
+  },
+  {
+   "section": "ops",
+   "title": "Who buys what next? Lifetime value and next-best product",
+   "summary": "Emailing each customer their most likely next category earns $6,292 per 1,000 customers over the holdout, against $5,479 for a blanket best-seller email: 15% more from the same send. Year-one history predicts year two with a mean miss of…",
+   "date": "2026-12-01",
+   "url": "/ops/clv_next/",
+   "simulated": true,
+   "group": "",
+   "kind": "analysis"
+  },
+  {
+   "section": "ops",
+   "title": "Field-service dispatch: greedy vs batch-optimal",
+   "summary": "Holding calls for a few minutes and matching them to technicians all at once beats sending each call to whoever can get there first. On a 62-call day, batch-optimal dispatch gets to 99% of emergencies within 90 minutes vs 80% for greedy…",
+   "date": "2026-12-01",
+   "url": "/ops/dispatch_assign/",
+   "simulated": true,
+   "group": "",
+   "kind": "analysis"
+  },
+  {
+   "section": "ops",
+   "title": "Restaurant line: where the Saturday rush breaks",
+   "summary": "At the 7:30 pm peak the cold station runs at 94% of capacity, and that's where tickets back up: the 90th-percentile ticket takes 20.1 minutes over the night and 15% of tickets pass the 18-minute mark. One more cold cook cuts the 90th…",
+   "date": "2026-12-01",
+   "url": "/ops/kitchen_queue/",
+   "simulated": true,
+   "group": "",
+   "kind": "analysis"
+  },
+  {
+   "section": "ops",
+   "title": "How deep to discount? Markdown depth by style",
+   "summary": "Clearing 40 aged styles in 6 weeks, depth chosen per style from its own promotion history recovers $1.06M against $805K for tag tiers: $255K more (31.7%), closing 94% of the gap to a perfect-knowledge oracle. It cuts the discount on 40 of…",
+   "date": "2026-12-01",
+   "url": "/ops/markdown_depth/",
+   "simulated": true,
+   "group": "",
+   "kind": "analysis"
+  },
+  {
+   "section": "ops",
+   "title": "Warehouse picking: routes, slotting and batching",
+   "summary": "For a 10-line pick list the best simple rule is Largest gap; for 45 lines it's S-shape, with the switch at about 45 lines. A computed route saves a further 4% at 10 lines. Putting fast movers near pack-out (ABC slotting) cuts walking 34%…",
+   "date": "2026-12-01",
+   "url": "/ops/pick_routing/",
+   "simulated": true,
+   "group": "",
+   "kind": "analysis"
+  },
+  {
+   "section": "ops",
+   "title": "Catching a defect at the line: a factory-to-customer quality loop",
+   "summary": "A seat-seam machine on line 3 starts drifting on day 30. Control charts on the in-line measurement catch it on day 36; returns joined to the factory name the line and operation on day 52; the storefront's own return data rises above its…",
+   "date": "2026-12-01",
+   "url": "/ops/quality_loop/",
+   "simulated": true,
+   "group": "",
+   "kind": "analysis"
+  },
+  {
+   "section": "ops",
+   "title": "Forecasting a big-box launch: new pack sizes and a seasonal flavour",
+   "summary": "Over a 26-week launch in 1,800 stores, forecasting from analogues and updating as sales arrive cuts forecast error from 25% to 8% and lifts fill rate from 85.8% to 98.8%. Lost margin, carrying cost and seasonal write-offs fall from $142K…",
+   "date": "2026-12-02",
+   "url": "/ops/retail_forecast/",
+   "simulated": true,
+   "group": "",
+   "kind": "analysis"
+  },
+  {
+   "section": "ops",
+   "title": "Which size in the other fit? A cross-fit size recommender",
+   "summary": "Ordering the size they wear in another fit, 33% of customers keep their first pair in a new fit. A recommender that learns how each fit runs from 1,200 kept pairs raises that to 87% (best possible 99%), cutting fit returns on cross-fit…",
+   "date": "2026-12-01",
+   "url": "/ops/size_fit/",
+   "simulated": true,
+   "group": "",
+   "kind": "analysis"
+  },
+  {
+   "section": "ops",
+   "title": "Self-storage pricing: street rates and rate increases",
+   "summary": "Re-pricing Tidewater's 26 size categories to their revenue-maximising street rates would add $26,130 a year (2.0% of rent margin) while occupancy moves from 91% to 90%. The largest share of the gain is at Route 3 Commons, where the fullest…",
+   "date": "2026-12-01",
+   "url": "/ops/storage_pricing/",
+   "simulated": true,
+   "group": "",
+   "kind": "analysis"
+  },
+  {
+   "section": "biosci",
+   "title": "Plate assays: EC50 precision, quality and edge effects",
+   "summary": "Per well, extra doses and extra replicates buy about the same precision (ten doses once: 1.49-fold 95% interval on EC50; six in duplicate: 1.53-fold), but single-replicate intervals are overconfident. A dose range that misses the EC50 is…",
+   "date": "2026-12-01",
+   "url": "/biosci/assay_fitting/",
    "simulated": true,
    "group": "",
    "kind": "analysis"
