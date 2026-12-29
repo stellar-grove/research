@@ -186,8 +186,9 @@ body{margin:0;background:#fff;color:#0D1C24;font-family:'Montserrat',system-ui,-
 </style>
 <div class="sg-study">
 <header class="sg-hero"><p class="sg-kicker">Stellar Grove · Concrete Mathematical Modelling</p><h2 class="sg-title">Three traffic laws, one data set</h2><p class="sg-question">Several speed-density laws look plausible. Can the data tell them apart, and does the choice matter?</p></header>
-<p class="sg-note">Chapter 4 · Validation: accept, improve, or reject. A worked example rebuilt from the chapter's topic in Mike Mesterton-Gibbons, *A Concrete Approach to Mathematical Modelling*; the scenario and numbers are our own illustration, not the book's text. The detector data on this page are simulated from Greenberg's law with known parameters, so the methods can be checked against the truth (see the table at the end).</p>
+<p class="sg-note">Chapter 4 · Validation: accept, improve, or reject. A worked example rebuilt from the chapter's topic in Mike Mesterton-Gibbons, <em>A Concrete Approach to Mathematical Modelling</em>; the scenario and numbers are our own illustration, not the book's text. The detector data on this page are simulated from Greenberg's law with known parameters, so the methods can be checked against the truth (see the table at the end).</p>
 <p class="sg-headline"><strong>Headline:</strong> All three laws track the data closely (R² 0.91–0.99), yet AIC picks <strong>Greenberg</strong> decisively (weight 1.00), and residual patterns rule out the straight line. The choice matters: predicted lane capacity ranges from <strong>1,442 to 1,693</strong> vehicles an hour.</p>
+
 <ul class="sg-tiles"><li class="sg-tile"><div class="sg-tile-in"><span class="sg-tile-value">1.00</span><span class="sg-tile-label">Akaike weight for Greenberg</span></div></li><li class="sg-tile"><div class="sg-tile-in"><span class="sg-tile-value">1,442–1,693</span><span class="sg-tile-label">capacity predicted by the three laws (veh/h)</span></div></li><li class="sg-tile"><div class="sg-tile-in"><span class="sg-tile-value">3/4</span><span class="sg-tile-label">truth checks passed</span></div></li></ul>
 <h3>The problem</h3>
 <p>A loop detector records 120 one-minute readings of traffic density (vehicles per mile) and mean speed. Three classic laws describe how speed falls as density rises. Which one does the evidence support, and would picking the wrong one change the engineering answer (the lane's capacity)?</p>
@@ -219,7 +220,7 @@ body{margin:0;background:#fff;color:#0D1C24;font-family:'Montserrat',system-ui,-
 .sg-study .sgw-grid{stroke:#E6ECEF;stroke-width:1}
 .sg-study .sgw-zero{stroke:#9FB6C6;stroke-width:1}
 .sg-study .sgw-ref{stroke:#4A5E6D;stroke-width:1;stroke-dasharray:3 3}
-.sg-study .sgw-reflabel{font-size:11px;fill:#4A5E6D;font-family:var(--sg-body)}
+.sg-study .sgw-reflabel{font-size:11px;fill:#4A5E6D;font-family:var(--sg-body);paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
 .sg-study .sgw-pt{stroke:#fff;stroke-width:2}
 .sg-study .sgw-hair{stroke:#0D1C24;stroke-width:1;opacity:.45}
 .sg-study .sgw-tip{display:none;position:absolute;top:8px;pointer-events:none;background:#fff;border:1px solid var(--sg-line);
@@ -343,6 +344,7 @@ window.SGW = SGW;
         S('text', {x: M.l - 8, y: sy(v) + 4, 'text-anchor': 'end'}, g).textContent = num(v, cfg.ydecimals !== undefined ? cfg.ydecimals : yt.decimals);
       });
       xt.forEach(function(v){
+        if (bars.length && cfg.xdecimals === 0 && Math.abs(v - Math.round(v)) > 1e-6) return;   // no half-steps between bars
         S('text', {x: sx(v), y: H - M.b + 18, 'text-anchor': 'middle'}, g).textContent = num(v, cfg.xdecimals !== undefined ? cfg.xdecimals : xt.decimals);
       });
       S('text', {x: (M.l + W - M.r) / 2, y: H - 6, 'text-anchor': 'middle', 'class': 'sgw-alabel'}, g).textContent = cfg.xlabel;
@@ -353,13 +355,12 @@ window.SGW = SGW;
       var plot = S('g', {'clip-path': 'url(#' + clipId + ')'}, svg);
       (out.hlines || []).forEach(function(h){
         S('line', {x1: M.l, x2: W - M.r, y1: sy(h.y), y2: sy(h.y), 'class': 'sgw-ref'}, plot);
-        if (h.label) S('text', {x: W - M.r - 4, y: sy(h.y) - 5, 'text-anchor': 'end', 'class': 'sgw-reflabel'}, plot).textContent = h.label;
       });
       (out.vlines || []).forEach(function(v){
         S('line', {x1: sx(v.x), x2: sx(v.x), y1: M.t, y2: H - M.b, 'class': 'sgw-ref'}, plot);
-        if (v.label) S('text', {x: sx(v.x) + 5, y: M.t + 11, 'class': 'sgw-reflabel'}, plot).textContent = v.label;
       });
       var bw = bars.length ? Math.max(2, (sx(x0 + 2 * pad) - sx(x0)) * 0.78 / bars.length - 2) : 0;
+      var tops = [];   // [left, right, top] of every bar
       out.series.forEach(function(s, k){
         var col = SGW.colors[(s.color !== undefined ? s.color : k) % SGW.colors.length];
         if (s.type === 'bar') {
@@ -367,6 +368,7 @@ window.SGW = SGW;
           s.x.forEach(function(v, i){
             if (!isFinite(s.y[i])) return;
             var top = sy(Math.max(0, s.y[i])), base = sy(Math.max(y0, Math.min(0, s.y[i])));
+            tops.push([sx(v) + off - bw / 2, sx(v) + off + bw / 2, top]);
             S('rect', {x: sx(v) + off - bw / 2, y: top, width: bw, height: Math.max(0, base - top), rx: Math.min(3, bw / 3), fill: col}, plot);
           });
         } else if (s.type === 'points') {
@@ -381,6 +383,24 @@ window.SGW = SGW;
           S('path', {d: d, fill: 'none', stroke: col, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-dasharray': s.type === 'dash' ? '6 4' : 'none'}, plot);
         }
       });
+      // Labels go on top of the bars and curves; one that would run into its neighbour drops to the next row.
+      (out.hlines || []).forEach(function(h){
+        if (!h.label) return;
+        var t = S('text', {x: W - M.r - 4, 'text-anchor': 'end', 'class': 'sgw-reflabel'}, plot), y = sy(h.y);
+        t.textContent = h.label;
+        // A bar behind the label pushes it up; a short dash beside it then says which line it names.
+        var left = W - M.r - 4 - t.getComputedTextLength() - 26;
+        tops.forEach(function(b){ if (b[1] > left && b[2] < sy(h.y)) y = Math.min(y, b[2]); });
+        y = Math.max(M.t + 11, y - 5);
+        t.setAttribute('y', y);
+        if (y < sy(h.y) - 5.5) S('line', {x1: left, x2: left + 20, y1: y - 4, y2: y - 4, 'class': 'sgw-ref'}, plot); });
+      var ends = [];
+      (out.vlines || []).filter(function(v){ return v.label; }).sort(function(a, b){ return a.x - b.x; }).forEach(function(v){
+        var row = 0, x = sx(v.x) + 5, t = S('text', {x: x, 'class': 'sgw-reflabel'}, plot);
+        t.textContent = v.label;
+        while (ends[row] > x - 8) row++;
+        ends[row] = x + t.getComputedTextLength();
+        t.setAttribute('y', M.t + 11 + 15 * row); });
       var hair = S('line', {y1: M.t, y2: H - M.b, 'class': 'sgw-hair', visibility: 'hidden'}, svg);
       var hit = S('rect', {x: M.l, y: M.t, width: W - M.l - M.r, height: H - M.t - M.b, fill: 'transparent'}, svg);
       function esc(t){ return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
@@ -432,7 +452,37 @@ window.SGW = SGW;
                              ['Runs test p', I[m][3], '', 3]]};
           }});</script>
 <h3>Key findings</h3>
-<ul class="sg-findings"><li><strong>Fit statistics alone can mislead.</strong> All three have R² above 0.91; the straight line's residuals, though, run in long same-sign stretches (runs test p = 0.000), the signature of a missing curve.</li><li><strong>AIC finds the true law</strong> here: Greenberg gets weight 1.00, and its parameters land near the planted values (c = 17.3, k_j = 227, true 17.2 and 228).</li><li><strong>Tests err at their stated rate.</strong> The runs test flags even the true law here (p = 0.048): at the 5% level it does so in about 1 data set in 20, which is why the truth table below records a fail rather than quietly dropping the check. Judge a model on several diagnostics, not one p-value.</li><li><strong>The decision depends on the choice.</strong> Capacity estimates span 1,442–1,693 veh/h (truth 1,443) because the laws differ most where data are thin: validate in the regime you will use the model for.</li></ul>
+<style>
+.sg-study ul.sg-findings.sgf{grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:.9rem}
+.sg-study ul.sgf>li{background:#fff;border:1px solid var(--sg-line);border-top:4px solid var(--sg-forest);border-radius:10px;
+  padding:1.1rem 1.2rem 1rem;display:flex;flex-direction:column}
+.sg-study ul.sgf>li:nth-child(3n+2){border-top-color:var(--sg-brass)}
+.sg-study ul.sgf>li:nth-child(3n){border-top-color:var(--sg-night)}
+.sg-study ul.sgf>li:last-child:nth-child(odd){grid-column:1/-1}
+.sg-study ul.sgf>li::before{content:none}
+.sg-study ul.sgf>li:hover{border-color:var(--sg-slate);box-shadow:0 10px 24px rgba(6,47,79,.10)}
+.sg-study .sgf .sg-tile-value{font-size:2.3rem;margin:0 0 .2rem}
+.sg-study .sgf-title{font-weight:600;color:var(--sg-ink);line-height:1.4;margin:0 0 .8rem}
+.sg-study .sgf-viz{margin:0 0 .9rem}
+.sg-study .sgf-pips{display:flex;flex-wrap:wrap;gap:5px;max-width:420px}
+.sg-study .sgf-pips i{width:14px;height:14px;border-radius:50%;background:var(--sg-line)}
+.sg-study .sgf-pips.sgf-many{gap:3px;max-width:340px}
+.sg-study .sgf-pips.sgf-many i{width:10px;height:10px}
+.sg-study .sgf-pips i.sgf-on{background:var(--sg-forest)}
+.sg-study .sgf-row{margin:0 0 .5rem;font-size:.8rem;color:var(--sg-muted)}
+.sg-study .sgf-row span{display:flex;justify-content:space-between;gap:.8rem;margin-bottom:.2rem}
+.sg-study .sgf-row b{color:var(--sg-ink);font-weight:600;white-space:nowrap}
+.sg-study .sgf-track{height:12px;background:var(--sg-mist);border-radius:0 4px 4px 0;overflow:hidden}
+.sg-study .sgf-track i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--sg-slate);transform-origin:left}
+.sg-study .sgf-track i.sgf-on{background:var(--sg-forest)}
+.sg-study .sgf-key{font-size:.76rem;color:var(--sg-muted);margin:.45rem 0 0}
+.sg-study .sgf-detail{font-size:.84rem;line-height:1.55;color:var(--sg-muted);margin:auto 0 0;padding-top:.7rem;border-top:1px solid var(--sg-line)}
+.sg-study.sg-js .sgf.sg-reveal .sgf-pips i.sgf-on{background:var(--sg-line);transition:background-color .3s ease calc(var(--p)*1.4s + .4s)}
+.sg-study.sg-js .sgf.sg-reveal.sg-in .sgf-pips i.sgf-on{background:var(--sg-forest)}
+.sg-study.sg-js .sgf.sg-reveal .sgf-track i{transform:scaleX(0);transition:transform 1s cubic-bezier(.2,.7,.2,1) calc(var(--p)*.6s + .4s)}
+.sg-study.sg-js .sgf.sg-reveal.sg-in .sgf-track i{transform:none}
+</style>
+<ul class="sg-findings sgf"><li><span class="sg-tile-value">0.91</span><p class="sgf-title">out of 1 looks like a good fit, yet the straight line has the wrong shape</p><div class="sgf-viz"><div class="sgf-row"><span>Greenshields (straight line)<b>0.91</b></span><div class="sgf-track"><i class="sgf-on" style="width:91.3%;--p:0.00"></i></div></div><div class="sgf-row"><span>Greenberg<b>0.99</b></span><div class="sgf-track"><i style="width:98.6%;--p:0.33"></i></div></div><div class="sgf-row"><span>Underwood<b>0.98</b></span><div class="sgf-track"><i style="width:98.1%;--p:0.67"></i></div></div><p class="sgf-key">R² of each law: 1 is a perfect fit.</p></div><p class="sgf-detail"><strong>Fit statistics alone can mislead.</strong> All three have R² above 0.91; the straight line's residuals, though, run in long same-sign stretches (runs test p = 0.000), the signature of a missing curve.</p></li><li><span class="sg-tile-value">Over 99%</span><p class="sgf-title">of the support goes to Greenberg&#x27;s law, the one the data were made from</p><div class="sgf-viz"><div class="sgf-row"><span>Greenshields<b>0%</b></span><div class="sgf-track"><i style="width:0.0%;--p:0.00"></i></div></div><div class="sgf-row"><span>Greenberg<b>over 99%</b></span><div class="sgf-track"><i class="sgf-on" style="width:100.0%;--p:0.33"></i></div></div><div class="sgf-row"><span>Underwood<b>0%</b></span><div class="sgf-track"><i style="width:0.0%;--p:0.67"></i></div></div><p class="sgf-key">Akaike weight: how the evidence splits between the three.</p></div><p class="sgf-detail"><strong>AIC finds the true law</strong> here: Greenberg gets weight 1.00, and its parameters land near the planted values (c = 17.3, k_j = 227, true 17.2 and 228).</p></li><li><span class="sg-tile-value">1 in 20</span><p class="sgf-title">correct laws get flagged by this test anyway, and it happened here</p><div class="sgf-viz"><div class="sgf-pips" aria-hidden="true"><i class="sgf-on" style="--p:0.00"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><p class="sgf-key">Out of 20 data sets from the true law, about 1 is flagged by chance.</p></div><p class="sgf-detail"><strong>Tests err at their stated rate.</strong> The runs test flags even the true law here (p = 0.048): at the 5% level it does so in about 1 data set in 20, which is why the truth table below records a fail rather than quietly dropping the check. Judge a model on several diagnostics, not one p-value.</p></li><li><span class="sg-tile-value">251</span><p class="sgf-title">vehicles an hour separate the highest and lowest answers</p><div class="sgf-viz"><div class="sgf-row"><span>Greenshields<b>1,693</b></span><div class="sgf-track"><i style="width:84.7%;--p:0.00"></i></div></div><div class="sgf-row"><span>Greenberg<b>1,442</b></span><div class="sgf-track"><i class="sgf-on" style="width:72.1%;--p:0.25"></i></div></div><div class="sgf-row"><span>Underwood<b>1,442</b></span><div class="sgf-track"><i style="width:72.1%;--p:0.50"></i></div></div><div class="sgf-row"><span>Truth<b>1,443</b></span><div class="sgf-track"><i style="width:72.1%;--p:0.75"></i></div></div><p class="sgf-key">Most vehicles an hour one lane can carry.</p></div><p class="sgf-detail"><strong>The decision depends on the choice.</strong> Capacity estimates span 1,442–1,693 veh/h (truth 1,443) because the laws differ most where data are thin: validate in the regime you will use the model for.</p></li></ul>
 <h3>Truth checks</h3>
 <div class="sg-table"><table><thead><tr><th>Check</th><th>Result</th></tr></thead><tbody><tr><td>Best AIC is the true (Greenberg) law</td><td><span class="sg-badge sg-ok">pass</span></td></tr><tr><td class="sg-num">95% interval for c covers 17.2</td><td><span class="sg-badge sg-ok">pass</span></td></tr><tr><td class="sg-num">95% interval for k_j covers 228</td><td><span class="sg-badge sg-ok">pass</span></td></tr><tr><td>Greenberg residuals show no sign runs (p &gt; 0.05)</td><td><span class="sg-badge sg-bad">fail</span></td></tr></tbody></table></div>
 <pre class="sg-code"><code>import numpy as np

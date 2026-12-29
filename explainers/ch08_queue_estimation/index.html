@@ -186,8 +186,9 @@ body{margin:0;background:#fff;color:#0D1C24;font-family:'Montserrat',system-ui,-
 </style>
 <div class="sg-study">
 <header class="sg-hero"><p class="sg-kicker">Stellar Grove · Concrete Mathematical Modelling</p><h2 class="sg-title">How sure is the predicted wait?</h2><p class="sg-question">A day of observations pins down the arrival and service rates fairly well. How precisely does that pin down the wait?</p></header>
-<p class="sg-note">Chapter 8 · Using a model: choice and estimation. A worked example rebuilt from the chapter's topic in Mike Mesterton-Gibbons, *A Concrete Approach to Mathematical Modelling*; the scenario and numbers are our own illustration, not the book's text. The day of observations is simulated from known rates, so the estimates can be checked against the truth.</p>
+<p class="sg-note">Chapter 8 · Using a model: choice and estimation. A worked example rebuilt from the chapter's topic in Mike Mesterton-Gibbons, <em>A Concrete Approach to Mathematical Modelling</em>; the scenario and numbers are our own illustration, not the book's text. The day of observations is simulated from known rates, so the estimates can be checked against the truth.</p>
 <p class="sg-headline"><strong>Headline:</strong> Rates estimated to within about ±16% give a predicted wait of <strong>2.7 minutes</strong>, but the 95% interval runs from <strong>1.4 to 6</strong> minutes: each 1% error in λ moves the wait by <strong>2.4%</strong>, and that multiplier explodes as utilisation nears 1.</p>
+
 <ul class="sg-tiles"><li class="sg-tile"><div class="sg-tile-in"><span class="sg-tile-value">2.7 min</span><span class="sg-tile-label">estimated mean wait (truth 3)</span></div></li><li class="sg-tile"><div class="sg-tile-in"><span class="sg-tile-value">1.4–6</span><span class="sg-tile-label">95% bootstrap interval for the wait (minutes)</span></div></li><li class="sg-tile"><div class="sg-tile-in"><span class="sg-tile-value">0%</span><span class="sg-tile-label">of bootstrap resamples where the estimated queue is unstable</span></div></li></ul>
 <h3>The problem</h3>
 <p>An analyst times one checkout lane for a day: 148 customers, recording the gap since the previous arrival and each service time. The M/M/1 model then predicts the mean wait <span class="sg-im"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>W</mi><mi>q</mi></msub><mo>&#x0003D;</mo><mi>&#x003BB;</mi><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><mi>&#x003BC;</mi><mo stretchy="false">&#x00028;</mo><mi>&#x003BC;</mi><mo>&#x02212;</mo><mi>&#x003BB;</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x00029;</mo></mrow></math></span>. How much should the store trust that number?</p>
@@ -222,7 +223,7 @@ body{margin:0;background:#fff;color:#0D1C24;font-family:'Montserrat',system-ui,-
 .sg-study .sgw-grid{stroke:#E6ECEF;stroke-width:1}
 .sg-study .sgw-zero{stroke:#9FB6C6;stroke-width:1}
 .sg-study .sgw-ref{stroke:#4A5E6D;stroke-width:1;stroke-dasharray:3 3}
-.sg-study .sgw-reflabel{font-size:11px;fill:#4A5E6D;font-family:var(--sg-body)}
+.sg-study .sgw-reflabel{font-size:11px;fill:#4A5E6D;font-family:var(--sg-body);paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
 .sg-study .sgw-pt{stroke:#fff;stroke-width:2}
 .sg-study .sgw-hair{stroke:#0D1C24;stroke-width:1;opacity:.45}
 .sg-study .sgw-tip{display:none;position:absolute;top:8px;pointer-events:none;background:#fff;border:1px solid var(--sg-line);
@@ -346,6 +347,7 @@ window.SGW = SGW;
         S('text', {x: M.l - 8, y: sy(v) + 4, 'text-anchor': 'end'}, g).textContent = num(v, cfg.ydecimals !== undefined ? cfg.ydecimals : yt.decimals);
       });
       xt.forEach(function(v){
+        if (bars.length && cfg.xdecimals === 0 && Math.abs(v - Math.round(v)) > 1e-6) return;   // no half-steps between bars
         S('text', {x: sx(v), y: H - M.b + 18, 'text-anchor': 'middle'}, g).textContent = num(v, cfg.xdecimals !== undefined ? cfg.xdecimals : xt.decimals);
       });
       S('text', {x: (M.l + W - M.r) / 2, y: H - 6, 'text-anchor': 'middle', 'class': 'sgw-alabel'}, g).textContent = cfg.xlabel;
@@ -356,13 +358,12 @@ window.SGW = SGW;
       var plot = S('g', {'clip-path': 'url(#' + clipId + ')'}, svg);
       (out.hlines || []).forEach(function(h){
         S('line', {x1: M.l, x2: W - M.r, y1: sy(h.y), y2: sy(h.y), 'class': 'sgw-ref'}, plot);
-        if (h.label) S('text', {x: W - M.r - 4, y: sy(h.y) - 5, 'text-anchor': 'end', 'class': 'sgw-reflabel'}, plot).textContent = h.label;
       });
       (out.vlines || []).forEach(function(v){
         S('line', {x1: sx(v.x), x2: sx(v.x), y1: M.t, y2: H - M.b, 'class': 'sgw-ref'}, plot);
-        if (v.label) S('text', {x: sx(v.x) + 5, y: M.t + 11, 'class': 'sgw-reflabel'}, plot).textContent = v.label;
       });
       var bw = bars.length ? Math.max(2, (sx(x0 + 2 * pad) - sx(x0)) * 0.78 / bars.length - 2) : 0;
+      var tops = [];   // [left, right, top] of every bar
       out.series.forEach(function(s, k){
         var col = SGW.colors[(s.color !== undefined ? s.color : k) % SGW.colors.length];
         if (s.type === 'bar') {
@@ -370,6 +371,7 @@ window.SGW = SGW;
           s.x.forEach(function(v, i){
             if (!isFinite(s.y[i])) return;
             var top = sy(Math.max(0, s.y[i])), base = sy(Math.max(y0, Math.min(0, s.y[i])));
+            tops.push([sx(v) + off - bw / 2, sx(v) + off + bw / 2, top]);
             S('rect', {x: sx(v) + off - bw / 2, y: top, width: bw, height: Math.max(0, base - top), rx: Math.min(3, bw / 3), fill: col}, plot);
           });
         } else if (s.type === 'points') {
@@ -384,6 +386,24 @@ window.SGW = SGW;
           S('path', {d: d, fill: 'none', stroke: col, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-dasharray': s.type === 'dash' ? '6 4' : 'none'}, plot);
         }
       });
+      // Labels go on top of the bars and curves; one that would run into its neighbour drops to the next row.
+      (out.hlines || []).forEach(function(h){
+        if (!h.label) return;
+        var t = S('text', {x: W - M.r - 4, 'text-anchor': 'end', 'class': 'sgw-reflabel'}, plot), y = sy(h.y);
+        t.textContent = h.label;
+        // A bar behind the label pushes it up; a short dash beside it then says which line it names.
+        var left = W - M.r - 4 - t.getComputedTextLength() - 26;
+        tops.forEach(function(b){ if (b[1] > left && b[2] < sy(h.y)) y = Math.min(y, b[2]); });
+        y = Math.max(M.t + 11, y - 5);
+        t.setAttribute('y', y);
+        if (y < sy(h.y) - 5.5) S('line', {x1: left, x2: left + 20, y1: y - 4, y2: y - 4, 'class': 'sgw-ref'}, plot); });
+      var ends = [];
+      (out.vlines || []).filter(function(v){ return v.label; }).sort(function(a, b){ return a.x - b.x; }).forEach(function(v){
+        var row = 0, x = sx(v.x) + 5, t = S('text', {x: x, 'class': 'sgw-reflabel'}, plot);
+        t.textContent = v.label;
+        while (ends[row] > x - 8) row++;
+        ends[row] = x + t.getComputedTextLength();
+        t.setAttribute('y', M.t + 11 + 15 * row); });
       var hair = S('line', {y1: M.t, y2: H - M.b, 'class': 'sgw-hair', visibility: 'hidden'}, svg);
       var hit = S('rect', {x: M.l, y: M.t, width: W - M.l - M.r, height: H - M.t - M.b, fill: 'transparent'}, svg);
       function esc(t){ return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
@@ -444,7 +464,37 @@ window.SGW = SGW;
                             ['High end', ok ? w0 * Math.exp(1.96 * s0) : '–', ' min', 1]]};
           }});</script>
 <h3>Key findings</h3>
-<ul class="sg-findings"><li><strong>Precise inputs, imprecise output.</strong> λ and μ are each known to about ±16%, yet the wait is uncertain by a factor of 4.6 from low to high. The elasticity of <span class="sg-im"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>W</mi><mi>q</mi></msub></mrow></math></span> to <span class="sg-im"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BB;</mi></mrow></math></span> is <span class="sg-im"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>&#x003C1;</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span> = 2.4 at <span class="sg-im"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mover accent="true"><mi>&#x003C1;</mi><mo>&#x0005E;</mo></mover><mo>&#x0003D;</mo><mn>0.59</mn></mrow></math></span>, and it would be 10 at ρ = 0.9 (try the sliders).</li><li><strong>The two methods agree roughly</strong> (delta 1.4–5, bootstrap 1.4–6); the bootstrap is the more honest one when the formula is this nonlinear.</li><li><strong>Decide what precision you need before collecting data.</strong> Quadrupling the sample roughly halves the log-scale interval (try the 'customers observed' slider); at low utilisation far fewer observations suffice.</li></ul>
+<style>
+.sg-study ul.sg-findings.sgf{grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:.9rem}
+.sg-study ul.sgf>li{background:#fff;border:1px solid var(--sg-line);border-top:4px solid var(--sg-forest);border-radius:10px;
+  padding:1.1rem 1.2rem 1rem;display:flex;flex-direction:column}
+.sg-study ul.sgf>li:nth-child(3n+2){border-top-color:var(--sg-brass)}
+.sg-study ul.sgf>li:nth-child(3n){border-top-color:var(--sg-night)}
+.sg-study ul.sgf>li:last-child:nth-child(odd){grid-column:1/-1}
+.sg-study ul.sgf>li::before{content:none}
+.sg-study ul.sgf>li:hover{border-color:var(--sg-slate);box-shadow:0 10px 24px rgba(6,47,79,.10)}
+.sg-study .sgf .sg-tile-value{font-size:2.3rem;margin:0 0 .2rem}
+.sg-study .sgf-title{font-weight:600;color:var(--sg-ink);line-height:1.4;margin:0 0 .8rem}
+.sg-study .sgf-viz{margin:0 0 .9rem}
+.sg-study .sgf-pips{display:flex;flex-wrap:wrap;gap:5px;max-width:420px}
+.sg-study .sgf-pips i{width:14px;height:14px;border-radius:50%;background:var(--sg-line)}
+.sg-study .sgf-pips.sgf-many{gap:3px;max-width:340px}
+.sg-study .sgf-pips.sgf-many i{width:10px;height:10px}
+.sg-study .sgf-pips i.sgf-on{background:var(--sg-forest)}
+.sg-study .sgf-row{margin:0 0 .5rem;font-size:.8rem;color:var(--sg-muted)}
+.sg-study .sgf-row span{display:flex;justify-content:space-between;gap:.8rem;margin-bottom:.2rem}
+.sg-study .sgf-row b{color:var(--sg-ink);font-weight:600;white-space:nowrap}
+.sg-study .sgf-track{height:12px;background:var(--sg-mist);border-radius:0 4px 4px 0;overflow:hidden}
+.sg-study .sgf-track i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--sg-slate);transform-origin:left}
+.sg-study .sgf-track i.sgf-on{background:var(--sg-forest)}
+.sg-study .sgf-key{font-size:.76rem;color:var(--sg-muted);margin:.45rem 0 0}
+.sg-study .sgf-detail{font-size:.84rem;line-height:1.55;color:var(--sg-muted);margin:auto 0 0;padding-top:.7rem;border-top:1px solid var(--sg-line)}
+.sg-study.sg-js .sgf.sg-reveal .sgf-pips i.sgf-on{background:var(--sg-line);transition:background-color .3s ease calc(var(--p)*1.4s + .4s)}
+.sg-study.sg-js .sgf.sg-reveal.sg-in .sgf-pips i.sgf-on{background:var(--sg-forest)}
+.sg-study.sg-js .sgf.sg-reveal .sgf-track i{transform:scaleX(0);transition:transform 1s cubic-bezier(.2,.7,.2,1) calc(var(--p)*.6s + .4s)}
+.sg-study.sg-js .sgf.sg-reveal.sg-in .sgf-track i{transform:none}
+</style>
+<ul class="sg-findings sgf"><li><span class="sg-tile-value">4.6×</span><p class="sgf-title">between the shortest and longest likely wait, from speeds known to about 16%</p><div class="sgf-viz"><div class="sgf-row"><span>Shortest likely<b>1.4 min</b></span><div class="sgf-track"><i style="width:17.4%;--p:0.00"></i></div></div><div class="sgf-row"><span>Best guess<b>2.7 min</b></span><div class="sgf-track"><i class="sgf-on" style="width:33.7%;--p:0.25"></i></div></div><div class="sgf-row"><span>Longest likely<b>6.4 min</b></span><div class="sgf-track"><i style="width:80.0%;--p:0.50"></i></div></div><div class="sgf-row"><span>Truth<b>3.0 min</b></span><div class="sgf-track"><i style="width:37.5%;--p:0.75"></i></div></div><p class="sgf-key">Average wait worked out from one simulated day, with the 95% range.</p></div><p class="sgf-detail"><strong>Precise inputs, imprecise output.</strong> λ and μ are each known to about ±16%, yet the wait is uncertain by a factor of 4.6 from low to high. The elasticity of <span class="sg-im"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>W</mi><mi>q</mi></msub></mrow></math></span> to <span class="sg-im"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BB;</mi></mrow></math></span> is <span class="sg-im"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>&#x003C1;</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span> = 2.4 at <span class="sg-im"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mover accent="true"><mi>&#x003C1;</mi><mo>&#x0005E;</mo></mover><mo>&#x0003D;</mo><mn>0.59</mn></mrow></math></span>, and it would be 10 at ρ = 0.9 (try the sliders).</p></li><li><span class="sg-tile-value">2 methods</span><p class="sgf-title">give roughly the same range, and resampling is the safer one here</p><div class="sgf-viz"><div class="sgf-row"><span>Resampling the day<b>1.4 to 6.4 min</b></span><div class="sgf-track"><i class="sgf-on" style="width:80.0%;--p:0.00"></i></div></div><div class="sgf-row"><span>Quick formula<b>1.4 to 5.3 min</b></span><div class="sgf-track"><i style="width:66.2%;--p:0.50"></i></div></div><p class="sgf-key">Bars show the longest likely wait.</p></div><p class="sgf-detail"><strong>The two methods agree roughly</strong> (delta 1.4–5, bootstrap 1.4–6); the bootstrap is the more honest one when the formula is this nonlinear.</p></li><li><span class="sg-tile-value">592 customers</span><p class="sgf-title">instead of 148 would narrow the range a lot</p><div class="sgf-viz"><div class="sgf-row"><span>148 customers<b>3.9×</b></span><div class="sgf-track"><i style="width:77.2%;--p:0.00"></i></div></div><div class="sgf-row"><span>592 customers<b>2.0×</b></span><div class="sgf-track"><i class="sgf-on" style="width:39.3%;--p:0.50"></i></div></div><p class="sgf-key">Longest likely wait divided by the shortest, from the quick formula.</p></div><p class="sgf-detail"><strong>Decide what precision you need before collecting data.</strong> Quadrupling the sample roughly halves the log-scale interval (try the 'customers observed' slider); at low utilisation far fewer observations suffice.</p></li></ul>
 <h3>Truth checks</h3>
 <div class="sg-table"><table><thead><tr><th>Check</th><th>Result</th></tr></thead><tbody><tr><td class="sg-num">95% interval for λ covers 0.3</td><td><span class="sg-badge sg-ok">pass</span></td></tr><tr><td class="sg-num">95% interval for μ covers 0.5</td><td><span class="sg-badge sg-ok">pass</span></td></tr><tr><td>Bootstrap interval for the wait covers the true 3 min</td><td><span class="sg-badge sg-ok">pass</span></td></tr></tbody></table></div>
 <pre class="sg-code"><code>import numpy as np

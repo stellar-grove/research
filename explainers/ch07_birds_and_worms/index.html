@@ -186,8 +186,9 @@ body{margin:0;background:#fff;color:#0D1C24;font-family:'Montserrat',system-ui,-
 </style>
 <div class="sg-study">
 <header class="sg-hero"><p class="sg-kicker">Stellar Grove · Concrete Mathematical Modelling</p><h2 class="sg-title">Which worms should a bird eat?</h2><p class="sg-question">A big worm is worth more but takes longer to eat. When should a bird ignore small worms?</p></header>
-<p class="sg-note">Chapter 7 · Optimal decision and reward. A worked example rebuilt from the chapter's topic in Mike Mesterton-Gibbons, *A Concrete Approach to Mathematical Modelling*; the scenario and numbers are our own illustration, not the book's text.</p>
+<p class="sg-note">Chapter 7 · Optimal decision and reward. A worked example rebuilt from the chapter's topic in Mike Mesterton-Gibbons, <em>A Concrete Approach to Mathematical Modelling</em>; the scenario and numbers are our own illustration, not the book's text.</p>
 <p class="sg-headline"><strong>Headline:</strong> Rank worms by energy per second of handling: big worms (5 J/s) beat small ones (2 J/s). The bird should still eat small worms now, and ignore them once big worms are met more than <strong>0.083 times a second</strong>, however many small worms there are.</p>
+
 <ul class="sg-tiles"><li class="sg-tile"><div class="sg-tile-in"><span class="sg-tile-value">1.72 J/s</span><span class="sg-tile-label">best intake rate (both kinds)</span></div></li><li class="sg-tile"><div class="sg-tile-in"><span class="sg-tile-value">0.083/s</span><span class="sg-tile-label">encounter rate with big worms above which small ones are ignored</span></div></li><li class="sg-tile"><div class="sg-tile-in"><span class="sg-tile-value">0</span><span class="sg-tile-label">effect of small-worm abundance on whether to eat them</span></div></li></ul>
 <h3>The problem</h3>
 <p>A thrush searches a lawn. It meets big worms (<span class="sg-im"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>e</mi><mn>1</mn></msub><mo>&#x0003D;</mo><mn>40</mn></mrow></math></span> J, <span class="sg-im"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>h</mi><mn>1</mn></msub><mo>&#x0003D;</mo><mn>8</mn></mrow></math></span> s to handle) at rate <span class="sg-im"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003BB;</mi><mn>1</mn></msub></mrow></math></span> per second of searching, and small ones (<span class="sg-im"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>e</mi><mn>2</mn></msub><mo>&#x0003D;</mo><mn>6</mn></mrow></math></span> J, <span class="sg-im"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>h</mi><mn>2</mn></msub><mo>&#x0003D;</mo><mn>3</mn></mrow></math></span> s) at <span class="sg-im"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003BB;</mi><mn>2</mn></msub><mo>&#x0003D;</mo><mn>0.5</mn></mrow></math></span>. Eating a small worm takes time that could have been spent finding a big one. Which worms should it take to maximise energy per unit time?</p>
@@ -220,7 +221,7 @@ body{margin:0;background:#fff;color:#0D1C24;font-family:'Montserrat',system-ui,-
 .sg-study .sgw-grid{stroke:#E6ECEF;stroke-width:1}
 .sg-study .sgw-zero{stroke:#9FB6C6;stroke-width:1}
 .sg-study .sgw-ref{stroke:#4A5E6D;stroke-width:1;stroke-dasharray:3 3}
-.sg-study .sgw-reflabel{font-size:11px;fill:#4A5E6D;font-family:var(--sg-body)}
+.sg-study .sgw-reflabel{font-size:11px;fill:#4A5E6D;font-family:var(--sg-body);paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
 .sg-study .sgw-pt{stroke:#fff;stroke-width:2}
 .sg-study .sgw-hair{stroke:#0D1C24;stroke-width:1;opacity:.45}
 .sg-study .sgw-tip{display:none;position:absolute;top:8px;pointer-events:none;background:#fff;border:1px solid var(--sg-line);
@@ -344,6 +345,7 @@ window.SGW = SGW;
         S('text', {x: M.l - 8, y: sy(v) + 4, 'text-anchor': 'end'}, g).textContent = num(v, cfg.ydecimals !== undefined ? cfg.ydecimals : yt.decimals);
       });
       xt.forEach(function(v){
+        if (bars.length && cfg.xdecimals === 0 && Math.abs(v - Math.round(v)) > 1e-6) return;   // no half-steps between bars
         S('text', {x: sx(v), y: H - M.b + 18, 'text-anchor': 'middle'}, g).textContent = num(v, cfg.xdecimals !== undefined ? cfg.xdecimals : xt.decimals);
       });
       S('text', {x: (M.l + W - M.r) / 2, y: H - 6, 'text-anchor': 'middle', 'class': 'sgw-alabel'}, g).textContent = cfg.xlabel;
@@ -354,13 +356,12 @@ window.SGW = SGW;
       var plot = S('g', {'clip-path': 'url(#' + clipId + ')'}, svg);
       (out.hlines || []).forEach(function(h){
         S('line', {x1: M.l, x2: W - M.r, y1: sy(h.y), y2: sy(h.y), 'class': 'sgw-ref'}, plot);
-        if (h.label) S('text', {x: W - M.r - 4, y: sy(h.y) - 5, 'text-anchor': 'end', 'class': 'sgw-reflabel'}, plot).textContent = h.label;
       });
       (out.vlines || []).forEach(function(v){
         S('line', {x1: sx(v.x), x2: sx(v.x), y1: M.t, y2: H - M.b, 'class': 'sgw-ref'}, plot);
-        if (v.label) S('text', {x: sx(v.x) + 5, y: M.t + 11, 'class': 'sgw-reflabel'}, plot).textContent = v.label;
       });
       var bw = bars.length ? Math.max(2, (sx(x0 + 2 * pad) - sx(x0)) * 0.78 / bars.length - 2) : 0;
+      var tops = [];   // [left, right, top] of every bar
       out.series.forEach(function(s, k){
         var col = SGW.colors[(s.color !== undefined ? s.color : k) % SGW.colors.length];
         if (s.type === 'bar') {
@@ -368,6 +369,7 @@ window.SGW = SGW;
           s.x.forEach(function(v, i){
             if (!isFinite(s.y[i])) return;
             var top = sy(Math.max(0, s.y[i])), base = sy(Math.max(y0, Math.min(0, s.y[i])));
+            tops.push([sx(v) + off - bw / 2, sx(v) + off + bw / 2, top]);
             S('rect', {x: sx(v) + off - bw / 2, y: top, width: bw, height: Math.max(0, base - top), rx: Math.min(3, bw / 3), fill: col}, plot);
           });
         } else if (s.type === 'points') {
@@ -382,6 +384,24 @@ window.SGW = SGW;
           S('path', {d: d, fill: 'none', stroke: col, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-dasharray': s.type === 'dash' ? '6 4' : 'none'}, plot);
         }
       });
+      // Labels go on top of the bars and curves; one that would run into its neighbour drops to the next row.
+      (out.hlines || []).forEach(function(h){
+        if (!h.label) return;
+        var t = S('text', {x: W - M.r - 4, 'text-anchor': 'end', 'class': 'sgw-reflabel'}, plot), y = sy(h.y);
+        t.textContent = h.label;
+        // A bar behind the label pushes it up; a short dash beside it then says which line it names.
+        var left = W - M.r - 4 - t.getComputedTextLength() - 26;
+        tops.forEach(function(b){ if (b[1] > left && b[2] < sy(h.y)) y = Math.min(y, b[2]); });
+        y = Math.max(M.t + 11, y - 5);
+        t.setAttribute('y', y);
+        if (y < sy(h.y) - 5.5) S('line', {x1: left, x2: left + 20, y1: y - 4, y2: y - 4, 'class': 'sgw-ref'}, plot); });
+      var ends = [];
+      (out.vlines || []).filter(function(v){ return v.label; }).sort(function(a, b){ return a.x - b.x; }).forEach(function(v){
+        var row = 0, x = sx(v.x) + 5, t = S('text', {x: x, 'class': 'sgw-reflabel'}, plot);
+        t.textContent = v.label;
+        while (ends[row] > x - 8) row++;
+        ends[row] = x + t.getComputedTextLength();
+        t.setAttribute('y', M.t + 11 + 15 * row); });
       var hair = S('line', {y1: M.t, y2: H - M.b, 'class': 'sgw-hair', visibility: 'hidden'}, svg);
       var hit = S('rect', {x: M.l, y: M.t, width: W - M.l - M.r, height: H - M.t - M.b, fill: 'transparent'}, svg);
       function esc(t){ return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
@@ -437,7 +457,37 @@ window.SGW = SGW;
                              ['Switch point', isFinite(sw) ? sw : 'none', '/s', 3]]};
           }});</script>
 <h3>Key findings</h3>
-<ul class="sg-findings"><li><strong>The zero-one rule</strong>: a worm type is either always eaten or always ignored on encounter; there is no 'sometimes' in the optimum.</li><li><strong>Whether to eat small worms doesn't depend on how many there are.</strong> With big worms common (λ₁ = 0.15), the bird ignores small worms whether they are met 0.5 or 2.5 times a second (the optimal diet is big only in both cases: confirmed).</li><li><strong>Abundant good food makes a forager picky</strong>: as big worms become common the specialist's rate rises past what any small worm offers (2 J/s), so small worms drop out at λ₁ = 0.083.</li><li>The same renewal-reward ratio decides when to leave a depleting patch (the marginal value theorem, <code>decision.mvt_exponential</code>).</li></ul>
+<style>
+.sg-study ul.sg-findings.sgf{grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:.9rem}
+.sg-study ul.sgf>li{background:#fff;border:1px solid var(--sg-line);border-top:4px solid var(--sg-forest);border-radius:10px;
+  padding:1.1rem 1.2rem 1rem;display:flex;flex-direction:column}
+.sg-study ul.sgf>li:nth-child(3n+2){border-top-color:var(--sg-brass)}
+.sg-study ul.sgf>li:nth-child(3n){border-top-color:var(--sg-night)}
+.sg-study ul.sgf>li:last-child:nth-child(odd){grid-column:1/-1}
+.sg-study ul.sgf>li::before{content:none}
+.sg-study ul.sgf>li:hover{border-color:var(--sg-slate);box-shadow:0 10px 24px rgba(6,47,79,.10)}
+.sg-study .sgf .sg-tile-value{font-size:2.3rem;margin:0 0 .2rem}
+.sg-study .sgf-title{font-weight:600;color:var(--sg-ink);line-height:1.4;margin:0 0 .8rem}
+.sg-study .sgf-viz{margin:0 0 .9rem}
+.sg-study .sgf-pips{display:flex;flex-wrap:wrap;gap:5px;max-width:420px}
+.sg-study .sgf-pips i{width:14px;height:14px;border-radius:50%;background:var(--sg-line)}
+.sg-study .sgf-pips.sgf-many{gap:3px;max-width:340px}
+.sg-study .sgf-pips.sgf-many i{width:10px;height:10px}
+.sg-study .sgf-pips i.sgf-on{background:var(--sg-forest)}
+.sg-study .sgf-row{margin:0 0 .5rem;font-size:.8rem;color:var(--sg-muted)}
+.sg-study .sgf-row span{display:flex;justify-content:space-between;gap:.8rem;margin-bottom:.2rem}
+.sg-study .sgf-row b{color:var(--sg-ink);font-weight:600;white-space:nowrap}
+.sg-study .sgf-track{height:12px;background:var(--sg-mist);border-radius:0 4px 4px 0;overflow:hidden}
+.sg-study .sgf-track i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--sg-slate);transform-origin:left}
+.sg-study .sgf-track i.sgf-on{background:var(--sg-forest)}
+.sg-study .sgf-key{font-size:.76rem;color:var(--sg-muted);margin:.45rem 0 0}
+.sg-study .sgf-detail{font-size:.84rem;line-height:1.55;color:var(--sg-muted);margin:auto 0 0;padding-top:.7rem;border-top:1px solid var(--sg-line)}
+.sg-study.sg-js .sgf.sg-reveal .sgf-pips i.sgf-on{background:var(--sg-line);transition:background-color .3s ease calc(var(--p)*1.4s + .4s)}
+.sg-study.sg-js .sgf.sg-reveal.sg-in .sgf-pips i.sgf-on{background:var(--sg-forest)}
+.sg-study.sg-js .sgf.sg-reveal .sgf-track i{transform:scaleX(0);transition:transform 1s cubic-bezier(.2,.7,.2,1) calc(var(--p)*.6s + .4s)}
+.sg-study.sg-js .sgf.sg-reveal.sg-in .sgf-track i{transform:none}
+</style>
+<ul class="sg-findings sgf"><li><span class="sg-tile-value">All or none</span><p class="sgf-title">is the best rule for each kind of worm, never sometimes</p><div class="sgf-viz"><div class="sgf-row"><span>Eats none of the small worms<b>1.43 J/s</b></span><div class="sgf-track"><i style="width:59.5%;--p:0.00"></i></div></div><div class="sgf-row"><span>Eats half of them<b>1.63 J/s</b></span><div class="sgf-track"><i style="width:67.8%;--p:0.33"></i></div></div><div class="sgf-row"><span>Eats all of them<b>1.72 J/s</b></span><div class="sgf-track"><i class="sgf-on" style="width:71.8%;--p:0.67"></i></div></div><p class="sgf-key">Energy per second on this lawn, where small worms are worth eating.</p></div><p class="sgf-detail"><strong>The zero-one rule</strong>: a worm type is either always eaten or always ignored on encounter; there is no 'sometimes' in the optimum.</p></li><li><span class="sg-tile-value">Big only</span><p class="sgf-title">is best once big worms are common, however many small ones there are</p><div class="sgf-viz"><div class="sgf-row"><span>Big worms only<b>2.73 J/s</b></span><div class="sgf-track"><i class="sgf-on" style="width:85.2%;--p:0.00"></i></div></div><div class="sgf-row"><span>Both, meeting 0.5 small ones a second<b>2.43 J/s</b></span><div class="sgf-track"><i style="width:76.0%;--p:0.33"></i></div></div><div class="sgf-row"><span>Both, meeting 2.5 small ones a second<b>2.16 J/s</b></span><div class="sgf-track"><i style="width:67.7%;--p:0.67"></i></div></div><p class="sgf-key">Energy per second when 0.15 big worms turn up each second.</p></div><p class="sgf-detail"><strong>Whether to eat small worms doesn't depend on how many there are.</strong> With big worms common (λ₁ = 0.15), the bird ignores small worms whether they are met 0.5 or 2.5 times a second (the optimal diet is big only in both cases: confirmed).</p></li><li><span class="sg-tile-value">0.083</span><p class="sgf-title">big worms a second is the point where small ones stop being worth it</p><div class="sgf-viz"><div class="sgf-row"><span>Meeting 0.050 a second<b>1.43 J/s</b></span><div class="sgf-track"><i style="width:44.6%;--p:0.00"></i></div></div><div class="sgf-row"><span>Meeting 0.083 a second<b>2.00 J/s</b></span><div class="sgf-track"><i class="sgf-on" style="width:62.5%;--p:0.25"></i></div></div><div class="sgf-row"><span>Meeting 0.150 a second<b>2.73 J/s</b></span><div class="sgf-track"><i style="width:85.2%;--p:0.50"></i></div></div><div class="sgf-row"><span>What a small worm gives<b>2.00 J/s</b></span><div class="sgf-track"><i style="width:62.5%;--p:0.75"></i></div></div><p class="sgf-key">Energy per second from big worms only.</p></div><p class="sgf-detail"><strong>Abundant good food makes a forager picky</strong>: as big worms become common the specialist's rate rises past what any small worm offers (2 J/s), so small worms drop out at λ₁ = 0.083.</p></li><li><span class="sg-tile-value">1.5 times</span><p class="sgf-title">as long is worth staying in a patch when the next one is 3 times as far</p><div class="sgf-viz"><div class="sgf-row"><span>Next patch 4 s away<b>stay 3.0 s</b></span><div class="sgf-track"><i style="width:50.2%;--p:0.00"></i></div></div><div class="sgf-row"><span>Next patch 12 s away<b>stay 4.4 s</b></span><div class="sgf-track"><i class="sgf-on" style="width:74.1%;--p:0.50"></i></div></div><p class="sgf-key">An example patch that runs down as the bird feeds.</p></div><p class="sgf-detail">The same renewal-reward ratio decides when to leave a depleting patch (the marginal value theorem, <code>decision.mvt_exponential</code>).</p></li></ul>
 <pre class="sg-code"><code>from books.concrete_mathematics import decision as de
 d = de.optimal_diet(rates=[0.05, 0.5], energy=[40.0, 6.0], handling=[8.0, 3.0])
 print(d.include, round(d.rate, 3))

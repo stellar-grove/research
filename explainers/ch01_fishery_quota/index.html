@@ -657,7 +657,7 @@ body{margin:0;background:#fff;color:#0D1C24;font-family:'Montserrat',system-ui,-
 .sg-study .sgw-grid{stroke:#E6ECEF;stroke-width:1}
 .sg-study .sgw-zero{stroke:#9FB6C6;stroke-width:1}
 .sg-study .sgw-ref{stroke:#4A5E6D;stroke-width:1;stroke-dasharray:3 3}
-.sg-study .sgw-reflabel{font-size:11px;fill:#4A5E6D;font-family:var(--sg-body)}
+.sg-study .sgw-reflabel{font-size:11px;fill:#4A5E6D;font-family:var(--sg-body);paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
 .sg-study .sgw-pt{stroke:#fff;stroke-width:2}
 .sg-study .sgw-hair{stroke:#0D1C24;stroke-width:1;opacity:.45}
 .sg-study .sgw-tip{display:none;position:absolute;top:8px;pointer-events:none;background:#fff;border:1px solid var(--sg-line);
@@ -781,6 +781,7 @@ window.SGW = SGW;
         S('text', {x: M.l - 8, y: sy(v) + 4, 'text-anchor': 'end'}, g).textContent = num(v, cfg.ydecimals !== undefined ? cfg.ydecimals : yt.decimals);
       });
       xt.forEach(function(v){
+        if (bars.length && cfg.xdecimals === 0 && Math.abs(v - Math.round(v)) > 1e-6) return;   // no half-steps between bars
         S('text', {x: sx(v), y: H - M.b + 18, 'text-anchor': 'middle'}, g).textContent = num(v, cfg.xdecimals !== undefined ? cfg.xdecimals : xt.decimals);
       });
       S('text', {x: (M.l + W - M.r) / 2, y: H - 6, 'text-anchor': 'middle', 'class': 'sgw-alabel'}, g).textContent = cfg.xlabel;
@@ -791,13 +792,12 @@ window.SGW = SGW;
       var plot = S('g', {'clip-path': 'url(#' + clipId + ')'}, svg);
       (out.hlines || []).forEach(function(h){
         S('line', {x1: M.l, x2: W - M.r, y1: sy(h.y), y2: sy(h.y), 'class': 'sgw-ref'}, plot);
-        if (h.label) S('text', {x: W - M.r - 4, y: sy(h.y) - 5, 'text-anchor': 'end', 'class': 'sgw-reflabel'}, plot).textContent = h.label;
       });
       (out.vlines || []).forEach(function(v){
         S('line', {x1: sx(v.x), x2: sx(v.x), y1: M.t, y2: H - M.b, 'class': 'sgw-ref'}, plot);
-        if (v.label) S('text', {x: sx(v.x) + 5, y: M.t + 11, 'class': 'sgw-reflabel'}, plot).textContent = v.label;
       });
       var bw = bars.length ? Math.max(2, (sx(x0 + 2 * pad) - sx(x0)) * 0.78 / bars.length - 2) : 0;
+      var tops = [];   // [left, right, top] of every bar
       out.series.forEach(function(s, k){
         var col = SGW.colors[(s.color !== undefined ? s.color : k) % SGW.colors.length];
         if (s.type === 'bar') {
@@ -805,6 +805,7 @@ window.SGW = SGW;
           s.x.forEach(function(v, i){
             if (!isFinite(s.y[i])) return;
             var top = sy(Math.max(0, s.y[i])), base = sy(Math.max(y0, Math.min(0, s.y[i])));
+            tops.push([sx(v) + off - bw / 2, sx(v) + off + bw / 2, top]);
             S('rect', {x: sx(v) + off - bw / 2, y: top, width: bw, height: Math.max(0, base - top), rx: Math.min(3, bw / 3), fill: col}, plot);
           });
         } else if (s.type === 'points') {
@@ -819,6 +820,24 @@ window.SGW = SGW;
           S('path', {d: d, fill: 'none', stroke: col, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-dasharray': s.type === 'dash' ? '6 4' : 'none'}, plot);
         }
       });
+      // Labels go on top of the bars and curves; one that would run into its neighbour drops to the next row.
+      (out.hlines || []).forEach(function(h){
+        if (!h.label) return;
+        var t = S('text', {x: W - M.r - 4, 'text-anchor': 'end', 'class': 'sgw-reflabel'}, plot), y = sy(h.y);
+        t.textContent = h.label;
+        // A bar behind the label pushes it up; a short dash beside it then says which line it names.
+        var left = W - M.r - 4 - t.getComputedTextLength() - 26;
+        tops.forEach(function(b){ if (b[1] > left && b[2] < sy(h.y)) y = Math.min(y, b[2]); });
+        y = Math.max(M.t + 11, y - 5);
+        t.setAttribute('y', y);
+        if (y < sy(h.y) - 5.5) S('line', {x1: left, x2: left + 20, y1: y - 4, y2: y - 4, 'class': 'sgw-ref'}, plot); });
+      var ends = [];
+      (out.vlines || []).filter(function(v){ return v.label; }).sort(function(a, b){ return a.x - b.x; }).forEach(function(v){
+        var row = 0, x = sx(v.x) + 5, t = S('text', {x: x, 'class': 'sgw-reflabel'}, plot);
+        t.textContent = v.label;
+        while (ends[row] > x - 8) row++;
+        ends[row] = x + t.getComputedTextLength();
+        t.setAttribute('y', M.t + 11 + 15 * row); });
       var hair = S('line', {y1: M.t, y2: H - M.b, 'class': 'sgw-hair', visibility: 'hidden'}, svg);
       var hit = S('rect', {x: M.l, y: M.t, width: W - M.l - M.r, height: H - M.t - M.b, fill: 'transparent'}, svg);
       function esc(t){ return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
