@@ -186,8 +186,444 @@ body{margin:0;background:#fff;color:#0D1C24;font-family:'Montserrat',system-ui,-
 </style>
 <div class="sg-study">
 <header class="sg-hero"><p class="sg-kicker">Stellar Grove · Concrete Mathematical Modelling</p><h2 class="sg-title">Why small populations die out</h2><p class="sg-question">If births outnumber deaths, how can a population go extinct, and how many founders make it safe?</p></header>
-<p class="sg-note">Chapter 5 · Birth and death: probabilistic dynamics. A worked example rebuilt from the chapter's topic in Mike Mesterton-Gibbons, *A Concrete Approach to Mathematical Modelling*; the scenario and numbers are our own illustration, not the book's text.</p>
+<p class="sg-note">Chapter 5 · Birth and death: probabilistic dynamics. A worked example rebuilt from the chapter's topic in Mike Mesterton-Gibbons, <em>A Concrete Approach to Mathematical Modelling</em>; the scenario and numbers are our own illustration, not the book's text.</p>
 <p class="sg-headline"><strong>Headline:</strong> With 25% more births than deaths, a colony of 5 still dies out with probability <strong>33%</strong>. Getting that risk under 5% takes <strong>14 founders</strong>.</p>
+<style>
+.sg-study .sga{position:relative;background:#fff;border:1px solid var(--sg-line);border-radius:10px;padding:1rem 1.1rem;margin:0 0 1.75rem}
+.sg-study .sga-kicker{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--sg-muted);margin:0 0 .6rem}
+.sg-study .sga-stage{position:relative}
+.sg-study .sga-stage svg{display:block;width:100%;overflow:visible}
+.sg-study .sga text{font-family:var(--sg-body);font-size:12px;fill:#4A5E6D}
+.sg-study .sga text.sga-strong{fill:#0D1C24;font-weight:600}
+.sg-study .sga text.sga-halo{paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.sg-study .sga-grid{stroke:#E3E9EC;stroke-width:1}
+.sg-study .sga-axis{stroke:#9FB6C6;stroke-width:1}
+.sg-study .sga-ref{stroke:#4A5E6D;stroke-width:1.5;stroke-dasharray:6 4}
+.sg-study .sga-shade{fill:#EEF2F1}
+.sg-study .sga-dot{stroke:#fff;stroke-width:1.5;transition:transform .95s cubic-bezier(.5,0,.2,1),opacity .5s ease,fill .5s ease}
+.sg-study .sga-truth{fill:#fff;fill-opacity:.01;stroke:#0D1C24;stroke-width:1.5}
+.sg-study .sga-layer{animation:sg-fade .5s ease both}
+.sg-study .sga-grow{transform-box:fill-box;animation:sga-grow .8s cubic-bezier(.2,.7,.2,1) both}
+.sg-study .sga-pop{transform-box:fill-box;transform-origin:center;animation:sga-pop .45s cubic-bezier(.3,1.5,.5,1) both}
+.sg-study .sga-late{animation:sg-fade .5s ease .7s both}
+.sg-study .sga-line{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;animation:sga-line 1.5s cubic-bezier(.5,0,.3,1) both}
+.sg-study .sga-still .sga-layer,.sg-study .sga-still .sga-layer *{animation:none!important}
+.sg-study .sga-still .sga-dot{transition:none!important}
+.sg-study .sga-tip{position:absolute;top:0;left:0;display:none;pointer-events:none;background:#fff;border:1px solid var(--sg-line);
+  border-radius:6px;padding:.3rem .55rem;font-size:.76rem;line-height:1.45;color:var(--sg-ink);box-shadow:0 4px 14px rgba(6,47,79,.14);
+  max-width:230px;z-index:2}
+.sg-study .sga-legend{display:flex;flex-wrap:wrap;gap:.2rem 1rem;list-style:none;margin:.5rem 0 0;padding:0;font-size:.78rem;color:var(--sg-muted);line-height:1.65;min-height:1.65em}
+.sg-study .sga-legend li{display:flex;align-items:center;gap:.4rem;margin:0}
+.sg-study .sga-key{width:10px;height:10px;border-radius:50%;flex:none}
+.sg-study .sga-key.sga-dia{border-radius:0;transform:rotate(45deg) scale(.8);border:1.5px solid #0D1C24}
+.sg-study .sga-pick{display:flex;align-items:center;gap:.4rem;font:inherit;color:inherit;background:none;border:1px solid transparent;border-radius:999px;padding:.1rem .55rem;margin-left:-.55rem;min-height:28px;cursor:pointer}
+.sg-study .sga-pick:hover{background:var(--sg-mist)}
+.sg-study .sga-pick[aria-pressed=true]{border-color:var(--sg-navy);color:var(--sg-ink)}
+.sg-study .sga-pick:focus-visible{outline:2px solid var(--sg-forest)}
+.sg-study .sga-steps{margin:0 0 1rem}
+.sg-study .sga-steps strong{color:var(--sg-navy)}
+.sg-study .sga-live .sga-steps{display:grid;list-style:none;padding:0;margin:.8rem 0 .9rem;border-top:1px solid var(--sg-line);padding-top:.8rem}
+.sg-study .sga-live .sga-steps li{grid-area:1/1;margin:0;visibility:hidden;opacity:0;transition:opacity .4s ease}
+.sg-study .sga-live .sga-steps li.sga-on{visibility:visible;opacity:1}
+.sg-study .sga-live .sga-steps strong{display:block;font-family:var(--sg-head);font-weight:400;font-size:1.15rem;margin-bottom:.15rem}
+.sg-study .sga-bar{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.sg-study .sga-btn{font:600 .8rem var(--sg-body);color:var(--sg-navy);background:#fff;border:1px solid var(--sg-slate);border-radius:999px;
+  min-height:36px;padding:0 .95rem;cursor:pointer;transition:background-color .2s ease}
+.sg-study .sga-btn:hover{background:var(--sg-mist)}
+.sg-study .sga-btn:disabled{opacity:.4;cursor:default}
+.sg-study .sga-btn.sga-main{background:var(--sg-navy);border-color:var(--sg-navy);color:#fff;min-width:88px}
+.sg-study .sga-btn:focus-visible,.sg-study .sga-jump:focus-visible{outline:2px solid var(--sg-forest);outline-offset:2px}
+.sg-study .sga-jumps{display:flex;gap:4px;flex:1 1 160px}
+.sg-study .sga-jump{flex:1;height:32px;padding:0;border:0;background:none;cursor:pointer}
+.sg-study .sga-jump::before{content:"";display:block;height:5px;border-radius:3px;background:var(--sg-line);transition:background-color .3s ease}
+.sg-study .sga-jump:hover::before{background:var(--sg-slate)}
+.sg-study .sga-jump.sga-done::before{background:var(--sg-forest)}
+.sg-study .sga-replay{float:right;min-height:30px;font-size:.74rem;margin:0 0 .4rem .6rem}
+.sg-study .sga-head{font-size:.92rem;font-weight:600;color:var(--sg-navy);margin:0 0 .5rem}
+.sg-study .sga-panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:1rem;clear:both}
+.sg-study .sga-panels .sga{border:0;padding:0;margin:0}
+.sg-study .sga details{margin:.7rem 0 0;font-size:.8rem;color:var(--sg-muted)}
+.sg-study .sga summary{cursor:pointer}
+.sg-study .sga details .sg-table{max-height:260px;overflow:auto;margin:.5rem 0 0}
+.sg-study .sga details table{min-width:0}
+@keyframes sga-grow{from{transform:scaleX(0)}to{transform:none}}
+@keyframes sga-pop{from{transform:scale(0);opacity:0}to{transform:none;opacity:1}}
+@keyframes sga-line{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+</style>
+<script>
+(function(){
+  if (window.SGA) return;
+  var COLORS = ["#1D5B92", "#A97E2C", "#1F6F3D", "#439CCC", "#9E366F", "#6A55B8", "#A54A28", "#A5679F"], GROUPS = ["#1D5B92", "#B58A1E", "#26804C", "#439CCC", "#8E2A5E", "#8566DC"], NAVY = '#062F4F', GRAY = '#7F8F9B', NS = 'http://www.w3.org/2000/svg', uid = 0;
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function color(c){ return typeof c === 'string' ? c : c === undefined ? COLORS[0] : c === -2 ? NAVY : c < 0 ? GRAY : c >= 10 ? GROUPS[c - 10] : COLORS[c]; }
+  function el(tag, attrs, parent, text){
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function h(tag, cls, parent, text){
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function diamond(x, y, r){ return 'M' + x + ' ' + (y - r) + 'l' + r + ' ' + r + 'l' + (-r) + ' ' + r + 'l' + (-r) + ' ' + (-r) + 'z'; }
+
+  // The drawing surface shared by stories and charts.
+  function Stage(box, cfg){
+    var H = cfg.height || 360, stage = h('div', 'sga-stage', box), svg = el('svg', {height: H, 'aria-hidden': 'true'}, stage);
+    var under = el('g', {}, svg), dotsG = el('g', {}, svg), over = el('g', {}, svg), tip = h('div', 'sga-tip', stage);
+    var legend = h('ul', 'sga-legend', box), clip = 'sga-c' + (++uid), circles = [], at = [], rowsAt = [], cellsAt = [], scene = null, W = 0, picked = null;
+    var n = cfg.n || 0;
+    for (var i = 0; i < n; i++) {
+      var c = el('circle', {r: cfg.r || 4.5, 'class': 'sga-dot'}, dotsG);
+      c.style.opacity = 0;
+      circles.push(c);
+    }
+    function fade(){
+      circles.forEach(function(c, i){ var p = scene.dots && scene.dots[i];
+        c.style.opacity = !p ? 0 : picked !== null && p[2] !== picked ? .08 : p[3] === undefined ? .9 : p[3]; });
+      legend.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed', String(+b.dataset.c === picked)); });
+    }
+    var run = 0, held = false;
+    // One polygon morphs through the frames; each finished frame leaves a faint outline behind.
+    function radar(s, o, still){
+      var q = s.radar, n = q.axes.length, F = q.frames, me = ++run, cy = H / 2 + 4, cx = W / 2;
+      var rad = Math.min(H / 2 - 34, (W / 2 - 42) / .87);   // labels sit above/below the corners, so phones keep the width
+      function pt(k, v){ var a = -Math.PI / 2 + 2 * Math.PI * k / n, d = rad * v / q.max; return [cx + d * Math.cos(a), cy + d * Math.sin(a)]; }
+      function shape(vals){ return 'M' + vals.map(function(v, k){ var p = pt(k, v); return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('L') + 'Z'; }
+      function all(v){ return q.axes.map(function(){ return v; }); }
+      q.rings.forEach(function(v){
+        el('path', {d: shape(all(v)), 'class': 'sga-grid', fill: 'none'}, o); });
+      q.axes.forEach(function(a, k){
+        var e = pt(k, q.max);
+        el('line', {x1: cx, y1: cy, x2: e[0], y2: e[1], 'class': 'sga-grid'}, o);
+        
+        var t = el('text', {y: e[1] + (e[1] <= cy ? -12 : 20), 'class': 'sga-strong sga-halo'}, o, a.label), w = t.getComputedTextLength();
+        // side labels lean outward, away from the shape, but never leave the stage
+        var x = Math.abs(e[0] - cx) < 2 ? e[0] - w / 2 : e[0] < cx ? e[0] + 8 - w : e[0] - 8;
+        t.setAttribute('x', Math.max(0, Math.min(W - w, x))); });
+      var trail = el('g', {}, o);
+      var body = el('path', {fill: NAVY, 'fill-opacity': .12, stroke: NAVY, 'stroke-width': 2, 'stroke-linejoin': 'round'}, o);
+      if (q.ref) el('path', {d: shape(all(q.ref.v)), 'class': 'sga-ref', fill: 'none'}, o);
+      var dots = q.axes.map(function(a){ return el('circle', {r: 6, fill: color(a.c), stroke: '#fff', 'stroke-width': 1.5}, o); });
+      q.rings.forEach(function(v){   // scale numbers, on top, halfway between the last spoke and the first
+        var a = pt(0, v), b = pt(n - 1, v);
+        el('text', {x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 + 4, 'text-anchor': 'middle', 'class': 'sga-halo'}, o, String(v)); });
+      var name = el('text', {x: 0, y: 24, 'class': 'sga-strong', style: 'font-size:22px'}, o);
+      if (q.ref) {
+        el('line', {x1: 0, x2: 26, y1: H - 14, y2: H - 14, 'class': 'sga-ref'}, o);
+        el('text', {x: 32, y: H - 10}, o, q.ref.label);
+      }
+      function put(vals, label){
+        body.setAttribute('d', shape(vals)); name.textContent = label;
+        dots.forEach(function(c, k){ var p = pt(k, vals[k]); c.setAttribute('cx', p[0]); c.setAttribute('cy', p[1]); }); }
+      function ghost(i){ el('path', {d: shape(F[i][1]), fill: 'none', stroke: NAVY, 'stroke-opacity': .2}, trail); }
+      if (still || reduce) { F.forEach(function(f, i){ ghost(i); }); put(F[F.length - 1][1], F[F.length - 1][0]); return; }
+      var i = 0, left = 700, last = null, MOVE = 550, REST = 450;
+      put(F[0][1], F[0][0]);
+      function step(now){
+        if (me !== run) return;
+        if (last !== null && !held) left -= Math.min(100, now - last);
+        last = now;
+        if (left <= 0) { ghost(i); i++; left = MOVE + REST; }
+        if (i > 0) {
+          var p = Math.min(1, (MOVE + REST - left) / MOVE), z = p * p * (3 - 2 * p);
+          put(F[i][1].map(function(v, k){ return F[i - 1][1][k] + (v - F[i - 1][1][k]) * z; }), F[i][0]);
+          if (i === F.length - 1 && p === 1) { ghost(i); return; }
+        }
+        requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+    function film(s, o, still, px, py, area){
+      var q = s.film, last = q.labels.length - 1, me = run, id = clip + 'f', cp = el('clipPath', {id: id}, o);
+      el('rect', {x: area[0], y: area[1] - 8, width: area[2], height: area[3] + 16}, cp);
+      var g = el('g', {'clip-path': 'url(#' + id + ')'}, o), paths = el('g', {}, g), marks = el('g', {}, g);
+      var name = el('text', {x: W - 14, y: 20, 'text-anchor': 'end', 'class': 'sga-strong sga-halo', style: 'font-size:17px'}, o);
+      var links = (q.links || []).map(function(k){ return el('line', {stroke: color(k[2]), 'stroke-width': 2.5}, paths); });
+      var w = q.box ? px(q.box[0]) - px(0) : 0;
+      var T = q.tracks.map(function(t){
+        var m = q.box && t.r === undefined ? el('rect', {width: Math.max(3, w), height: q.box[1], rx: 3, y: -q.box[1] / 2, x: -Math.max(3, w)}, marks)
+                      : el('circle', {r: t.r === undefined ? q.r : t.r, stroke: '#fff', 'stroke-width': t.r === 0 ? 0 : 1.5}, marks);
+        return {t: t, s: t.s || 0, m: m, k: -1, d: '',
+          path: t.trail ? el('path', {fill: 'none', stroke: color(t.c), 'stroke-width': t.faint ? 1.2 : 2, 'stroke-opacity': t.faint ? .35 : 1, 'stroke-linejoin': 'round'}, paths) : null}; });
+      function xy(p){ return px(p[0]).toFixed(1) + ' ' + py(p[1]).toFixed(1); }
+      function show(f){
+        T.forEach(function(a){
+          var P = a.t.p, k = f - a.s, on = k >= 0 && (k <= P.length - 1 || a.t.stay);
+          a.m.style.display = on ? '' : 'none'; a.at = null;
+          if (k < 0) return;
+          k = Math.min(k, P.length - 1);
+          var i = Math.floor(k), j = Math.min(i + 1, P.length - 1), z = k - i;
+          var now = [P[i][0] + (P[j][0] - P[i][0]) * z, P[i][1] + (P[j][1] - P[i][1]) * z];
+          a.at = [px(now[0]), py(now[1])];
+          a.m.setAttribute('transform', 'translate(' + a.at[0].toFixed(1) + ' ' + a.at[1].toFixed(1) + ')');
+          a.m.setAttribute('fill', color(P[i][2] === undefined ? a.t.c : P[i][2]));
+          if (a.path) {
+            while (a.k < i) { a.k++; a.d += (a.k ? 'L' : 'M') + xy(P[a.k]); }
+            a.path.setAttribute('d', a.d + 'L' + xy(now));
+          } });
+        links.forEach(function(e, n){
+          var a = T[q.links[n][0]].at, b = T[q.links[n][1]].at;
+          e.style.display = a && b ? '' : 'none';
+          if (a && b) { e.setAttribute('x1', a[0]); e.setAttribute('y1', a[1]); e.setAttribute('x2', b[0]); e.setAttribute('y2', b[1]); } });
+        name.textContent = q.labels[Math.min(last, Math.floor(f + .001))];
+      }
+      if (still || reduce) { show(q.still); return; }
+      var f = 0, wait = 700, before = null;
+      cfg.rolling = true;
+      show(0);
+      function step(now){
+        if (me !== run) return;
+        var dt = before === null || held ? 0 : Math.min(100, now - before);
+        before = now;
+        if (wait > 0) wait -= dt; else { f = Math.min(last, f + dt / q.ms); show(f); }
+        if (f < last) requestAnimationFrame(step); else { cfg.rolling = false; if (cfg.rolled) cfg.rolled(); }
+      }
+      requestAnimationFrame(step);
+    }
+    function draw(s, still){
+      run++; held = false;
+      scene = s;
+      W = stage.clientWidth || 600;
+      box.classList.toggle('sga-still', !!still);
+      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+      under.textContent = ''; over.textContent = ''; tip.style.display = 'none'; rowsAt = []; cellsAt = [];
+      var u = el('g', {'class': 'sga-layer'}, under), o = el('g', {'class': 'sga-layer'}, over);
+      var X = s.x || {min: 0, max: 1}, Y = s.y || {min: 0, max: 1};
+      var L = s.y ? 44 : 10, R = 14, T = s.y && s.y.label ? 34 : 14, T = s.film ? 34 : T, B = s.x ? 46 : 12;
+      function px(v){ return L + (v - X.min) / (X.max - X.min) * (W - L - R); }
+      function py(v){ return H - B - (v - Y.min) / (Y.max - Y.min) * (H - T - B); }
+      if (s.shade) {
+        el('rect', {x: px(s.shade.x0), y: T, width: px(s.shade.x1) - px(s.shade.x0), height: H - T - B, 'class': 'sga-shade'}, u);
+        if (s.shade.label) s.shade.label.split('\n').forEach(function(t, k){
+          el('text', {x: (px(s.shade.x0) + px(s.shade.x1)) / 2, y: T + 18 + 16 * k, 'text-anchor': 'middle', 'class': 'sga-strong'}, u, t); });
+      }
+      function tick(t){ return Array.isArray(t) ? t : [t, String(t).replace('-', '\u2212')]; }
+      if (s.y) {
+        (s.y.ticks || []).map(tick).forEach(function(t){
+          el('line', {x1: L, x2: W - R, y1: py(t[0]), y2: py(t[0]), 'class': 'sga-grid'}, u);
+          el('text', {x: L - 8, y: py(t[0]) + 4, 'text-anchor': 'end'}, u, t[1]); });
+        if (s.y.label) el('text', {x: 0, y: 14}, u, s.y.label);
+      }
+      if (s.x) {
+        var ticks = (s.x.ticks || []).map(tick), room = (W - L - R) / Math.max(1, ticks.length);
+        var skip = room < Math.max.apply(null, ticks.map(function(t){ return t[1].length; }).concat(1)) * 7.5 ? 2 : 1;
+        ticks.forEach(function(t, k){
+          if (!s.y || s.rows) el('line', {x1: px(t[0]), x2: px(t[0]), y1: T, y2: H - B, 'class': 'sga-grid'}, u);
+          if (k % skip === 0) el('text', {x: px(t[0]), y: H - B + 18, 'text-anchor': 'middle'}, u, t[1]); });
+        el('line', {x1: L, x2: W - R, y1: H - B, y2: H - B, 'class': 'sga-axis'}, u);
+        if (s.x.label) el('text', {x: (L + W - R) / 2, y: H - 6, 'text-anchor': 'middle'}, u, s.x.label);
+      }
+      (s.cells || []).forEach(function(q){
+        var a = px(q[0]), b = py(q[3]), w = px(q[1]) - a, t = py(q[2]) - b;
+        el('rect', {x: a, y: b, width: w + .5, height: t + .5, fill: q[4], 'class': 'sga-late',
+          style: 'animation-delay:' + ((a - L) / (W - L - R) * .9).toFixed(2) + 's'}, u);
+        cellsAt.push([a, b, w, t, q[5]]); });
+      if (s.band) {
+        var cp = el('clipPath', {id: clip}, u);
+        el('rect', {x: L, y: 0, width: W - L - R, height: H, 'class': 'sga-grow', style: 'animation-duration:1.5s'}, cp);
+        var top = s.band.map(function(b){ return px(b[0]) + ' ' + py(b[2]); });
+        var low = s.band.map(function(b){ return px(b[0]) + ' ' + py(b[1]); }).reverse();
+        el('path', {d: 'M' + top.concat(low).join('L') + 'Z', fill: COLORS[0], 'fill-opacity': .14, 'clip-path': 'url(#' + clip + ')'}, u);
+      }
+      (s.refs || []).forEach(function(r){
+        var a = r.axis === 'x' ? {x1: px(r.v), x2: px(r.v), y1: T, y2: H - B} : {x1: L, x2: W - R, y1: py(r.v), y2: py(r.v)};
+        a['class'] = 'sga-ref';
+        el('line', a, u);
+        if (r.label) el('text', r.axis === 'x' ? {x: px(r.v) + 6, y: T + 12, 'class': 'sga-halo'}
+          : {x: L + 6, y: py(r.v) + 17, 'class': 'sga-strong sga-halo'}, o, r.label);
+      });
+      (s.lines || []).forEach(function(q){
+        var a = {d: 'M' + q.pts.map(function(p){ return px(p[0]).toFixed(1) + ' ' + py(p[1]).toFixed(1); }).join('L'), stroke: color(q.c)};
+        // a dashed curve can't also use dashes to draw itself, so it fades in after the solid ones
+        if (q.dash) { a.fill = 'none'; a['stroke-width'] = 1.5; a['stroke-dasharray'] = '5 4'; a['class'] = 'sga-late'; }
+        else { a.pathLength = 1; a['class'] = 'sga-line'; }
+        el('path', a, o); });
+      (s.hover || []).forEach(function(q){ rowsAt.push({x: px(q[0]), y: null, tip: q[1]}); });
+      if (s.line) {
+        el('path', {d: 'M' + s.line.map(function(p){ return px(p[0]) + ' ' + py(p[1]); }).join('L'), pathLength: 1,
+          stroke: color(s.linec), 'class': 'sga-line'}, o);
+        s.line.forEach(function(p, k){
+          el('circle', {cx: px(p[0]), cy: py(p[1]), r: 4, fill: color(s.linec), stroke: '#fff', 'stroke-width': 1.5, 'class': 'sga-pop',
+            style: 'animation-delay:' + (k / s.line.length * 1.3).toFixed(2) + 's'}, o);
+          rowsAt.push({x: px(p[0]), y: null, tip: p[2]}); });
+      }
+      if (s.rows) {
+        var slot = (H - T - B) / s.rows.length, base = s.base || 0;
+        if (s.base !== undefined) el('line', {x1: px(base), x2: px(base), y1: T, y2: H - B, 'class': 'sga-axis'}, u);
+        s.rows.forEach(function(r, k){
+          var y0 = T + slot * k, mid = y0 + slot * .665, d = (k * .12).toFixed(2) + 's', x = px(r.v), b = px(base), c = color(r.c);
+          var left = Math.min(x, b), w = Math.abs(x - b), neg = r.v < base;
+          var plate = el('rect', {y: y0 + slot * .165 - 8, x: L - 2, height: 17, fill: '#fff'}, o);   // keeps gridlines out of the label
+          var name = el('text', {x: L, y: y0 + slot * .165 + 5}, o, r.label);
+          plate.setAttribute('width', name.getComputedTextLength() + 6);
+          if (s.rowstyle === 'interval') {
+            el('line', {x1: px(r.lo), x2: px(r.hi), y1: mid, y2: mid, stroke: c, 'stroke-width': 2, 'class': 'sga-grow',
+              style: 'transform-origin:center;animation-delay:' + d}, o);
+            el('circle', {cx: x, cy: mid, r: 5, fill: c, stroke: '#fff', 'stroke-width': 1.5, 'class': 'sga-pop', style: 'animation-delay:' + d}, o);
+            if (r.truth !== undefined) el('path', {d: diamond(px(r.truth), mid, 7), 'class': 'sga-truth sga-pop',
+              style: 'animation-delay:' + (.9 + k * .12).toFixed(2) + 's'}, o);
+          } else {
+            var st = 'transform-origin:' + (neg ? 'right' : 'left') + ' center;animation-delay:' + d;
+            if (s.rowstyle === 'dot') {
+              el('rect', {x: left, y: mid - 1.5, width: w, height: 3, fill: c, 'class': 'sga-grow', style: st}, o);
+              el('circle', {cx: x, cy: mid, r: 7, fill: c, 'class': 'sga-pop', style: 'animation-delay:.6s'}, o);
+            } else {
+              var q = Math.min(4, w), hh = slot * .67, e = neg ? -1 : 1, yt = mid - hh / 2;   // bars fill 67% of the slot
+              el('path', {d: 'M' + b + ' ' + yt + 'H' + (x - e * q) + 'Q' + x + ' ' + yt + ' ' + x + ' ' + (yt + q) + 'V' + (yt + hh - q) +
+                'Q' + x + ' ' + (yt + hh) + ' ' + (x - e * q) + ' ' + (yt + hh) + 'H' + b + 'Z', fill: c, 'class': 'sga-grow', style: st}, o);
+            }
+          }
+          if (r.text) {
+            var gap = s.rowstyle === 'dot' ? 14 : 8, out = neg ? x - gap : x + gap, wide = r.text.length * 8;
+            var flip = neg ? out - wide < 0 : out + wide > W;   // no room past the end: sit on the other side, above the mark
+            el('text', {x: flip ? x : out, y: flip ? mid - 13 : mid + 4, 'text-anchor': flip ? (neg ? 'start' : 'end') : (neg ? 'end' : 'start'),
+              'class': 'sga-strong sga-halo sga-late'}, o, r.text);
+          }
+          rowsAt.push({x: null, y: mid, h: slot / 2, tip: r.tip});
+        });
+      }
+      if (s.radar) radar(s, o, still);
+      lastW = W; cfg.rolling = false;      // a resize that leaves the width alone (a phone's address bar) must not stop the film
+      if (s.film) film(s, o, still, px, py, [L, T, W - L - R, H - T - B]);
+      if (cfg.rolled) cfg.rolled();
+      at = [];
+      circles.forEach(function(c, i){
+        var p = s.dots && s.dots[i];
+        if (!p) { at.push(null); return; }
+        var x = px(p[0]), y = py(p[1]);
+        c.style.transitionDelay = (i % 48) * 8 + 'ms';
+        c.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
+        c.style.fill = color(p[2]);
+        at.push([x, y]);
+      });
+      legend.textContent = '';
+      // A story keeps the space of its longest legend in every scene, so the captions never jump.
+      var spare = !(s.legend || []).length && cfg.scenes ? cfg.scenes.map(function(q){ return q.legend || []; })
+        .sort(function(a, b){ return b.length - a.length; })[0] : null;
+      legend.style.visibility = spare ? 'hidden' : '';
+      (spare || s.legend || []).forEach(function(k){
+        var li = h('li', '', legend);
+        if (cfg.pick) {
+          li = h('button', 'sga-pick', li); li.type = 'button'; li.dataset.c = k[0];
+          li.addEventListener('click', function(){ picked = picked === k[0] ? null : k[0]; fade(); });
+        }
+        var key = h('span', 'sga-key' + (k[0] === 'truth' ? ' sga-dia' : ''), li);
+        if (k[0] !== 'truth') key.style.background = color(k[0]);
+        li.appendChild(document.createTextNode(k[1])); });
+      if (!cfg.scenes && !(s.legend || []).length) legend.style.display = 'none';
+      fade();
+    }
+    // Dots start stacked at the bottom of the stage so the first scene has somewhere to fly in from.
+    function park(){ W = stage.clientWidth || 600; circles.forEach(function(c, i){
+      c.style.transitionDelay = '0ms'; c.style.opacity = 0; c.style.transform = 'translate(' + (W * (i + .5) / n).toFixed(1) + 'px,' + H + 'px)'; }); }
+    svg.addEventListener('pointermove', function(ev){
+      if (!scene) return;
+      var b = svg.getBoundingClientRect(), k = W / b.width, mx = (ev.clientX - b.left) * k, my = (ev.clientY - b.top) * k, text = null, x = mx, y = my, best = 22;
+      if (cfg.tips && scene.tip !== undefined) at.forEach(function(p, i){
+        if (!p || (picked !== null && scene.dots[i][2] !== picked)) return;
+        var d = Math.hypot(p[0] - mx, p[1] - my);
+        if (d < best) { best = d; text = cfg.tips[i][scene.tip]; x = p[0]; y = p[1]; } });
+      cellsAt.forEach(function(q){ if (!text && mx >= q[0] && mx < q[0] + q[2] && my >= q[1] && my < q[1] + q[3]) text = q[4]; });
+      if (!text) {
+        var near = 1e9;
+        rowsAt.forEach(function(r){
+          var d = r.y === null ? Math.abs(r.x - mx) : Math.abs(r.y - my);
+          if (r.tip && d < near && (r.y === null || d < r.h)) { near = d; text = r.tip; if (r.y === null) x = r.x; else y = r.y; } });
+      }
+      if (!text) { tip.style.display = 'none'; return; }
+      tip.textContent = text; tip.style.display = 'block';
+      tip.style.left = Math.max(0, Math.min(W - tip.offsetWidth, x + 12 + tip.offsetWidth > W ? x - 12 - tip.offsetWidth : x + 12)) + 'px';
+      tip.style.top = Math.max(0, y - tip.offsetHeight - 10) + 'px';
+    });
+    svg.addEventListener('pointerleave', function(){ tip.style.display = 'none'; });
+    var lastW = 0;
+    window.addEventListener('resize', function(){
+      if (scene && stage.clientWidth !== lastW) { lastW = stage.clientWidth; draw(scene, true); } });
+    return {draw: draw, park: park, el: stage, hold: function(b){ held = b; }};
+  }
+  // Two frames, so the parked position is painted before the transition to the first scene starts.
+  function soon(f){ requestAnimationFrame(function(){ requestAnimationFrame(f); }); }
+  function watch(node, on, off, share){
+    if (!('IntersectionObserver' in window)) { on(); return; }
+    new IntersectionObserver(function(es){ var e = es[es.length - 1]; if (e.isIntersecting) on(); else if (off) off(); },
+      {threshold: share}).observe(node);
+  }
+
+  function chart(id, cfg){
+    var box = document.getElementById(id), fall = box.closest('figure');
+    fall = fall && fall.querySelector('.sga-static');
+    if (fall) fall.style.display = 'none';
+    var st = Stage(box, cfg), seen = false;
+    function play(){ box.classList.add('sga-still'); st.park(); soon(function(){ st.draw(cfg.scene); }); }
+    watch(st.el, function(){ if (!seen) { seen = true; play(); } }, null, .3);
+    var fig = box.closest('figure'), btn = fig && fig.querySelector('.sga-replay');
+    if (btn && !reduce) { btn.hidden = false; btn.addEventListener('click', play); }
+  }
+
+  function story(id, cfg){
+    var box = document.getElementById(id), list = box.querySelector('.sga-steps'), items = list.children, N = cfg.scenes.length;
+    var holder = document.createElement('div');
+    box.insertBefore(holder, list);
+    var st = Stage(holder, cfg), cur = -1, playing = false, started = false, visible = false, timer = null;
+    var hush = ''; cfg.rolled = label;
+    box.classList.add('sga-live');
+    var bar = h('div', 'sga-bar', box), main = h('button', 'sga-btn sga-main', bar), back = h('button', 'sga-btn', bar, 'Back'),
+        next = h('button', 'sga-btn', bar, 'Next'), jumps = h('div', 'sga-jumps', bar);
+    [main, back, next].forEach(function(b){ b.type = 'button'; });
+    var js = cfg.scenes.map(function(s, i){
+      var b = h('button', 'sga-jump', jumps);
+      b.type = 'button'; b.title = s.title; b.setAttribute('aria-label', 'Step ' + (i + 1) + ' of ' + N + ': ' + s.title);
+      b.addEventListener('click', function(){ stop(); go(i); });
+      return b; });
+    function label(){ main.textContent = playing ? 'Pause' : (cur === N - 1 ? 'Replay' : 'Play');
+      if (cfg.rolling && !playing && hush !== 'story') main.textContent = hush ? 'Play' : 'Pause';
+      list.setAttribute('aria-live', playing ? 'off' : 'polite'); }
+    function go(i){
+      cur = i;
+      hush = '';
+      Array.prototype.forEach.call(items, function(li, k){ li.classList.toggle('sga-on', k === i); });
+      js.forEach(function(b, k){ b.classList.toggle('sga-done', k <= i); if (k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+      back.disabled = i === 0; next.disabled = i === N - 1;
+      st.draw(cfg.scenes[i]);
+      label(); queue();
+    }
+    function queue(){
+      clearTimeout(timer);
+      if (!playing || !visible) return;
+      if (cur === N - 1) { playing = false; label(); return; }
+      // Long enough to read the caption after the movement settles.
+      var film = cfg.scenes[cur].radar ? 1000 * cfg.scenes[cur].radar.frames.length + 2500 : 0;
+      if (cfg.scenes[cur].film) film = cfg.scenes[cur].film.ms * cfg.scenes[cur].film.labels.length + 3000;
+      timer = setTimeout(function(){ go(cur + 1); }, Math.max(film, 2600 + 230 * items[cur].textContent.split(/\s+/).length));
+    }
+    function stop(){ playing = false; started = true; clearTimeout(timer); label(); }
+    main.addEventListener('click', function(){
+      if (!playing && cfg.rolling && hush !== 'story') { hush = hush ? '' : 'film'; st.hold(!!hush); label(); return; }
+      hush = playing ? 'story' : '';
+      if (playing) { stop(); st.hold(true); return; }
+      st.hold(false); started = true; visible = true; playing = true;
+      if (cur === N - 1) go(0); else { label(); queue(); } });
+    back.addEventListener('click', function(){ stop(); if (cur > 0) go(cur - 1); });
+    next.addEventListener('click', function(){ stop(); if (cur < N - 1) go(cur + 1); });
+    items[0].classList.add('sga-on'); label();
+    watch(st.el, function(){
+      visible = true; if (cur >= 0 && playing) st.hold(false);
+      if (cur < 0) { box.firstChild && holder.classList.add('sga-still'); st.park();
+        soon(function(){ if (!started && !reduce) playing = true; if (cur < 0) go(0); }); }
+      else queue();
+    }, function(){ visible = false; clearTimeout(timer); if (playing) st.hold(true); }, .35);
+  }
+  window.SGA = {chart: chart, story: story};
+})();
+</script>
+<section class="sga" id="sga-extinction" aria-label="The idea in motion"><p class="sga-kicker">The idea in motion</p><ol class="sga-steps"><li><strong>40 colonies, all with the same odds</strong> Each simulated colony starts with 5 animals, and births outnumber deaths. Still, 13 of 40 die out. A few unlucky deaths early on are enough.</li><li><strong>The danger is early</strong> In the long run 33% of colonies this small die out, and most of those are gone within 10 years (28% of all colonies). The ones that make it past that are usually big enough to be safe.</li><li><strong>Start with more animals</strong> Every extra founder cuts the risk by 20%. It takes 14 founders to bring it under 5%.</li></ol></section>
+<script>SGA.story("sga-extinction",{"scenes":[{"title":"40 colonies, all with the same odds","x":{"min":0,"max":20.0,"ticks":[[0,"0"],[5,"5"],[10,"10"],[15,"15"],[20,"20"]],"label":"Years"},"y":{"min":0,"max":70,"ticks":[[0,"0"],[20,"20"],[40,"40"],[60,"60"]],"label":"Animals in the colony"},"legend":[[10,"Still alive at 20 years"],[11,"Died out"]],"film":{"labels":["Year 0: 0 died out","Year 0: 0 died out","Year 0: 0 died out","Year 1: 0 died out","Year 1: 0 died out","Year 1: 0 died out","Year 1: 1 died out","Year 1: 1 died out","Year 2: 1 died out","Year 2: 2 died out","Year 2: 2 died out","Year 2: 2 died out","Year 2: 2 died out","Year 3: 2 died out","Year 3: 3 died out","Year 3: 7 died out","Year 3: 8 died out","Year 3: 8 died out","Year 4: 9 died out","Year 4: 9 died out","Year 4: 9 died out","Year 4: 9 died out","Year 4: 9 died out","Year 5: 9 died out","Year 5: 9 died out","Year 5: 9 died out","Year 5: 9 died out","Year 5: 9 died out","Year 6: 10 died out","Year 6: 11 died out","Year 6: 11 died out","Year 6: 11 died out","Year 6: 12 died out","Year 7: 12 died out","Year 7: 12 died out","Year 7: 12 died out","Year 7: 12 died out","Year 7: 12 died out","Year 8: 12 died out","Year 8: 12 died out","Year 8: 13 died out","Year 8: 13 died out","Year 8: 13 died out","Year 9: 13 died out","Year 9: 13 died out","Year 9: 13 died out","Year 9: 13 died out","Year 9: 13 died out","Year 10: 13 died out","Year 10: 13 died out","Year 10: 13 died out","Year 10: 13 died out","Year 10: 13 died out","Year 11: 13 died out","Year 11: 13 died out","Year 11: 13 died out","Year 11: 13 died out","Year 11: 13 died out","Year 12: 13 died out","Year 12: 13 died out","Year 12: 13 died out","Year 12: 13 died out","Year 12: 13 died out","Year 13: 13 died out","Year 13: 13 died out","Year 13: 13 died out","Year 13: 13 died out","Year 13: 13 died out","Year 14: 13 died out","Year 14: 13 died out","Year 14: 13 died out","Year 14: 13 died out","Year 14: 13 died out","Year 15: 13 died out","Year 15: 13 died out","Year 15: 13 died out","Year 15: 13 died out","Year 15: 13 died out","Year 16: 13 died out","Year 16: 13 died out","Year 16: 13 died out","Year 16: 13 died out","Year 16: 13 died out","Year 17: 13 died out","Year 17: 13 died out","Year 17: 13 died out","Year 17: 13 died out","Year 17: 13 died out","Year 18: 13 died out","Year 18: 13 died out","Year 18: 13 died out","Year 18: 13 died out","Year 18: 13 died out","Year 19: 13 died out","Year 19: 13 died out","Year 19: 13 died out","Year 19: 13 died out","Year 19: 13 died out","Year 20: 13 died out","Year 20: 13 died out","Year 20: 13 died out"],"tracks":[{"p":[[0.0,5.0],[0.2,5.0],[0.4,4.0],[0.6,6.0],[0.8,5.0],[1.0,8.0],[1.2,7.0],[1.4,9.0],[1.6,11.0],[1.8,11.0],[2.0,9.0],[2.2,9.0],[2.4,8.0],[2.6,10.0],[2.8,7.0],[3.0,6.0],[3.2,6.0],[3.4,6.0],[3.6,7.0],[3.8,7.0],[4.0,9.0],[4.2,12.0],[4.4,9.0],[4.6,12.0],[4.8,14.0],[5.0,20.0],[5.2,19.0],[5.4,20.0],[5.6,23.0],[5.8,25.0],[6.0,28.0],[6.2,30.0],[6.4,32.0],[6.6,29.0],[6.8,26.0],[7.0,27.0],[7.2,30.0],[7.4,30.0],[7.6,32.0],[7.8,38.0],[8.0,39.0],[8.2,38.0],[8.4,42.0],[8.6,50.0],[8.8,45.0],[9.0,49.0],[9.2,59.0],[9.4,62.0],[9.6,62.0],[9.8,65.0],[10.0,69.0],[10.2,65.0],[10.4,68.0],[10.6,65.0],[10.8,68.0],[11.0,77.0],[11.2,86.0]],"c":10,"trail":1,"faint":1},{"p":[[0.0,5.0],[0.2,7.0],[0.4,10.0],[0.6,11.0],[0.8,9.0],[1.0,11.0],[1.2,15.0],[1.4,17.0],[1.6,17.0],[1.8,21.0],[2.0,24.0],[2.2,23.0],[2.4,23.0],[2.6,23.0],[2.8,23.0],[3.0,30.0],[3.2,30.0],[3.4,32.0],[3.6,33.0],[3.8,32.0],[4.0,38.0],[4.2,33.0],[4.4,43.0],[4.6,48.0],[4.8,51.0],[5.0,49.0],[5.2,48.0],[5.4,45.0],[5.6,43.0],[5.8,40.0],[6.0,53.0],[6.2,60.0],[6.4,66.0],[6.6,68.0],[6.8,66.0],[7.0,65.0],[7.2,64.0],[7.4,70.0],[7.6,83.0]],"c":10,"trail":1,"faint":1},{"p":[[0.0,5.0],[0.2,5.0],[0.4,7.0],[0.6,6.0],[0.8,6.0],[1.0,5.0],[1.2,7.0],[1.4,13.0],[1.6,15.0],[1.8,16.0],[2.0,17.0],[2.2,21.0],[2.4,24.0],[2.6,20.0],[2.8,23.0],[3.0,25.0],[3.2,31.0],[3.4,32.0],[3.6,31.0],[3.8,30.0],[4.0,32.0],[4.2,31.0],[4.4,31.0],[4.6,31.0],[4.8,34.0],[5.0,41.0],[5.2,43.0],[5.4,38.0],[5.6,44.0],[5.8,54.0],[6.0,69.0],[6.2,76.0],[6.4,77.0],[6.6,81.0]],"c":10,"trail":1,"faint":1},{"p":[[0.0,5.0],[0.2,7.0],[0.4,7.0],[0.6,6.0],[0.8,9.0],[1.0,8.0],[1.2,9.0],[1.4,9.0],[1.6,7.0],[1.8,5.0],[2.0,4.0],[2.2,5.0],[2.4,7.0],[2.6,9.0],[2.8,10.0],[3.0,10.0],[3.2,11.0],[3.4,12.0],[3.6,13.0],[3.8,12.0],[4.0,17.0],[4.2,16.0],[4.4,20.0],[4.6,19.0],[4.8,18.0],[5.0,22.0],[5.2,21.0],[5.4,22.0],[5.6,24.0],[5.8,22.0],[6.0,23.0],[6.2,21.0],[6.4,21.0],[6.6,14.0],[6.8,15.0],[7.0,18.0],[7.2,12.0],[7.4,12.0],[7.6,11.0],[7.8,12.0],[8.0,15.0],[8.2,15.0],[8.4,14.0],[8.6,16.0],[8.8,16.0],[9.0,17.0],[9.2,22.0],[9.4,26.0],[9.6,28.0],[9.8,27.0],[10.0,24.0],[10.2,24.0],[10.4,21.0],[10.6,22.0],[10.8,31.0],[11.0,29.0],[11.2,27.0],[11.4,24.0],[11.6,25.0],[11.8,25.0],[12.0,29.0],[12.2,32.0],[12.4,41.0],[12.6,44.0],[12.8,48.0],[13.0,50.0],[13.2,57.0],[13.4,54.0],[13.6,52.0],[13.8,52.0],[14.0,60.0],[14.2,63.0],[14.4,64.0],[14.6,66.0],[14.8,69.0],[15.0,67.0],[15.2,67.0],[15.4,69.0],[15.6,70.0],[15.8,74.0],[16.0,79.0]],"c":10,"trail":1,"faint":1},{"p":[[0.0,5.0],[0.2,5.0],[0.4,7.0],[0.6,6.0],[0.8,7.0],[1.0,7.0],[1.2,5.0],[1.4,4.0],[1.6,4.0],[1.8,4.0],[2.0,4.0],[2.2,5.0],[2.4,5.0],[2.6,5.0],[2.8,5.0],[3.0,5.0],[3.2,5.0],[3.4,3.0],[3.6,5.0],[3.8,7.0],[4.0,11.0],[4.2,13.0],[4.4,11.0],[4.6,12.0],[4.8,14.0],[5.0,14.0],[5.2,15.0],[5.4,18.0],[5.6,18.0],[5.8,21.0],[6.0,23.0],[6.2,29.0],[6.4,27.0],[6.6,26.0],[6.8,26.0],[7.0,28.0],[7.2,30.0],[7.4,31.0],[7.6,36.0],[7.8,38.0],[8.0,38.0],[8.2,30.0],[8.4,35.0],[8.6,32.0],[8.8,35.0],[9.0,43.0],[9.2,48.0],[9.4,55.0],[9.6,58.0],[9.8,58.0],[10.0,65.0],[10.2,67.0],[10.4,65.0],[10.6,68.0],[10.8,61.0],[11.0,63.0],[11.2,65.0],[11.4,67.0],[11.6,74.0],[11.8,78.0]],"c":10,"trail":1,"faint":1},{"p":[[0.0,5.0],[0.2,5.0],[0.4,7.0],[0.6,8.0],[0.8,7.0],[1.0,4.0],[1.2,4.0],[1.4,5.0],[1.6,5.0],[1.8,4.0],[2.0,3.0],[2.2,5.0],[2.4,5.0],[2.6,3.0],[2.8,3.0],[3.0,2.0],[3.2,2.0],[3.4,3.0],[3.6,3.0],[3.8,4.0],[4.0,7.0],[4.2,10.0],[4.4,9.0],[4.6,9.0],[4.8,9.0],[5.0,11.0],[5.2,13.0],[5.4,15.0],[5.6,16.0],[5.8,14.0],[6.0,15.0],[6.2,14.0],[6.4,16.0],[6.6,17.0],[6.8,19.0],[7.0,16.0],[7.2,15.0],[7.4,17.0],[7.6,20.0],[7.8,21.0],[8.0,23.0],[8.2,27.0],[8.4,24.0],[8.6,25.0],[8.8,23.0],[9.0,22.0],[9.2,24.0],[9.4,26.0],[9.6,21.0],[9.8,21.0],[10.0,20.0],[10.2,16.0],[10.4,14.0],[10.6,11.0],[10.8,8.0],[11.0,11.0],[11.2,10.0],[11.4,10.0],[11.6,8.0],[11.8,12.0],[12.0,12.0],[12.2,15.0],[12.4,18.0],[12.6,17.0],[12.8,18.0],[13.0,18.0],[13.2,15.0],[13.4,16.0],[13.6,16.0],[13.8,11.0],[14.0,13.0],[14.2,15.0],[14.4,18.0],[14.6,24.0],[14.8,23.0],[15.0,25.0],[15.2,24.0],[15.4,23.0],[15.6,29.0],[15.8,36.0],[16.0,43.0],[16.2,51.0],[16.4,60.0],[16.6,65.0],[16.8,53.0],[17.0,52.0],[17.2,53.0],[17.4,57.0],[17.6,57.0],[17.8,61.0],[18.0,69.0],[18.2,81.0]],"c":10,"trail":1,"faint":1},{"p":[[0.0,5.0],[0.2,7.0],[0.4,7.0],[0.6,8.0],[0.8,12.0],[1.0,12.0],[1.2,9.0],[1.4,10.0],[1.6,10.0],[1.8,10.0],[2.0,13.0],[2.2,13.0],[2.4,12.0],[2.6,14.0],[2.8,13.0],[3.0,10.0],[3.2,11.0],[3.4,12.0],[3.6,11.0],[3.8,15.0],[4.0,16.0],[4.2,18.0],[4.4,20.0],[4.6,20.0],[4.8,26.0],[5.0,22.0],[5.2,23.0],[5.4,23.0],[5.6,27.0],[5.8,31.0],[6.0,32.0],[6.2,30.0],[6.4,27.0],[6.6,29.0],[6.8,29.0],[7.0,27.0],[7.2,25.0],[7.4,26.0],[7.6,27.0],[7.8,24.0],[8.0,26.0],[8.2,26.0],[8.4,30.0],[8.6,32.0],[8.8,34.0],[9.0,34.0],[9.2,28.0],[9.4,24.0],[9.6,24.0],[9.8,25.0],[10.0,21.0],[10.2,22.0],[10.4,19.0],[10.6,27.0],[10.8,30.0],[11.0,38.0],[11.2,37.0],[11.4,37.0],[11.6,41.0],[11.8,45.0],[12.0,61.0],[12.2,68.0],[12.4,75.0],[12.6,76.0],[12.8,83.0]],"c":10,"trail":1,"faint":1},{"p":[[0.0,5.0],[0.2,4.0],[0.4,5.0],[0.6,3.0],[0.8,3.0],[1.0,3.0],[1.2,3.0],[1.4,3.0],[1.6,2.0],[1.8,2.0],[2.0,2.0],[2.2,2.0],[2.4,2.0],[2.6,2.0],[2.8,4.0],[3.0,6.0],[3.2,9.0],[3.4,11.0],[3.6,13.0],[3.8,13.0],[4.0,14.0],[4.2,17.0],[4.4,17.0],[4.6,17.0],[4.8,21.0],[5.0,23.0],[5.2,22.0],[5.4,23.0],[5.6,25.0],[5.8,26.0],[6.0,25.0],[6.2,25.0],[6.4,24.0],[6.6,23.0],[6.8,25.0],[7.0,26.0],[7.2,29.0],[7.4,31.0],[7.6,32.0],[7.8,35.0],[8.0,33.0],[8.2,38.0],[8.4,42.0],[8.6,44.0],[8.8,46.0],[9.0,50.0],[9.2,53.0],[9.4,65.0],[9.6,68.0],[9.8,79.0]],"c":10,"trail":1,"faint":1},{"p":[[0.0,5.0],[0.2,5.0],[0.4,5.0],[0.6,7.0],[0.8,7.0],[1.0,7.0],[1.2,6.0],[1.4,8.0],[1.6,8.0],[1.8,13.0],[2.0,12.0],[2.2,12.0],[2.4,11.0],[2.6,12.0],[2.8,12.0],[3.0,12.0],[3.2,12.0],[3.4,14.0],[3.6,16.0],[3.8,15.0],[4.0,17.0],[4.2,17.0],[4.4,15.0],[4.6,13.0],[4.8,13.0],[5.0,13.0],[5.2,10.0],[5.4,14.0],[5.6,19.0],[5.8,18.0],[6.0,18.0],[6.2,19.0],[6.4,19.0],[6.6,20.0],[6.8,21.0],[7.0,24.0],[7.2,24.0],[7.4,30.0],[7.6,33.0],[7.8,34.0],[8.0,35.0],[8.2,32.0],[8.4,33.0],[8.6,33.0],[8.8,37.0],[9.0,37.0],[9.2,47.0],[9.4,44.0],[9.6,43.0],[9.8,52.0],[10.0,49.0],[10.2,48.0],[10.4,54.0],[10.6,54.0],[10.8,54.0],[11.0,55.0],[11.2,53.0],[11.4,56.0],[11.6,55.0],[11.8,59.0],[12.0,57.0],[12.2,54.0],[12.4,54.0],[12.6,53.0],[12.8,55.0],[13.0,61.0],[13.2,72.0],[13.4,72.0],[13.6,76.0],[13.8,93.0]],"c":10,"trail":1,"faint":1},{"p":[[0.0,5.0],[0.2,6.0],[0.4,5.0],[0.6,8.0],[0.8,8.0],[1.0,9.0],[1.2,8.0],[1.4,7.0],[1.6,6.0],[1.8,6.0],[2.0,6.0],[2.2,8.0],[2.4,9.0],[2.6,11.0],[2.8,11.0],[3.0,10.0],[3.2,9.0],[3.4,11.0],[3.6,12.0],[3.8,15.0],[4.0,15.0],[4.2,14.0],[4.4,14.0],[4.6,18.0],[4.8,19.0],[5.0,17.0],[5.2,20.0],[5.4,20.0],[5.6,22.0],[5.8,24.0],[6.0,28.0],[6.2,34.0],[6.4,34.0],[6.6,41.0],[6.8,40.0],[7.0,47.0],[7.2,47.0],[7.4,52.0],[7.6,53.0],[7.8,56.0],[8.0,60.0],[8.2,60.0],[8.4,61.0],[8.6,60.0],[8.8,63.0],[9.0,67.0],[9.2,55.0],[9.4,61.0],[9.6,60.0],[9.8,63.0],[10.0,73.0],[10.2,82.0]],"c":10,"trail":1,"faint":1},{"p":[[0.0,5.0],[0.2,6.0],[0.4,8.0],[0.6,8.0],[0.8,7.0],[1.0,6.0],[1.2,12.0],[1.4,12.0],[1.6,11.0],[1.8,10.0],[2.0,13.0],[2.2,18.0],[2.4,17.0],[2.6,19.0],[2.8,19.0],[3.0,23.0],[3.2,26.0],[3.4,29.0],[3.6,32.0],[3.8,33.0],[4.0,32.0],[4.2,29.0],[4.4,29.0],[4.6,29.0],[4.8,30.0],[5.0,33.0],[5.2,34.0],[5.4,31.0],[5.6,31.0],[5.8,27.0],[6.0,28.0],[6.2,32.0],[6.4,33.0],[6.6,36.0],[6.8,30.0],[7.0,28.0],[7.2,29.0],[7.4,33.0],[7.6,31.0],[7.8,30.0],[8.0,28.0],[8.2,29.0],[8.4,36.0],[8.6,39.0],[8.8,45.0],[9.0,53.0],[9.2,57.0],[9.4,61.0],[9.6,72.0],[9.8,67.0],[10.0,63.0],[10.2,69.0],[10.4,72.0],[10.6,77.0],[10.8,82.0]],"c":10,"trail":1,"faint":1},{"p":[[0.0,5.0],[0.2,8.0],[0.4,7.0],[0.6,7.0],[0.8,6.0],[1.0,7.0],[1.2,7.0],[1.4,7.0],[1.6,8.0],[1.8,11.0],[2.0,12.0],[2.2,12.0],[2.4,15.0],[2.6,18.0],[2.8,20.0],[3.0,20.0],[3.2,23.0],[3.4,22.0],[3.6,20.0],[3.8,14.0],[4.0,11.0],[4.2,15.0],[4.4,14.0],[4.6,14.0],[4.8,14.0],[5.0,15.0],[5.2,15.0],[5.4,17.0],[5.6,21.0],[5.8,20.0],[6.0,18.0],[6.2,18.0],[6.4,16.0],[6.6,17.0],[6.8,21.0],[7.0,18.0],[7.2,21.0],[7.4,20.0],[7.6,19.0],[7.8,23.0],[8.0,23.0],[8.2,27.0],[8.4,29.0],[8.6,29.0],[8.8,31.0],[9.0,33.0],[9.2,41.0],[9.4,39.0],[9.6,41.0],[9.8,49.0],[10.0,47.0],[10.2,47.0],[10.4,53.0],[10.6,56.0],[10.8,58.0],[11.0,57.0],[11.2,52.0],[11.4,53.0],[11.6,48.0],[11.8,58.0],[12.0,66.0],[12.2,68.0],[12.4,70.0],[12.6,64.0],[12.8,62.0],[13.0,58.0],[13.2,56.0],[13.4,53.0],[13.6,64.0],[13.8,68.0],[14.0,74.0],[14.2,78.0]],"c":10,"trail":1,"faint":1},{"p":[[0.0,5.0],[0.2,9.0],[0.4,8.0],[0.6,7.0],[0.8,6.0],[1.0,8.0],[1.2,8.0],[1.4,12.0],[1.6,11.0],[1.8,11.0],[2.0,11.0],[2.2,13.0],[2.4,12.0],[2.6,16.0],[2.8,20.0],[3.0,20.0],[3.2,22.0],[3.4,20.0],[3.6,25.0],[3.8,26.0],[4.0,24.0],[4.2,25.0],[4.4,23.0],[4.6,26.0],[4.8,29.0],[5.0,24.0],[5.2,27.0],[5.4,27.0],[5.6,27.0],[5.8,34.0],[6.0,32.0],[6.2,36.0],[6.4,41.0],[6.6,40.0],[6.8,36.0],[7.0,36.0],[7.2,37.0],[7.4,41.0],[7.6,44.0],[7.8,45.0],[8.0,45.0],[8.2,46.0],[8.4,51.0],[8.6,51.0],[8.8,53.0],[9.0,56.0],[9.2,63.0],[9.4,62.0],[9.6,65.0],[9.8,70.0],[10.0,75.0],[10.2,78.0]],"c":10,"trail":1,"faint":1},{"p":[[0.0,5.0],[0.2,7.0],[0.4,8.0],[0.6,5.0],[0.8,4.0],[1.0,4.0],[1.2,5.0],[1.4,5.0],[1.6,5.0],[1.8,5.0],[2.0,4.0],[2.2,5.0],[2.4,5.0],[2.6,5.0],[2.8,6.0],[3.0,8.0],[3.2,7.0],[3.4,6.0],[3.6,5.0],[3.8,4.0],[4.0,4.0],[4.2,5.0],[4.4,5.0],[4.6,4.0],[4.8,2.0],[5.0,3.0],[5.2,4.0],[5.4,6.0],[5.6,5.0],[5.8,5.0],[6.0,5.0],[6.2,6.0],[6.4,6.0],[6.6,4.0],[6.8,5.0],[7.0,4.0],[7.2,4.0],[7.4,3.0],[7.6,3.0],[7.8,3.0],[8.0,6.0],[8.2,6.0],[8.4,5.0],[8.6,8.0],[8.8,5.0],[9.0,11.0],[9.2,12.0],[9.4,13.0],[9.6,14.0],[9.8,16.0],[10.0,17.0],[10.2,17.0],[10.4,13.0],[10.6,14.0],[10.8,15.0],[11.0,19.0],[11.2,19.0],[11.4,24.0],[11.6,23.0],[11.8,26.0],[12.0,25.0],[12.2,27.0],[12.4,28.0],[12.6,31.0],[12.8,29.0],[13.0,24.0],[13.2,26.0],[13.4,29.0],[13.6,29.0],[13.8,30.0],[14.0,33.0],[14.2,30.0],[14.4,32.0],[14.6,26.0],[14.8,24.0],[15.0,25.0],[15.2,28.0],[15.4,29.0],[15.6,27.0],[15.8,29.0],[16.0,34.0],[16.2,36.0],[16.4,40.0],[16.6,47.0],[16.8,40.0],[17.0,44.0],[17.2,54.0],[17.4,62.0],[17.6,60.0],[17.8,57.0],[18.0,59.0],[18.2,65.0],[18.4,73.0],[18.6,81.0]],"c":10,"trail":1,"faint":1},{"p":[[0.0,5.0],[0.2,5.0],[0.4,8.0],[0.6,10.0],[0.8,12.0],[1.0,15.0],[1.2,18.0],[1.4,18.0],[1.6,17.0],[1.8,16.0],[2.0,19.0],[2.2,22.0],[2.4,22.0],[2.6,22.0],[2.8,27.0],[3.0,25.0],[3.2,24.0],[3.4,15.0],[3.6,18.0],[3.8,19.0],[4.0,28.0],[4.2,31.0],[4.4,28.0],[4.6,33.0],[4.8,29.0],[5.0,33.0],[5.2,35.0],[5.4,37.0],[5.6,38.0],[5.8,41.0],[6.0,38.0],[6.2,45.0],[6.4,52.0],[6.6,56.0],[6.8,55.0],[7.0,52.0],[7.2,53.0],[7.4,57.0],[7.6,55.0],[7.8,52.0],[8.0,56.0],[8.2,61.0],[8.4,73.0],[8.6,77.0],[8.8,74.0],[9.0,69.0],[9.2,63.0],[9.4,71.0],[9.6,71.0],[9.8,71.0],[10.0,88.0]],"c":10,"trail":1,"faint":1},{"p":[[0.0,5.0],[0.2,5.0],[0.4,8.0],[0.6,9.0],[0.8,13.0],[1.0,18.0],[1.2,17.0],[1.4,13.0],[1.6,17.0],[1.8,27.0],[2.0,27.0],[2.2,31.0],[2.4,31.0],[2.6,29.0],[2.8,33.0],[3.0,32.0],[3.2,35.0],[3.4,36.0],[3.6,41.0],[3.8,42.0],[4.0,46.0],[4.2,45.0],[4.4,43.0],[4.6,41.0],[4.8,41.0],[5.0,45.0],[5.2,45.0],[5.4,44.0],[5.6,46.0],[5.8,46.0],[6.0,40.0],[6.2,42.0],[6.4,45.0],[6.6,46.0],[6.8,44.0],[7.0,41.0],[7.2,44.0],[7.4,48.0],[7.6,49.0],[7.8,57.0],[8.0,60.0],[8.2,56.0],[8.4,61.0],[8.6,64.0],[8.8,65.0],[9.0,71.0],[9.2,69.0],[9.4,75.0],[9.6,76.0],[9.8,73.0],[10.0,76.0],[10.2,77.0],[10.4,82.0]],"c":10,"trail":1,"faint":1},{"p":[[0.0,5.0],[0.2,7.0],[0.4,8.0],[0.6,8.0],[0.8,9.0],[1.0,7.0],[1.2,6.0],[1.4,6.0],[1.6,6.0],[1.8,11.0],[2.0,8.0],[2.2,11.0],[2.4,16.0],[2.6,15.0],[2.8,15.0],[3.0,13.0],[3.2,11.0],[3.4,10.0],[3.6,11.0],[3.8,11.0],[4.0,12.0],[4.2,15.0],[4.4,15.0],[4.6,16.0],[4.8,15.0],[5.0,15.0],[5.2,17.0],[5.4,16.0],[5.6,16.0],[5.8,17.0],[6.0,17.0],[6.2,16.0],[6.4,19.0],[6.6,19.0],[6.8,20.0],[7.0,22.0],[7.2,21.0],[7.4,20.0],[7.6,19.0],[7.8,20.0],[8.0,17.0],[8.2,15.0],[8.4,17.0],[8.6,16.0],[8.8,16.0],[9.0,17.0],[9.2,16.0],[9.4,14.0],[9.6,17.0],[9.8,18.0],[10.0,19.0],[10.2,15.0],[10.4,16.0],[10.6,19.0],[10.8,18.0],[11.0,19.0],[11.2,21.0],[11.4,23.0],[11.6,28.0],[11.8,28.0],[12.0,33.0],[12.2,35.0],[12.4,38.0],[12.6,40.0],[12.8,40.0],[13.0,40.0],[13.2,46.0],[13.4,53.0],[13.6,56.0],[13.8,62.0],[14.0,70.0],[14.2,72.0],[14.4,84.0]],"c":10,"trail":1,"faint":1},{"p":[[0.0,5.0],[0.2,7.0],[0.4,8.0],[0.6,11.0],[0.8,15.0],[1.0,12.0],[1.2,12.0],[1.4,10.0],[1.6,11.0],[1.8,10.0],[2.0,10.0],[2.2,10.0],[2.4,11.0],[2.6,12.0],[2.8,13.0],[3.0,14.0],[3.2,13.0],[3.4,15.0],[3.6,11.0],[3.8,13.0],[4.0,13.0],[4.2,15.0],[4.4,18.0],[4.6,21.0],[4.8,19.0],[5.0,19.0],[5.2,22.0],[5.4,26.0],[5.6,28.0],[5.8,27.0],[6.0,25.0],[6.2,28.0],[6.4,25.0],[6.6,29.0],[6.8,30.0],[7.0,33.0],[7.2,38.0],[7.4,37.0],[7.6,39.0],[7.8,43.0],[8.0,44.0],[8.2,47.0],[8.4,52.0],[8.6,57.0],[8.8,52.0],[9.0,51.0],[9.2,49.0],[9.4,51.0],[9.6,54.0],[9.8,51.0],[10.0,46.0],[10.2,49.0],[10.4,44.0],[10.6,42.0],[10.8,42.0],[11.0,45.0],[11.2,39.0],[11.4,41.0],[11.6,46.0],[11.8,46.0],[12.0,61.0],[12.2,59.0],[12.4,59.0],[12.6,60.0],[12.8,62.0],[13.0,53.0],[13.2,54.0],[13.4,56.0],[13.6,59.0],[13.8,61.0],[14.0,59.0],[14.2,57.0],[14.4,64.0],[14.6,70.0],[14.8,72.0],[15.0,68.0],[15.2,75.0],[15.4,74.0],[15.6,73.0],[15.8,76.0],[16.0,79.0]],"c":10,"trail":1,"faint":1},{"p":[[0.0,5.0],[0.2,6.0],[0.4,6.0],[0.6,7.0],[0.8,6.0],[1.0,6.0],[1.2,5.0],[1.4,4.0],[1.6,4.0],[1.8,5.0],[2.0,7.0],[2.2,9.0],[2.4,10.0],[2.6,12.0],[2.8,12.0],[3.0,15.0],[3.2,12.0],[3.4,11.0],[3.6,10.0],[3.8,9.0],[4.0,10.0],[4.2,12.0],[4.4,12.0],[4.6,11.0],[4.8,9.0],[5.0,10.0],[5.2,14.0],[5.4,15.0],[5.6,17.0],[5.8,16.0],[6.0,15.0],[6.2,15.0],[6.4,17.0],[6.6,22.0],[6.8,24.0],[7.0,29.0],[7.2,27.0],[7.4,34.0],[7.6,36.0],[7.8,32.0],[8.0,35.0],[8.2,32.0],[8.4,31.0],[8.6,38.0],[8.8,45.0],[9.0,39.0],[9.2,46.0],[9.4,46.0],[9.6,44.0],[9.8,48.0],[10.0,53.0],[10.2,53.0],[10.4,63.0],[10.6,62.0],[10.8,57.0],[11.0,60.0],[11.2,63.0],[11.4,69.0],[11.6,72.0],[11.8,85.0]],"c":10,"trail":1,"faint":1},{"p":[[0.0,5.0],[0.2,7.0],[0.4,7.0],[0.6,6.0],[0.8,5.0],[1.0,4.0],[1.2,6.0],[1.4,8.0],[1.6,8.0],[1.8,6.0],[2.0,5.0],[2.2,6.0],[2.4,6.0],[2.6,9.0],[2.8,11.0],[3.0,16.0],[3.2,15.0],[3.4,14.0],[3.6,13.0],[3.8,16.0],[4.0,16.0],[4.2,18.0],[4.4,19.0],[4.6,21.0],[4.8,15.0],[5.0,18.0],[5.2,22.0],[5.4,23.0],[5.6,24.0],[5.8,23.0],[6.0,26.0],[6.2,34.0],[6.4,43.0],[6.6,37.0],[6.8,37.0],[7.0,40.0],[7.2,41.0],[7.4,43.0],[7.6,38.0],[7.8,37.0],[8.0,45.0],[8.2,38.0],[8.4,40.0],[8.6,42.0],[8.8,38.0],[9.0,38.0],[9.2,36.0],[9.4,38.0],[9.6,42.0],[9.8,44.0],[10.0,44.0],[10.2,53.0],[10.4,57.0],[10.6,59.0],[10.8,62.0],[11.0,63.0],[11.2,68.0],[11.4,72.0],[11.6,72.0],[11.8,80.0]],"c":10,"trail":1,"faint":1},{"p":[[0.0,5.0],[0.2,4.0],[0.4,5.0],[0.6,3.0],[0.8,3.0],[1.0,4.0],[1.2,3.0],[1.4,5.0],[1.6,6.0],[1.8,8.0],[2.0,9.0],[2.2,10.0],[2.4,12.0],[2.6,11.0],[2.8,8.0],[3.0,6.0],[3.2,6.0],[3.4,7.0],[3.6,7.0],[3.8,6.0],[4.0,7.0],[4.2,8.0],[4.4,6.0],[4.6,9.0],[4.8,8.0],[5.0,9.0],[5.2,10.0],[5.4,11.0],[5.6,9.0],[5.8,9.0],[6.0,11.0],[6.2,13.0],[6.4,13.0],[6.6,16.0],[6.8,15.0],[7.0,19.0],[7.2,18.0],[7.4,16.0],[7.6,19.0],[7.8,17.0],[8.0,16.0],[8.2,18.0],[8.4,15.0],[8.6,15.0],[8.8,16.0],[9.0,15.0],[9.2,14.0],[9.4,13.0],[9.6,11.0],[9.8,8.0],[10.0,10.0],[10.2,9.0],[10.4,15.0],[10.6,15.0],[10.8,16.0],[11.0,13.0],[11.2,15.0],[11.4,20.0],[11.6,24.0],[11.8,24.0],[12.0,19.0],[12.2,18.0],[12.4,18.0],[12.6,19.0],[12.8,19.0],[13.0,18.0],[13.2,16.0],[13.4,18.0],[13.6,16.0],[13.8,17.0],[14.0,20.0],[14.2,22.0],[14.4,20.0],[14.6,24.0],[14.8,25.0],[15.0,28.0],[15.2,31.0],[15.4,38.0],[15.6,31.0],[15.8,27.0],[16.0,30.0],[16.2,28.0],[16.4,26.0],[16.6,29.0],[16.8,26.0],[17.0,22.0],[17.2,25.0],[17.4,28.0],[17.6,37.0],[17.8,36.0],[18.0,37.0],[18.2,44.0],[18.4,46.0],[18.6,48.0],[18.8,45.0],[19.0,49.0],[19.2,59.0],[19.4,57.0],[19.6,56.0],[19.8,62.0],[20.0,63.0]],"c":10,"trail":1,"faint":1},{"p":[[0.0,5.0],[0.2,5.0],[0.4,6.0],[0.6,8.0],[0.8,9.0],[1.0,9.0],[1.2,10.0],[1.4,9.0],[1.6,7.0],[1.8,6.0],[2.0,7.0],[2.2,7.0],[2.4,8.0],[2.6,10.0],[2.8,11.0],[3.0,13.0],[3.2,16.0],[3.4,18.0],[3.6,18.0],[3.8,17.0],[4.0,16.0],[4.2,14.0],[4.4,16.0],[4.6,15.0],[4.8,15.0],[5.0,18.0],[5.2,19.0],[5.4,15.0],[5.6,15.0],[5.8,14.0],[6.0,14.0],[6.2,15.0],[6.4,17.0],[6.6,22.0],[6.8,17.0],[7.0,18.0],[7.2,19.0],[7.4,20.0],[7.6,20.0],[7.8,25.0],[8.0,30.0],[8.2,36.0],[8.4,35.0],[8.6,32.0],[8.8,31.0],[9.0,22.0],[9.2,20.0],[9.4,29.0],[9.6,34.0],[9.8,37.0],[10.0,41.0],[10.2,46.0],[10.4,47.0],[10.6,51.0],[10.8,52.0],[11.0,60.0],[11.2,63.0],[11.4,65.0],[11.6,60.0],[11.8,72.0],[12.0,77.0],[12.2,77.0],[12.4,82.0]],"c":10,"trail":1,"faint":1},{"p":[[0.0,5.0],[0.2,5.0],[0.4,5.0],[0.6,5.0],[0.8,6.0],[1.0,8.0],[1.2,10.0],[1.4,13.0],[1.6,14.0],[1.8,15.0],[2.0,19.0],[2.2,24.0],[2.4,22.0],[2.6,24.0],[2.8,22.0],[3.0,21.0],[3.2,24.0],[3.4,22.0],[3.6,24.0],[3.8,22.0],[4.0,23.0],[4.2,28.0],[4.4,28.0],[4.6,31.0],[4.8,33.0],[5.0,30.0],[5.2,30.0],[5.4,37.0],[5.6,36.0],[5.8,39.0],[6.0,41.0],[6.2,49.0],[6.4,54.0],[6.6,58.0],[6.8,61.0],[7.0,58.0],[7.2,60.0],[7.4,60.0],[7.6,64.0],[7.8,71.0],[8.0,77.0],[8.2,83.0]],"c":10,"trail":1,"faint":1},{"p":[[0.0,5.0],[0.2,7.0],[0.4,6.0],[0.6,9.0],[0.8,11.0],[1.0,6.0],[1.2,6.0],[1.4,5.0],[1.6,5.0],[1.8,5.0],[2.0,4.0],[2.2,5.0],[2.4,6.0],[2.6,5.0],[2.8,5.0],[3.0,4.0],[3.2,4.0],[3.4,5.0],[3.6,4.0],[3.8,5.0],[4.0,6.0],[4.2,7.0],[4.4,8.0],[4.6,9.0],[4.8,11.0],[5.0,11.0],[5.2,10.0],[5.4,10.0],[5.6,12.0],[5.8,18.0],[6.0,23.0],[6.2,24.0],[6.4,28.0],[6.6,30.0],[6.8,28.0],[7.0,32.0],[7.2,32.0],[7.4,32.0],[7.6,36.0],[7.8,30.0],[8.0,27.0],[8.2,21.0],[8.4,18.0],[8.6,16.0],[8.8,14.0],[9.0,15.0],[9.2,13.0],[9.4,15.0],[9.6,13.0],[9.8,12.0],[10.0,12.0],[10.2,12.0],[10.4,14.0],[10.6,13.0],[10.8,17.0],[11.0,18.0],[11.2,19.0],[11.4,21.0],[11.6,21.0],[11.8,21.0],[12.0,21.0],[12.2,24.0],[12.4,24.0],[12.6,23.0],[12.8,23.0],[13.0,23.0],[13.2,26.0],[13.4,29.0],[13.6,29.0],[13.8,31.0],[14.0,31.0],[14.2,30.0],[14.4,31.0],[14.6,31.0],[14.8,38.0],[15.0,37.0],[15.2,41.0],[15.4,45.0],[15.6,51.0],[15.8,55.0],[16.0,59.0],[16.2,69.0],[16.4,69.0],[16.6,79.0]],"c":10,"trail":1,"faint":1},{"p":[[0.0,5.0],[0.2,8.0],[0.4,9.0],[0.6,8.0],[0.8,11.0],[1.0,9.0],[1.2,9.0],[1.4,12.0],[1.6,12.0],[1.8,13.0],[2.0,14.0],[2.2,15.0],[2.4,18.0],[2.6,18.0],[2.8,19.0],[3.0,20.0],[3.2,24.0],[3.4,22.0],[3.6,23.0],[3.8,25.0],[4.0,29.0],[4.2,20.0],[4.4,21.0],[4.6,17.0],[4.8,18.0],[5.0,16.0],[5.2,19.0],[5.4,17.0],[5.6,19.0],[5.8,22.0],[6.0,23.0],[6.2,24.0],[6.4,28.0],[6.6,28.0],[6.8,32.0],[7.0,34.0],[7.2,34.0],[7.4,38.0],[7.6,41.0],[7.8,44.0],[8.0,44.0],[8.2,43.0],[8.4,52.0],[8.6,60.0],[8.8,63.0],[9.0,65.0],[9.2,65.0],[9.4,59.0],[9.6,58.0],[9.8,54.0],[10.0,51.0],[10.2,57.0],[10.4,58.0],[10.6,64.0],[10.8,74.0],[11.0,74.0],[11.2,72.0],[11.4,80.0]],"c":10,"trail":1,"faint":1},{"p":[[0.0,5.0],[0.2,6.0],[0.4,7.0],[0.6,8.0],[0.8,8.0],[1.0,11.0],[1.2,8.0],[1.4,5.0],[1.6,4.0],[1.8,4.0],[2.0,6.0],[2.2,5.0],[2.4,5.0],[2.6,5.0],[2.8,3.0],[3.0,4.0],[3.2,4.0],[3.4,4.0],[3.6,5.0],[3.8,4.0],[4.0,3.0],[4.2,3.0],[4.4,3.0],[4.6,5.0],[4.8,6.0],[5.0,4.0],[5.2,3.0],[5.4,4.0],[5.6,5.0],[5.8,8.0],[6.0,9.0],[6.2,8.0],[6.4,9.0],[6.6,10.0],[6.8,10.0],[7.0,12.0],[7.2,13.0],[7.4,15.0],[7.6,12.0],[7.8,10.0],[8.0,7.0],[8.2,7.0],[8.4,5.0],[8.6,6.0],[8.8,6.0],[9.0,5.0],[9.2,6.0],[9.4,7.0],[9.6,8.0],[9.8,9.0],[10.0,10.0],[10.2,11.0],[10.4,13.0],[10.6,14.0],[10.8,14.0],[11.0,13.0],[11.2,14.0],[11.4,10.0],[11.6,9.0],[11.8,10.0],[12.0,10.0],[12.2,14.0],[12.4,14.0],[12.6,13.0],[12.8,8.0],[13.0,8.0],[13.2,9.0],[13.4,11.0],[13.6,12.0],[13.8,14.0],[14.0,13.0],[14.2,14.0],[14.4,14.0],[14.6,13.0],[14.8,13.0],[15.0,18.0],[15.2,16.0],[15.4,14.0],[15.6,13.0],[15.8,12.0],[16.0,12.0],[16.2,14.0],[16.4,11.0],[16.6,11.0],[16.8,11.0],[17.0,9.0],[17.2,10.0],[17.4,8.0],[17.6,9.0],[17.8,14.0],[18.0,12.0],[18.2,12.0],[18.4,12.0],[18.6,15.0],[18.8,17.0],[19.0,16.0],[19.2,18.0],[19.4,22.0],[19.6,19.0],[19.8,19.0],[20.0,15.0]],"c":10,"trail":1,"faint":1},{"p":[[0.0,5.0],[0.2,5.0],[0.4,7.0],[0.6,7.0],[0.8,7.0],[1.0,8.0],[1.2,7.0],[1.4,7.0],[1.6,11.0],[1.8,8.0],[2.0,7.0],[2.2,6.0],[2.4,7.0],[2.6,7.0],[2.8,7.0],[3.0,7.0],[3.2,5.0],[3.4,8.0],[3.6,8.0],[3.8,9.0],[4.0,9.0],[4.2,11.0],[4.4,12.0],[4.6,12.0],[4.8,11.0],[5.0,12.0],[5.2,16.0],[5.4,19.0],[5.6,20.0],[5.8,21.0],[6.0,21.0],[6.2,17.0],[6.4,17.0],[6.6,16.0],[6.8,15.0],[7.0,17.0],[7.2,17.0],[7.4,18.0],[7.6,21.0],[7.8,22.0],[8.0,22.0],[8.2,23.0],[8.4,21.0],[8.6,28.0],[8.8,30.0],[9.0,25.0],[9.2,24.0],[9.4,30.0],[9.6,34.0],[9.8,37.0],[10.0,39.0],[10.2,40.0],[10.4,42.0],[10.6,42.0],[10.8,44.0],[11.0,44.0],[11.2,52.0],[11.4,48.0],[11.6,52.0],[11.8,52.0],[12.0,59.0],[12.2,69.0],[12.4,75.0],[12.6,73.0],[12.8,79.0]],"c":10,"trail":1,"faint":1},{"p":[[0.0,5.0],[0.2,7.0],[0.4,7.0],[0.6,6.0],[0.8,6.0],[1.0,6.0],[1.2,2.0],[1.4,1.0],[1.6,1.0],[1.8,0.0]],"c":11,"trail":1,"stay":1},{"p":[[0.0,5.0],[0.2,4.0],[0.4,6.0],[0.6,7.0],[0.8,4.0],[1.0,3.0],[1.2,1.0],[1.4,1.0],[1.6,1.0],[1.8,1.0],[2.0,1.0],[2.2,1.0],[2.4,1.0],[2.6,1.0],[2.8,1.0],[3.0,0.0]],"c":11,"trail":1,"stay":1},{"p":[[0.0,5.0],[0.2,5.0],[0.4,5.0],[0.6,2.0],[0.8,1.0],[1.0,1.0],[1.2,1.0],[1.4,2.0],[1.6,2.0],[1.8,1.0],[2.0,1.0],[2.2,1.0],[2.4,1.0],[2.6,1.0],[2.8,1.0],[3.0,0.0]],"c":11,"trail":1,"stay":1},{"p":[[0.0,5.0],[0.2,4.0],[0.4,6.0],[0.6,4.0],[0.8,5.0],[1.0,6.0],[1.2,7.0],[1.4,7.0],[1.6,6.0],[1.8,6.0],[2.0,6.0],[2.2,5.0],[2.4,5.0],[2.6,5.0],[2.8,7.0],[3.0,6.0],[3.2,6.0],[3.4,5.0],[3.6,5.0],[3.8,5.0],[4.0,5.0],[4.2,2.0],[4.4,2.0],[4.6,2.0],[4.8,1.0],[5.0,1.0],[5.2,2.0],[5.4,2.0],[5.6,2.0],[5.8,2.0],[6.0,2.0],[6.2,1.0],[6.4,0.0]],"c":11,"trail":1,"stay":1},{"p":[[0.0,5.0],[0.2,4.0],[0.4,2.0],[0.6,2.0],[0.8,3.0],[1.0,3.0],[1.2,5.0],[1.4,5.0],[1.6,5.0],[1.8,4.0],[2.0,3.0],[2.2,3.0],[2.4,5.0],[2.6,4.0],[2.8,5.0],[3.0,6.0],[3.2,7.0],[3.4,8.0],[3.6,6.0],[3.8,3.0],[4.0,4.0],[4.2,3.0],[4.4,3.0],[4.6,2.0],[4.8,2.0],[5.0,2.0],[5.2,1.0],[5.4,1.0],[5.6,1.0],[5.8,0.0]],"c":11,"trail":1,"stay":1},{"p":[[0.0,5.0],[0.2,5.0],[0.4,7.0],[0.6,9.0],[0.8,9.0],[1.0,8.0],[1.2,8.0],[1.4,8.0],[1.6,7.0],[1.8,10.0],[2.0,10.0],[2.2,11.0],[2.4,10.0],[2.6,7.0],[2.8,8.0],[3.0,7.0],[3.2,7.0],[3.4,6.0],[3.6,6.0],[3.8,5.0],[4.0,5.0],[4.2,2.0],[4.4,2.0],[4.6,1.0],[4.8,1.0],[5.0,1.0],[5.2,1.0],[5.4,1.0],[5.6,1.0],[5.8,1.0],[6.0,1.0],[6.2,2.0],[6.4,2.0],[6.6,3.0],[6.8,4.0],[7.0,4.0],[7.2,4.0],[7.4,3.0],[7.6,1.0],[7.8,1.0],[8.0,0.0]],"c":11,"trail":1,"stay":1},{"p":[[0.0,5.0],[0.2,4.0],[0.4,4.0],[0.6,5.0],[0.8,4.0],[1.0,3.0],[1.2,3.0],[1.4,4.0],[1.6,5.0],[1.8,5.0],[2.0,3.0],[2.2,4.0],[2.4,6.0],[2.6,5.0],[2.8,5.0],[3.0,4.0],[3.2,4.0],[3.4,3.0],[3.6,3.0],[3.8,3.0],[4.0,2.0],[4.2,2.0],[4.4,1.0],[4.6,1.0],[4.8,1.0],[5.0,1.0],[5.2,3.0],[5.4,2.0],[5.6,0.0]],"c":11,"trail":1,"stay":1},{"p":[[0.0,5.0],[0.2,2.0],[0.4,2.0],[0.6,2.0],[0.8,2.0],[1.0,1.0],[1.2,0.0]],"c":11,"trail":1,"stay":1},{"p":[[0.0,5.0],[0.2,4.0],[0.4,4.0],[0.6,4.0],[0.8,5.0],[1.0,4.0],[1.2,3.0],[1.4,2.0],[1.6,1.0],[1.8,1.0],[2.0,1.0],[2.2,1.0],[2.4,1.0],[2.6,1.0],[2.8,1.0],[3.0,1.0],[3.2,0.0]],"c":11,"trail":1,"stay":1},{"p":[[0.0,5.0],[0.2,7.0],[0.4,8.0],[0.6,9.0],[0.8,7.0],[1.0,7.0],[1.2,4.0],[1.4,4.0],[1.6,5.0],[1.8,4.0],[2.0,2.0],[2.2,1.0],[2.4,1.0],[2.6,3.0],[2.8,2.0],[3.0,3.0],[3.2,1.0],[3.4,1.0],[3.6,0.0]],"c":11,"trail":1,"stay":1},{"p":[[0.0,5.0],[0.2,5.0],[0.4,3.0],[0.6,3.0],[0.8,2.0],[1.0,3.0],[1.2,3.0],[1.4,5.0],[1.6,3.0],[1.8,2.0],[2.0,2.0],[2.2,2.0],[2.4,2.0],[2.6,1.0],[2.8,1.0],[3.0,0.0]],"c":11,"trail":1,"stay":1},{"p":[[0.0,5.0],[0.2,5.0],[0.4,3.0],[0.6,2.0],[0.8,2.0],[1.0,2.0],[1.2,2.0],[1.4,3.0],[1.6,3.0],[1.8,3.0],[2.0,3.0],[2.2,3.0],[2.4,2.0],[2.6,1.0],[2.8,1.0],[3.0,0.0]],"c":11,"trail":1,"stay":1},{"p":[[0.0,5.0],[0.2,5.0],[0.4,3.0],[0.6,1.0],[0.8,1.0],[1.0,1.0],[1.2,1.0],[1.4,1.0],[1.6,3.0],[1.8,2.0],[2.0,2.0],[2.2,2.0],[2.4,1.0],[2.6,1.0],[2.8,0.0]],"c":11,"trail":1,"stay":1}],"ms":110,"r":3.5,"still":100}},{"title":"The danger is early","x":{"min":0,"max":30,"ticks":[[0,"0"],[10,"10"],[20,"20"],[30,"30"]],"label":"Years"},"y":{"min":0,"max":40,"ticks":[[0,"0%"],[10,"10%"],[20,"20%"],[30,"30%"],[40,"40%"]],"label":"Share of colonies that have died out"},"refs":[{"axis":"y","v":32.8,"label":"In the end: 33%"}],"hover":[[1,"Year 1: 1% died out"],[2,"Year 2: 6% died out"],[3,"Year 3: 11% died out"],[4,"Year 4: 15% died out"],[5,"Year 5: 19% died out"],[6,"Year 6: 22% died out"],[7,"Year 7: 24% died out"],[8,"Year 8: 26% died out"],[9,"Year 9: 27% died out"],[10,"Year 10: 28% died out"],[11,"Year 11: 29% died out"],[12,"Year 12: 30% died out"],[13,"Year 13: 30% died out"],[14,"Year 14: 31% died out"],[15,"Year 15: 31% died out"],[16,"Year 16: 31% died out"],[17,"Year 17: 32% died out"],[18,"Year 18: 32% died out"],[19,"Year 19: 32% died out"],[20,"Year 20: 32% died out"],[21,"Year 21: 32% died out"],[22,"Year 22: 32% died out"],[23,"Year 23: 32% died out"],[24,"Year 24: 32% died out"],[25,"Year 25: 33% died out"],[26,"Year 26: 33% died out"],[27,"Year 27: 33% died out"],[28,"Year 28: 33% died out"],[29,"Year 29: 33% died out"],[30,"Year 30: 33% died out"]],"film":{"labels":["Year 1","Year 2","Year 3","Year 4","Year 5","Year 6","Year 7","Year 8","Year 9","Year 10","Year 11","Year 12","Year 13","Year 14","Year 15","Year 16","Year 17","Year 18","Year 19","Year 20","Year 21","Year 22","Year 23","Year 24","Year 25","Year 26","Year 27","Year 28","Year 29","Year 30"],"tracks":[{"p":[[1.0,1.31],[2.0,5.95],[3.0,11.03],[4.0,15.39],[5.0,18.9],[6.0,21.67],[7.0,23.86],[8.0,25.6],[9.0,26.98],[10.0,28.09],[11.0,28.97],[12.0,29.69],[13.0,30.26],[14.0,30.73],[15.0,31.1],[16.0,31.41],[17.0,31.66],[18.0,31.86],[19.0,32.03],[20.0,32.16],[21.0,32.27],[22.0,32.36],[23.0,32.44],[24.0,32.5],[25.0,32.55],[26.0,32.59],[27.0,32.62],[28.0,32.65],[29.0,32.67],[30.0,32.69]],"c":11,"trail":1}],"ms":160,"r":5,"still":29}},{"title":"Start with more animals","x":{"min":0,"max":100,"ticks":[[0,"0%"],[25,"25%"],[50,"50%"],[75,"75%"],[100,"100%"]],"label":"Chance the colony dies out"},"base":0,"rows":[{"label":"1 founder","v":80.0,"text":"80%","c":-1},{"label":"2 founders","v":64.0,"text":"64%","c":-1},{"label":"5 founders","v":32.8,"text":"33%","c":11},{"label":"10 founders","v":10.7,"text":"11%","c":-1},{"label":"14 founders","v":4.4,"text":"4%","c":12}]}],"n":0,"tips":null,"height":380,"pick":false,"r":4.5});</script>
 <ul class="sg-tiles"><li class="sg-tile"><div class="sg-tile-in"><span class="sg-tile-value">33%</span><span class="sg-tile-label">chance a 5-animal colony eventually dies out</span></div></li><li class="sg-tile"><div class="sg-tile-in"><span class="sg-tile-value">14</span><span class="sg-tile-label">founders needed for a 95% chance of establishment</span></div></li><li class="sg-tile"><div class="sg-tile-in"><span class="sg-tile-value">28%</span><span class="sg-tile-label">already extinct within 10 years</span></div></li></ul>
 <h3>The problem</h3>
 <p>Conservationists release 5 animals into a new reserve. Each animal gives birth at rate <span class="sg-im"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BB;</mi><mo>&#x0003D;</mo><mn>1.0</mn></mrow></math></span> a year and dies at rate <span class="sg-im"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BC;</mi><mo>&#x0003D;</mo><mn>0.8</mn></mrow></math></span>. The deterministic model <span class="sg-im"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>d</mi><mi>N</mi><mo>&#x0002F;</mo><mi>d</mi><mi>t</mi><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><mi>&#x003BB;</mi><mo>&#x02212;</mo><mi>&#x003BC;</mi><mo stretchy="false">&#x00029;</mo><mi>N</mi></mrow></math></span> says the colony grows by 20% a year, forever. Is it safe?</p>
@@ -441,7 +877,37 @@ window.SGW = SGW;
                             ['Expected size in 10 years', p.n0 * Math.exp((l - m) * 10), '', 1]]};
           }});</script>
 <h3>Key findings</h3>
-<ul class="sg-findings"><li><strong>Growth on average is not safety.</strong> The expected colony grows 20% a year, yet 33% of colonies of 5 vanish, most of them early: 28% are gone within 10 years.</li><li><strong>Risk falls geometrically with founders</strong>: each extra animal multiplies it by <span class="sg-im"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BC;</mi><mo>&#x0002F;</mo><mi>&#x003BB;</mi><mo>&#x0003D;</mo><mn>0.8</mn></mrow></math></span>. 14 founders bring it below 5%; doubling the margin <span class="sg-im"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BB;</mi><mo>&#x02212;</mo><mi>&#x003BC;</mi></mrow></math></span> cuts the number needed far more.</li><li><strong>Simulation agrees with the formula.</strong> In 4,000 simulated colonies, 33.6% were extinct by year 60 against 32.8% predicted (±1.5%).</li></ul>
+<style>
+.sg-study ul.sg-findings.sgf{grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:.9rem}
+.sg-study ul.sgf>li{background:#fff;border:1px solid var(--sg-line);border-top:4px solid var(--sg-forest);border-radius:10px;
+  padding:1.1rem 1.2rem 1rem;display:flex;flex-direction:column}
+.sg-study ul.sgf>li:nth-child(3n+2){border-top-color:var(--sg-brass)}
+.sg-study ul.sgf>li:nth-child(3n){border-top-color:var(--sg-night)}
+.sg-study ul.sgf>li:last-child:nth-child(odd){grid-column:1/-1}
+.sg-study ul.sgf>li::before{content:none}
+.sg-study ul.sgf>li:hover{border-color:var(--sg-slate);box-shadow:0 10px 24px rgba(6,47,79,.10)}
+.sg-study .sgf .sg-tile-value{font-size:2.3rem;margin:0 0 .2rem}
+.sg-study .sgf-title{font-weight:600;color:var(--sg-ink);line-height:1.4;margin:0 0 .8rem}
+.sg-study .sgf-viz{margin:0 0 .9rem}
+.sg-study .sgf-pips{display:flex;flex-wrap:wrap;gap:5px;max-width:420px}
+.sg-study .sgf-pips i{width:14px;height:14px;border-radius:50%;background:var(--sg-line)}
+.sg-study .sgf-pips.sgf-many{gap:3px;max-width:340px}
+.sg-study .sgf-pips.sgf-many i{width:10px;height:10px}
+.sg-study .sgf-pips i.sgf-on{background:var(--sg-forest)}
+.sg-study .sgf-row{margin:0 0 .5rem;font-size:.8rem;color:var(--sg-muted)}
+.sg-study .sgf-row span{display:flex;justify-content:space-between;gap:.8rem;margin-bottom:.2rem}
+.sg-study .sgf-row b{color:var(--sg-ink);font-weight:600;white-space:nowrap}
+.sg-study .sgf-track{height:12px;background:var(--sg-mist);border-radius:0 4px 4px 0;overflow:hidden}
+.sg-study .sgf-track i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--sg-slate);transform-origin:left}
+.sg-study .sgf-track i.sgf-on{background:var(--sg-forest)}
+.sg-study .sgf-key{font-size:.76rem;color:var(--sg-muted);margin:.45rem 0 0}
+.sg-study .sgf-detail{font-size:.84rem;line-height:1.55;color:var(--sg-muted);margin:auto 0 0;padding-top:.7rem;border-top:1px solid var(--sg-line)}
+.sg-study.sg-js .sgf.sg-reveal .sgf-pips i.sgf-on{background:var(--sg-line);transition:background-color .3s ease calc(var(--p)*1.4s + .4s)}
+.sg-study.sg-js .sgf.sg-reveal.sg-in .sgf-pips i.sgf-on{background:var(--sg-forest)}
+.sg-study.sg-js .sgf.sg-reveal .sgf-track i{transform:scaleX(0);transition:transform 1s cubic-bezier(.2,.7,.2,1) calc(var(--p)*.6s + .4s)}
+.sg-study.sg-js .sgf.sg-reveal.sg-in .sgf-track i{transform:none}
+</style>
+<ul class="sg-findings sgf"><li><span class="sg-tile-value">33%</span><p class="sgf-title">of colonies that start with 5 animals die out, though births outnumber deaths</p><div class="sgf-viz"><div class="sgf-pips sgf-many" aria-hidden="true"><i class="sgf-on" style="--p:0.00"></i><i class="sgf-on" style="--p:0.03"></i><i class="sgf-on" style="--p:0.06"></i><i class="sgf-on" style="--p:0.09"></i><i class="sgf-on" style="--p:0.12"></i><i class="sgf-on" style="--p:0.15"></i><i class="sgf-on" style="--p:0.18"></i><i class="sgf-on" style="--p:0.21"></i><i class="sgf-on" style="--p:0.24"></i><i class="sgf-on" style="--p:0.27"></i><i class="sgf-on" style="--p:0.30"></i><i class="sgf-on" style="--p:0.33"></i><i class="sgf-on" style="--p:0.36"></i><i class="sgf-on" style="--p:0.39"></i><i class="sgf-on" style="--p:0.42"></i><i class="sgf-on" style="--p:0.45"></i><i class="sgf-on" style="--p:0.48"></i><i class="sgf-on" style="--p:0.52"></i><i class="sgf-on" style="--p:0.55"></i><i class="sgf-on" style="--p:0.58"></i><i class="sgf-on" style="--p:0.61"></i><i class="sgf-on" style="--p:0.64"></i><i class="sgf-on" style="--p:0.67"></i><i class="sgf-on" style="--p:0.70"></i><i class="sgf-on" style="--p:0.73"></i><i class="sgf-on" style="--p:0.76"></i><i class="sgf-on" style="--p:0.79"></i><i class="sgf-on" style="--p:0.82"></i><i class="sgf-on" style="--p:0.85"></i><i class="sgf-on" style="--p:0.88"></i><i class="sgf-on" style="--p:0.91"></i><i class="sgf-on" style="--p:0.94"></i><i class="sgf-on" style="--p:0.97"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><p class="sgf-key">Out of 100 colonies.</p></div><p class="sgf-detail"><strong>Growth on average is not safety.</strong> The expected colony grows 20% a year, yet 33% of colonies of 5 vanish, most of them early: 28% are gone within 10 years.</p></li><li><span class="sg-tile-value">14 founders</span><p class="sgf-title">bring the risk under 5%</p><div class="sgf-viz"><div class="sgf-row"><span>14 founders<b>4%</b></span><div class="sgf-track"><i class="sgf-on" style="width:11.0%;--p:0.00"></i></div></div><div class="sgf-row"><span>10 founders<b>11%</b></span><div class="sgf-track"><i style="width:26.8%;--p:0.33"></i></div></div><div class="sgf-row"><span>5 founders<b>33%</b></span><div class="sgf-track"><i style="width:81.9%;--p:0.67"></i></div></div><p class="sgf-key">Chance the colony dies out.</p></div><p class="sgf-detail"><strong>Risk falls geometrically with founders</strong>: each extra animal multiplies it by <span class="sg-im"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BC;</mi><mo>&#x0002F;</mo><mi>&#x003BB;</mi><mo>&#x0003D;</mo><mn>0.8</mn></mrow></math></span>. 14 founders bring it below 5%; doubling the margin <span class="sg-im"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BB;</mi><mo>&#x02212;</mo><mi>&#x003BC;</mi></mrow></math></span> cuts the number needed far more.</p></li><li><span class="sg-tile-value">33.6%</span><p class="sgf-title">died out in 4,000 simulated colonies, next to 32.8% from the formula</p><div class="sgf-viz"><div class="sgf-row"><span>Simulated<b>33.6%</b></span><div class="sgf-track"><i class="sgf-on" style="width:83.9%;--p:0.00"></i></div></div><div class="sgf-row"><span>Formula<b>32.8%</b></span><div class="sgf-track"><i style="width:81.9%;--p:0.50"></i></div></div><p class="sgf-key">Died out by year 60.</p></div><p class="sgf-detail"><strong>Simulation agrees with the formula.</strong> In 4,000 simulated colonies, 33.6% were extinct by year 60 against 32.8% predicted (±1.5%).</p></li></ul>
 <h3>Check</h3>
 <div class="sg-table"><table><thead><tr><th>Check</th><th>Result</th></tr></thead><tbody><tr><td>Simulated extinction by year 60 within 2.5 standard errors of the formula</td><td><span class="sg-badge sg-ok">pass</span></td></tr></tbody></table></div>
 <pre class="sg-code"><code>from books.concrete_mathematics import birth_death as bd

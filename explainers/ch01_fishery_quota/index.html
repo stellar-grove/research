@@ -186,8 +186,444 @@ body{margin:0;background:#fff;color:#0D1C24;font-family:'Montserrat',system-ui,-
 </style>
 <div class="sg-study">
 <header class="sg-hero"><p class="sg-kicker">Stellar Grove · Concrete Mathematical Modelling</p><h2 class="sg-title">Fishing to a fixed quota</h2><p class="sg-question">How much can a fishery take each year, and what happens if the quota is set slightly too high?</p></header>
-<p class="sg-note">Chapter 1 · Growth and decay: dynamical systems. A worked example rebuilt from the chapter's topic in Mike Mesterton-Gibbons, *A Concrete Approach to Mathematical Modelling*; the scenario and numbers are our own illustration, not the book's text.</p>
+<p class="sg-note">Chapter 1 · Growth and decay: dynamical systems. A worked example rebuilt from the chapter's topic in Mike Mesterton-Gibbons, <em>A Concrete Approach to Mathematical Modelling</em>; the scenario and numbers are our own illustration, not the book's text.</p>
 <p class="sg-headline"><strong>Headline:</strong> The stock can sustain at most <strong>12.5 thousand tonnes a year</strong>. A quota of 10 is safe while the stock stays above 28; a quota of 13, just 4% over the maximum, wipes the fishery out in <strong>51 years</strong>.</p>
+<style>
+.sg-study .sga{position:relative;background:#fff;border:1px solid var(--sg-line);border-radius:10px;padding:1rem 1.1rem;margin:0 0 1.75rem}
+.sg-study .sga-kicker{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--sg-muted);margin:0 0 .6rem}
+.sg-study .sga-stage{position:relative}
+.sg-study .sga-stage svg{display:block;width:100%;overflow:visible}
+.sg-study .sga text{font-family:var(--sg-body);font-size:12px;fill:#4A5E6D}
+.sg-study .sga text.sga-strong{fill:#0D1C24;font-weight:600}
+.sg-study .sga text.sga-halo{paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.sg-study .sga-grid{stroke:#E3E9EC;stroke-width:1}
+.sg-study .sga-axis{stroke:#9FB6C6;stroke-width:1}
+.sg-study .sga-ref{stroke:#4A5E6D;stroke-width:1.5;stroke-dasharray:6 4}
+.sg-study .sga-shade{fill:#EEF2F1}
+.sg-study .sga-dot{stroke:#fff;stroke-width:1.5;transition:transform .95s cubic-bezier(.5,0,.2,1),opacity .5s ease,fill .5s ease}
+.sg-study .sga-truth{fill:#fff;fill-opacity:.01;stroke:#0D1C24;stroke-width:1.5}
+.sg-study .sga-layer{animation:sg-fade .5s ease both}
+.sg-study .sga-grow{transform-box:fill-box;animation:sga-grow .8s cubic-bezier(.2,.7,.2,1) both}
+.sg-study .sga-pop{transform-box:fill-box;transform-origin:center;animation:sga-pop .45s cubic-bezier(.3,1.5,.5,1) both}
+.sg-study .sga-late{animation:sg-fade .5s ease .7s both}
+.sg-study .sga-line{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;animation:sga-line 1.5s cubic-bezier(.5,0,.3,1) both}
+.sg-study .sga-still .sga-layer,.sg-study .sga-still .sga-layer *{animation:none!important}
+.sg-study .sga-still .sga-dot{transition:none!important}
+.sg-study .sga-tip{position:absolute;top:0;left:0;display:none;pointer-events:none;background:#fff;border:1px solid var(--sg-line);
+  border-radius:6px;padding:.3rem .55rem;font-size:.76rem;line-height:1.45;color:var(--sg-ink);box-shadow:0 4px 14px rgba(6,47,79,.14);
+  max-width:230px;z-index:2}
+.sg-study .sga-legend{display:flex;flex-wrap:wrap;gap:.2rem 1rem;list-style:none;margin:.5rem 0 0;padding:0;font-size:.78rem;color:var(--sg-muted);line-height:1.65;min-height:1.65em}
+.sg-study .sga-legend li{display:flex;align-items:center;gap:.4rem;margin:0}
+.sg-study .sga-key{width:10px;height:10px;border-radius:50%;flex:none}
+.sg-study .sga-key.sga-dia{border-radius:0;transform:rotate(45deg) scale(.8);border:1.5px solid #0D1C24}
+.sg-study .sga-pick{display:flex;align-items:center;gap:.4rem;font:inherit;color:inherit;background:none;border:1px solid transparent;border-radius:999px;padding:.1rem .55rem;margin-left:-.55rem;min-height:28px;cursor:pointer}
+.sg-study .sga-pick:hover{background:var(--sg-mist)}
+.sg-study .sga-pick[aria-pressed=true]{border-color:var(--sg-navy);color:var(--sg-ink)}
+.sg-study .sga-pick:focus-visible{outline:2px solid var(--sg-forest)}
+.sg-study .sga-steps{margin:0 0 1rem}
+.sg-study .sga-steps strong{color:var(--sg-navy)}
+.sg-study .sga-live .sga-steps{display:grid;list-style:none;padding:0;margin:.8rem 0 .9rem;border-top:1px solid var(--sg-line);padding-top:.8rem}
+.sg-study .sga-live .sga-steps li{grid-area:1/1;margin:0;visibility:hidden;opacity:0;transition:opacity .4s ease}
+.sg-study .sga-live .sga-steps li.sga-on{visibility:visible;opacity:1}
+.sg-study .sga-live .sga-steps strong{display:block;font-family:var(--sg-head);font-weight:400;font-size:1.15rem;margin-bottom:.15rem}
+.sg-study .sga-bar{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.sg-study .sga-btn{font:600 .8rem var(--sg-body);color:var(--sg-navy);background:#fff;border:1px solid var(--sg-slate);border-radius:999px;
+  min-height:36px;padding:0 .95rem;cursor:pointer;transition:background-color .2s ease}
+.sg-study .sga-btn:hover{background:var(--sg-mist)}
+.sg-study .sga-btn:disabled{opacity:.4;cursor:default}
+.sg-study .sga-btn.sga-main{background:var(--sg-navy);border-color:var(--sg-navy);color:#fff;min-width:88px}
+.sg-study .sga-btn:focus-visible,.sg-study .sga-jump:focus-visible{outline:2px solid var(--sg-forest);outline-offset:2px}
+.sg-study .sga-jumps{display:flex;gap:4px;flex:1 1 160px}
+.sg-study .sga-jump{flex:1;height:32px;padding:0;border:0;background:none;cursor:pointer}
+.sg-study .sga-jump::before{content:"";display:block;height:5px;border-radius:3px;background:var(--sg-line);transition:background-color .3s ease}
+.sg-study .sga-jump:hover::before{background:var(--sg-slate)}
+.sg-study .sga-jump.sga-done::before{background:var(--sg-forest)}
+.sg-study .sga-replay{float:right;min-height:30px;font-size:.74rem;margin:0 0 .4rem .6rem}
+.sg-study .sga-head{font-size:.92rem;font-weight:600;color:var(--sg-navy);margin:0 0 .5rem}
+.sg-study .sga-panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:1rem;clear:both}
+.sg-study .sga-panels .sga{border:0;padding:0;margin:0}
+.sg-study .sga details{margin:.7rem 0 0;font-size:.8rem;color:var(--sg-muted)}
+.sg-study .sga summary{cursor:pointer}
+.sg-study .sga details .sg-table{max-height:260px;overflow:auto;margin:.5rem 0 0}
+.sg-study .sga details table{min-width:0}
+@keyframes sga-grow{from{transform:scaleX(0)}to{transform:none}}
+@keyframes sga-pop{from{transform:scale(0);opacity:0}to{transform:none;opacity:1}}
+@keyframes sga-line{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+</style>
+<script>
+(function(){
+  if (window.SGA) return;
+  var COLORS = ["#1D5B92", "#A97E2C", "#1F6F3D", "#439CCC", "#9E366F", "#6A55B8", "#A54A28", "#A5679F"], GROUPS = ["#1D5B92", "#B58A1E", "#26804C", "#439CCC", "#8E2A5E", "#8566DC"], NAVY = '#062F4F', GRAY = '#7F8F9B', NS = 'http://www.w3.org/2000/svg', uid = 0;
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function color(c){ return typeof c === 'string' ? c : c === undefined ? COLORS[0] : c === -2 ? NAVY : c < 0 ? GRAY : c >= 10 ? GROUPS[c - 10] : COLORS[c]; }
+  function el(tag, attrs, parent, text){
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function h(tag, cls, parent, text){
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function diamond(x, y, r){ return 'M' + x + ' ' + (y - r) + 'l' + r + ' ' + r + 'l' + (-r) + ' ' + r + 'l' + (-r) + ' ' + (-r) + 'z'; }
+
+  // The drawing surface shared by stories and charts.
+  function Stage(box, cfg){
+    var H = cfg.height || 360, stage = h('div', 'sga-stage', box), svg = el('svg', {height: H, 'aria-hidden': 'true'}, stage);
+    var under = el('g', {}, svg), dotsG = el('g', {}, svg), over = el('g', {}, svg), tip = h('div', 'sga-tip', stage);
+    var legend = h('ul', 'sga-legend', box), clip = 'sga-c' + (++uid), circles = [], at = [], rowsAt = [], cellsAt = [], scene = null, W = 0, picked = null;
+    var n = cfg.n || 0;
+    for (var i = 0; i < n; i++) {
+      var c = el('circle', {r: cfg.r || 4.5, 'class': 'sga-dot'}, dotsG);
+      c.style.opacity = 0;
+      circles.push(c);
+    }
+    function fade(){
+      circles.forEach(function(c, i){ var p = scene.dots && scene.dots[i];
+        c.style.opacity = !p ? 0 : picked !== null && p[2] !== picked ? .08 : p[3] === undefined ? .9 : p[3]; });
+      legend.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed', String(+b.dataset.c === picked)); });
+    }
+    var run = 0, held = false;
+    // One polygon morphs through the frames; each finished frame leaves a faint outline behind.
+    function radar(s, o, still){
+      var q = s.radar, n = q.axes.length, F = q.frames, me = ++run, cy = H / 2 + 4, cx = W / 2;
+      var rad = Math.min(H / 2 - 34, (W / 2 - 42) / .87);   // labels sit above/below the corners, so phones keep the width
+      function pt(k, v){ var a = -Math.PI / 2 + 2 * Math.PI * k / n, d = rad * v / q.max; return [cx + d * Math.cos(a), cy + d * Math.sin(a)]; }
+      function shape(vals){ return 'M' + vals.map(function(v, k){ var p = pt(k, v); return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('L') + 'Z'; }
+      function all(v){ return q.axes.map(function(){ return v; }); }
+      q.rings.forEach(function(v){
+        el('path', {d: shape(all(v)), 'class': 'sga-grid', fill: 'none'}, o); });
+      q.axes.forEach(function(a, k){
+        var e = pt(k, q.max);
+        el('line', {x1: cx, y1: cy, x2: e[0], y2: e[1], 'class': 'sga-grid'}, o);
+        
+        var t = el('text', {y: e[1] + (e[1] <= cy ? -12 : 20), 'class': 'sga-strong sga-halo'}, o, a.label), w = t.getComputedTextLength();
+        // side labels lean outward, away from the shape, but never leave the stage
+        var x = Math.abs(e[0] - cx) < 2 ? e[0] - w / 2 : e[0] < cx ? e[0] + 8 - w : e[0] - 8;
+        t.setAttribute('x', Math.max(0, Math.min(W - w, x))); });
+      var trail = el('g', {}, o);
+      var body = el('path', {fill: NAVY, 'fill-opacity': .12, stroke: NAVY, 'stroke-width': 2, 'stroke-linejoin': 'round'}, o);
+      if (q.ref) el('path', {d: shape(all(q.ref.v)), 'class': 'sga-ref', fill: 'none'}, o);
+      var dots = q.axes.map(function(a){ return el('circle', {r: 6, fill: color(a.c), stroke: '#fff', 'stroke-width': 1.5}, o); });
+      q.rings.forEach(function(v){   // scale numbers, on top, halfway between the last spoke and the first
+        var a = pt(0, v), b = pt(n - 1, v);
+        el('text', {x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 + 4, 'text-anchor': 'middle', 'class': 'sga-halo'}, o, String(v)); });
+      var name = el('text', {x: 0, y: 24, 'class': 'sga-strong', style: 'font-size:22px'}, o);
+      if (q.ref) {
+        el('line', {x1: 0, x2: 26, y1: H - 14, y2: H - 14, 'class': 'sga-ref'}, o);
+        el('text', {x: 32, y: H - 10}, o, q.ref.label);
+      }
+      function put(vals, label){
+        body.setAttribute('d', shape(vals)); name.textContent = label;
+        dots.forEach(function(c, k){ var p = pt(k, vals[k]); c.setAttribute('cx', p[0]); c.setAttribute('cy', p[1]); }); }
+      function ghost(i){ el('path', {d: shape(F[i][1]), fill: 'none', stroke: NAVY, 'stroke-opacity': .2}, trail); }
+      if (still || reduce) { F.forEach(function(f, i){ ghost(i); }); put(F[F.length - 1][1], F[F.length - 1][0]); return; }
+      var i = 0, left = 700, last = null, MOVE = 550, REST = 450;
+      put(F[0][1], F[0][0]);
+      function step(now){
+        if (me !== run) return;
+        if (last !== null && !held) left -= Math.min(100, now - last);
+        last = now;
+        if (left <= 0) { ghost(i); i++; left = MOVE + REST; }
+        if (i > 0) {
+          var p = Math.min(1, (MOVE + REST - left) / MOVE), z = p * p * (3 - 2 * p);
+          put(F[i][1].map(function(v, k){ return F[i - 1][1][k] + (v - F[i - 1][1][k]) * z; }), F[i][0]);
+          if (i === F.length - 1 && p === 1) { ghost(i); return; }
+        }
+        requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+    function film(s, o, still, px, py, area){
+      var q = s.film, last = q.labels.length - 1, me = run, id = clip + 'f', cp = el('clipPath', {id: id}, o);
+      el('rect', {x: area[0], y: area[1] - 8, width: area[2], height: area[3] + 16}, cp);
+      var g = el('g', {'clip-path': 'url(#' + id + ')'}, o), paths = el('g', {}, g), marks = el('g', {}, g);
+      var name = el('text', {x: W - 14, y: 20, 'text-anchor': 'end', 'class': 'sga-strong sga-halo', style: 'font-size:17px'}, o);
+      var links = (q.links || []).map(function(k){ return el('line', {stroke: color(k[2]), 'stroke-width': 2.5}, paths); });
+      var w = q.box ? px(q.box[0]) - px(0) : 0;
+      var T = q.tracks.map(function(t){
+        var m = q.box && t.r === undefined ? el('rect', {width: Math.max(3, w), height: q.box[1], rx: 3, y: -q.box[1] / 2, x: -Math.max(3, w)}, marks)
+                      : el('circle', {r: t.r === undefined ? q.r : t.r, stroke: '#fff', 'stroke-width': t.r === 0 ? 0 : 1.5}, marks);
+        return {t: t, s: t.s || 0, m: m, k: -1, d: '',
+          path: t.trail ? el('path', {fill: 'none', stroke: color(t.c), 'stroke-width': t.faint ? 1.2 : 2, 'stroke-opacity': t.faint ? .35 : 1, 'stroke-linejoin': 'round'}, paths) : null}; });
+      function xy(p){ return px(p[0]).toFixed(1) + ' ' + py(p[1]).toFixed(1); }
+      function show(f){
+        T.forEach(function(a){
+          var P = a.t.p, k = f - a.s, on = k >= 0 && (k <= P.length - 1 || a.t.stay);
+          a.m.style.display = on ? '' : 'none'; a.at = null;
+          if (k < 0) return;
+          k = Math.min(k, P.length - 1);
+          var i = Math.floor(k), j = Math.min(i + 1, P.length - 1), z = k - i;
+          var now = [P[i][0] + (P[j][0] - P[i][0]) * z, P[i][1] + (P[j][1] - P[i][1]) * z];
+          a.at = [px(now[0]), py(now[1])];
+          a.m.setAttribute('transform', 'translate(' + a.at[0].toFixed(1) + ' ' + a.at[1].toFixed(1) + ')');
+          a.m.setAttribute('fill', color(P[i][2] === undefined ? a.t.c : P[i][2]));
+          if (a.path) {
+            while (a.k < i) { a.k++; a.d += (a.k ? 'L' : 'M') + xy(P[a.k]); }
+            a.path.setAttribute('d', a.d + 'L' + xy(now));
+          } });
+        links.forEach(function(e, n){
+          var a = T[q.links[n][0]].at, b = T[q.links[n][1]].at;
+          e.style.display = a && b ? '' : 'none';
+          if (a && b) { e.setAttribute('x1', a[0]); e.setAttribute('y1', a[1]); e.setAttribute('x2', b[0]); e.setAttribute('y2', b[1]); } });
+        name.textContent = q.labels[Math.min(last, Math.floor(f + .001))];
+      }
+      if (still || reduce) { show(q.still); return; }
+      var f = 0, wait = 700, before = null;
+      cfg.rolling = true;
+      show(0);
+      function step(now){
+        if (me !== run) return;
+        var dt = before === null || held ? 0 : Math.min(100, now - before);
+        before = now;
+        if (wait > 0) wait -= dt; else { f = Math.min(last, f + dt / q.ms); show(f); }
+        if (f < last) requestAnimationFrame(step); else { cfg.rolling = false; if (cfg.rolled) cfg.rolled(); }
+      }
+      requestAnimationFrame(step);
+    }
+    function draw(s, still){
+      run++; held = false;
+      scene = s;
+      W = stage.clientWidth || 600;
+      box.classList.toggle('sga-still', !!still);
+      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+      under.textContent = ''; over.textContent = ''; tip.style.display = 'none'; rowsAt = []; cellsAt = [];
+      var u = el('g', {'class': 'sga-layer'}, under), o = el('g', {'class': 'sga-layer'}, over);
+      var X = s.x || {min: 0, max: 1}, Y = s.y || {min: 0, max: 1};
+      var L = s.y ? 44 : 10, R = 14, T = s.y && s.y.label ? 34 : 14, T = s.film ? 34 : T, B = s.x ? 46 : 12;
+      function px(v){ return L + (v - X.min) / (X.max - X.min) * (W - L - R); }
+      function py(v){ return H - B - (v - Y.min) / (Y.max - Y.min) * (H - T - B); }
+      if (s.shade) {
+        el('rect', {x: px(s.shade.x0), y: T, width: px(s.shade.x1) - px(s.shade.x0), height: H - T - B, 'class': 'sga-shade'}, u);
+        if (s.shade.label) s.shade.label.split('\n').forEach(function(t, k){
+          el('text', {x: (px(s.shade.x0) + px(s.shade.x1)) / 2, y: T + 18 + 16 * k, 'text-anchor': 'middle', 'class': 'sga-strong'}, u, t); });
+      }
+      function tick(t){ return Array.isArray(t) ? t : [t, String(t).replace('-', '\u2212')]; }
+      if (s.y) {
+        (s.y.ticks || []).map(tick).forEach(function(t){
+          el('line', {x1: L, x2: W - R, y1: py(t[0]), y2: py(t[0]), 'class': 'sga-grid'}, u);
+          el('text', {x: L - 8, y: py(t[0]) + 4, 'text-anchor': 'end'}, u, t[1]); });
+        if (s.y.label) el('text', {x: 0, y: 14}, u, s.y.label);
+      }
+      if (s.x) {
+        var ticks = (s.x.ticks || []).map(tick), room = (W - L - R) / Math.max(1, ticks.length);
+        var skip = room < Math.max.apply(null, ticks.map(function(t){ return t[1].length; }).concat(1)) * 7.5 ? 2 : 1;
+        ticks.forEach(function(t, k){
+          if (!s.y || s.rows) el('line', {x1: px(t[0]), x2: px(t[0]), y1: T, y2: H - B, 'class': 'sga-grid'}, u);
+          if (k % skip === 0) el('text', {x: px(t[0]), y: H - B + 18, 'text-anchor': 'middle'}, u, t[1]); });
+        el('line', {x1: L, x2: W - R, y1: H - B, y2: H - B, 'class': 'sga-axis'}, u);
+        if (s.x.label) el('text', {x: (L + W - R) / 2, y: H - 6, 'text-anchor': 'middle'}, u, s.x.label);
+      }
+      (s.cells || []).forEach(function(q){
+        var a = px(q[0]), b = py(q[3]), w = px(q[1]) - a, t = py(q[2]) - b;
+        el('rect', {x: a, y: b, width: w + .5, height: t + .5, fill: q[4], 'class': 'sga-late',
+          style: 'animation-delay:' + ((a - L) / (W - L - R) * .9).toFixed(2) + 's'}, u);
+        cellsAt.push([a, b, w, t, q[5]]); });
+      if (s.band) {
+        var cp = el('clipPath', {id: clip}, u);
+        el('rect', {x: L, y: 0, width: W - L - R, height: H, 'class': 'sga-grow', style: 'animation-duration:1.5s'}, cp);
+        var top = s.band.map(function(b){ return px(b[0]) + ' ' + py(b[2]); });
+        var low = s.band.map(function(b){ return px(b[0]) + ' ' + py(b[1]); }).reverse();
+        el('path', {d: 'M' + top.concat(low).join('L') + 'Z', fill: COLORS[0], 'fill-opacity': .14, 'clip-path': 'url(#' + clip + ')'}, u);
+      }
+      (s.refs || []).forEach(function(r){
+        var a = r.axis === 'x' ? {x1: px(r.v), x2: px(r.v), y1: T, y2: H - B} : {x1: L, x2: W - R, y1: py(r.v), y2: py(r.v)};
+        a['class'] = 'sga-ref';
+        el('line', a, u);
+        if (r.label) el('text', r.axis === 'x' ? {x: px(r.v) + 6, y: T + 12, 'class': 'sga-halo'}
+          : {x: L + 6, y: py(r.v) + 17, 'class': 'sga-strong sga-halo'}, o, r.label);
+      });
+      (s.lines || []).forEach(function(q){
+        var a = {d: 'M' + q.pts.map(function(p){ return px(p[0]).toFixed(1) + ' ' + py(p[1]).toFixed(1); }).join('L'), stroke: color(q.c)};
+        // a dashed curve can't also use dashes to draw itself, so it fades in after the solid ones
+        if (q.dash) { a.fill = 'none'; a['stroke-width'] = 1.5; a['stroke-dasharray'] = '5 4'; a['class'] = 'sga-late'; }
+        else { a.pathLength = 1; a['class'] = 'sga-line'; }
+        el('path', a, o); });
+      (s.hover || []).forEach(function(q){ rowsAt.push({x: px(q[0]), y: null, tip: q[1]}); });
+      if (s.line) {
+        el('path', {d: 'M' + s.line.map(function(p){ return px(p[0]) + ' ' + py(p[1]); }).join('L'), pathLength: 1,
+          stroke: color(s.linec), 'class': 'sga-line'}, o);
+        s.line.forEach(function(p, k){
+          el('circle', {cx: px(p[0]), cy: py(p[1]), r: 4, fill: color(s.linec), stroke: '#fff', 'stroke-width': 1.5, 'class': 'sga-pop',
+            style: 'animation-delay:' + (k / s.line.length * 1.3).toFixed(2) + 's'}, o);
+          rowsAt.push({x: px(p[0]), y: null, tip: p[2]}); });
+      }
+      if (s.rows) {
+        var slot = (H - T - B) / s.rows.length, base = s.base || 0;
+        if (s.base !== undefined) el('line', {x1: px(base), x2: px(base), y1: T, y2: H - B, 'class': 'sga-axis'}, u);
+        s.rows.forEach(function(r, k){
+          var y0 = T + slot * k, mid = y0 + slot * .665, d = (k * .12).toFixed(2) + 's', x = px(r.v), b = px(base), c = color(r.c);
+          var left = Math.min(x, b), w = Math.abs(x - b), neg = r.v < base;
+          var plate = el('rect', {y: y0 + slot * .165 - 8, x: L - 2, height: 17, fill: '#fff'}, o);   // keeps gridlines out of the label
+          var name = el('text', {x: L, y: y0 + slot * .165 + 5}, o, r.label);
+          plate.setAttribute('width', name.getComputedTextLength() + 6);
+          if (s.rowstyle === 'interval') {
+            el('line', {x1: px(r.lo), x2: px(r.hi), y1: mid, y2: mid, stroke: c, 'stroke-width': 2, 'class': 'sga-grow',
+              style: 'transform-origin:center;animation-delay:' + d}, o);
+            el('circle', {cx: x, cy: mid, r: 5, fill: c, stroke: '#fff', 'stroke-width': 1.5, 'class': 'sga-pop', style: 'animation-delay:' + d}, o);
+            if (r.truth !== undefined) el('path', {d: diamond(px(r.truth), mid, 7), 'class': 'sga-truth sga-pop',
+              style: 'animation-delay:' + (.9 + k * .12).toFixed(2) + 's'}, o);
+          } else {
+            var st = 'transform-origin:' + (neg ? 'right' : 'left') + ' center;animation-delay:' + d;
+            if (s.rowstyle === 'dot') {
+              el('rect', {x: left, y: mid - 1.5, width: w, height: 3, fill: c, 'class': 'sga-grow', style: st}, o);
+              el('circle', {cx: x, cy: mid, r: 7, fill: c, 'class': 'sga-pop', style: 'animation-delay:.6s'}, o);
+            } else {
+              var q = Math.min(4, w), hh = slot * .67, e = neg ? -1 : 1, yt = mid - hh / 2;   // bars fill 67% of the slot
+              el('path', {d: 'M' + b + ' ' + yt + 'H' + (x - e * q) + 'Q' + x + ' ' + yt + ' ' + x + ' ' + (yt + q) + 'V' + (yt + hh - q) +
+                'Q' + x + ' ' + (yt + hh) + ' ' + (x - e * q) + ' ' + (yt + hh) + 'H' + b + 'Z', fill: c, 'class': 'sga-grow', style: st}, o);
+            }
+          }
+          if (r.text) {
+            var gap = s.rowstyle === 'dot' ? 14 : 8, out = neg ? x - gap : x + gap, wide = r.text.length * 8;
+            var flip = neg ? out - wide < 0 : out + wide > W;   // no room past the end: sit on the other side, above the mark
+            el('text', {x: flip ? x : out, y: flip ? mid - 13 : mid + 4, 'text-anchor': flip ? (neg ? 'start' : 'end') : (neg ? 'end' : 'start'),
+              'class': 'sga-strong sga-halo sga-late'}, o, r.text);
+          }
+          rowsAt.push({x: null, y: mid, h: slot / 2, tip: r.tip});
+        });
+      }
+      if (s.radar) radar(s, o, still);
+      lastW = W; cfg.rolling = false;      // a resize that leaves the width alone (a phone's address bar) must not stop the film
+      if (s.film) film(s, o, still, px, py, [L, T, W - L - R, H - T - B]);
+      if (cfg.rolled) cfg.rolled();
+      at = [];
+      circles.forEach(function(c, i){
+        var p = s.dots && s.dots[i];
+        if (!p) { at.push(null); return; }
+        var x = px(p[0]), y = py(p[1]);
+        c.style.transitionDelay = (i % 48) * 8 + 'ms';
+        c.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
+        c.style.fill = color(p[2]);
+        at.push([x, y]);
+      });
+      legend.textContent = '';
+      // A story keeps the space of its longest legend in every scene, so the captions never jump.
+      var spare = !(s.legend || []).length && cfg.scenes ? cfg.scenes.map(function(q){ return q.legend || []; })
+        .sort(function(a, b){ return b.length - a.length; })[0] : null;
+      legend.style.visibility = spare ? 'hidden' : '';
+      (spare || s.legend || []).forEach(function(k){
+        var li = h('li', '', legend);
+        if (cfg.pick) {
+          li = h('button', 'sga-pick', li); li.type = 'button'; li.dataset.c = k[0];
+          li.addEventListener('click', function(){ picked = picked === k[0] ? null : k[0]; fade(); });
+        }
+        var key = h('span', 'sga-key' + (k[0] === 'truth' ? ' sga-dia' : ''), li);
+        if (k[0] !== 'truth') key.style.background = color(k[0]);
+        li.appendChild(document.createTextNode(k[1])); });
+      if (!cfg.scenes && !(s.legend || []).length) legend.style.display = 'none';
+      fade();
+    }
+    // Dots start stacked at the bottom of the stage so the first scene has somewhere to fly in from.
+    function park(){ W = stage.clientWidth || 600; circles.forEach(function(c, i){
+      c.style.transitionDelay = '0ms'; c.style.opacity = 0; c.style.transform = 'translate(' + (W * (i + .5) / n).toFixed(1) + 'px,' + H + 'px)'; }); }
+    svg.addEventListener('pointermove', function(ev){
+      if (!scene) return;
+      var b = svg.getBoundingClientRect(), k = W / b.width, mx = (ev.clientX - b.left) * k, my = (ev.clientY - b.top) * k, text = null, x = mx, y = my, best = 22;
+      if (cfg.tips && scene.tip !== undefined) at.forEach(function(p, i){
+        if (!p || (picked !== null && scene.dots[i][2] !== picked)) return;
+        var d = Math.hypot(p[0] - mx, p[1] - my);
+        if (d < best) { best = d; text = cfg.tips[i][scene.tip]; x = p[0]; y = p[1]; } });
+      cellsAt.forEach(function(q){ if (!text && mx >= q[0] && mx < q[0] + q[2] && my >= q[1] && my < q[1] + q[3]) text = q[4]; });
+      if (!text) {
+        var near = 1e9;
+        rowsAt.forEach(function(r){
+          var d = r.y === null ? Math.abs(r.x - mx) : Math.abs(r.y - my);
+          if (r.tip && d < near && (r.y === null || d < r.h)) { near = d; text = r.tip; if (r.y === null) x = r.x; else y = r.y; } });
+      }
+      if (!text) { tip.style.display = 'none'; return; }
+      tip.textContent = text; tip.style.display = 'block';
+      tip.style.left = Math.max(0, Math.min(W - tip.offsetWidth, x + 12 + tip.offsetWidth > W ? x - 12 - tip.offsetWidth : x + 12)) + 'px';
+      tip.style.top = Math.max(0, y - tip.offsetHeight - 10) + 'px';
+    });
+    svg.addEventListener('pointerleave', function(){ tip.style.display = 'none'; });
+    var lastW = 0;
+    window.addEventListener('resize', function(){
+      if (scene && stage.clientWidth !== lastW) { lastW = stage.clientWidth; draw(scene, true); } });
+    return {draw: draw, park: park, el: stage, hold: function(b){ held = b; }};
+  }
+  // Two frames, so the parked position is painted before the transition to the first scene starts.
+  function soon(f){ requestAnimationFrame(function(){ requestAnimationFrame(f); }); }
+  function watch(node, on, off, share){
+    if (!('IntersectionObserver' in window)) { on(); return; }
+    new IntersectionObserver(function(es){ var e = es[es.length - 1]; if (e.isIntersecting) on(); else if (off) off(); },
+      {threshold: share}).observe(node);
+  }
+
+  function chart(id, cfg){
+    var box = document.getElementById(id), fall = box.closest('figure');
+    fall = fall && fall.querySelector('.sga-static');
+    if (fall) fall.style.display = 'none';
+    var st = Stage(box, cfg), seen = false;
+    function play(){ box.classList.add('sga-still'); st.park(); soon(function(){ st.draw(cfg.scene); }); }
+    watch(st.el, function(){ if (!seen) { seen = true; play(); } }, null, .3);
+    var fig = box.closest('figure'), btn = fig && fig.querySelector('.sga-replay');
+    if (btn && !reduce) { btn.hidden = false; btn.addEventListener('click', play); }
+  }
+
+  function story(id, cfg){
+    var box = document.getElementById(id), list = box.querySelector('.sga-steps'), items = list.children, N = cfg.scenes.length;
+    var holder = document.createElement('div');
+    box.insertBefore(holder, list);
+    var st = Stage(holder, cfg), cur = -1, playing = false, started = false, visible = false, timer = null;
+    var hush = ''; cfg.rolled = label;
+    box.classList.add('sga-live');
+    var bar = h('div', 'sga-bar', box), main = h('button', 'sga-btn sga-main', bar), back = h('button', 'sga-btn', bar, 'Back'),
+        next = h('button', 'sga-btn', bar, 'Next'), jumps = h('div', 'sga-jumps', bar);
+    [main, back, next].forEach(function(b){ b.type = 'button'; });
+    var js = cfg.scenes.map(function(s, i){
+      var b = h('button', 'sga-jump', jumps);
+      b.type = 'button'; b.title = s.title; b.setAttribute('aria-label', 'Step ' + (i + 1) + ' of ' + N + ': ' + s.title);
+      b.addEventListener('click', function(){ stop(); go(i); });
+      return b; });
+    function label(){ main.textContent = playing ? 'Pause' : (cur === N - 1 ? 'Replay' : 'Play');
+      if (cfg.rolling && !playing && hush !== 'story') main.textContent = hush ? 'Play' : 'Pause';
+      list.setAttribute('aria-live', playing ? 'off' : 'polite'); }
+    function go(i){
+      cur = i;
+      hush = '';
+      Array.prototype.forEach.call(items, function(li, k){ li.classList.toggle('sga-on', k === i); });
+      js.forEach(function(b, k){ b.classList.toggle('sga-done', k <= i); if (k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+      back.disabled = i === 0; next.disabled = i === N - 1;
+      st.draw(cfg.scenes[i]);
+      label(); queue();
+    }
+    function queue(){
+      clearTimeout(timer);
+      if (!playing || !visible) return;
+      if (cur === N - 1) { playing = false; label(); return; }
+      // Long enough to read the caption after the movement settles.
+      var film = cfg.scenes[cur].radar ? 1000 * cfg.scenes[cur].radar.frames.length + 2500 : 0;
+      if (cfg.scenes[cur].film) film = cfg.scenes[cur].film.ms * cfg.scenes[cur].film.labels.length + 3000;
+      timer = setTimeout(function(){ go(cur + 1); }, Math.max(film, 2600 + 230 * items[cur].textContent.split(/\s+/).length));
+    }
+    function stop(){ playing = false; started = true; clearTimeout(timer); label(); }
+    main.addEventListener('click', function(){
+      if (!playing && cfg.rolling && hush !== 'story') { hush = hush ? '' : 'film'; st.hold(!!hush); label(); return; }
+      hush = playing ? 'story' : '';
+      if (playing) { stop(); st.hold(true); return; }
+      st.hold(false); started = true; visible = true; playing = true;
+      if (cur === N - 1) go(0); else { label(); queue(); } });
+    back.addEventListener('click', function(){ stop(); if (cur > 0) go(cur - 1); });
+    next.addEventListener('click', function(){ stop(); if (cur < N - 1) go(cur + 1); });
+    items[0].classList.add('sga-on'); label();
+    watch(st.el, function(){
+      visible = true; if (cur >= 0 && playing) st.hold(false);
+      if (cur < 0) { box.firstChild && holder.classList.add('sga-still'); st.park();
+        soon(function(){ if (!started && !reduce) playing = true; if (cur < 0) go(0); }); }
+      else queue();
+    }, function(){ visible = false; clearTimeout(timer); if (playing) st.hold(true); }, .35);
+  }
+  window.SGA = {chart: chart, story: story};
+})();
+</script>
+<section class="sga" id="sga-fishery" aria-label="The idea in motion"><p class="sga-kicker">The idea in motion</p><ol class="sga-steps"><li><strong>Three quotas, one sea</strong> All three start with 75 thousand tonnes of fish. Catching 10 thousand tonnes a year can go on, and so can 12.5, the very limit. Catching 13, just 4% more, empties the sea in 51 years.</li><li><strong>Why there&#x27;s a cliff</strong> The curve is how much the fish grow back in a year. It tops out at 12.5 thousand tonnes. Take more than that every year and no amount of fish can keep up.</li><li><strong>Even a safe quota has a trap</strong> With a quota of 10, starting at 31 thousand tonnes the fish recover. Starting at 25, they&#x27;re gone in 8 years. One bad year can be enough to cross that line.</li></ol></section>
+<script>SGA.story("sga-fishery",{"scenes":[{"title":"Three quotas, one sea","x":{"min":0,"max":60,"ticks":[[0,"0"],[10,"10"],[20,"20"],[30,"30"],[40,"40"],[50,"50"],[60,"60"]],"label":"Years"},"y":{"min":0,"max":100,"ticks":[[0,"0"],[25,"25"],[50,"50"],[75,"75"],[100,"100"]],"label":"Fish in the sea, in thousand tonnes"},"legend":[[12,"Quota 10"],[10,"Quota 12.5"],["#C0392B","Quota 13"]],"hover":[[0.0,"Year 0: quota 10: 75, quota 12.5: 75, quota 13: 75"],[1.0,"Year 1: quota 10: 74, quota 12.5: 72, quota 13: 72"],[2.0,"Year 2: quota 10: 74, quota 12.5: 70, quota 13: 69"],[3.0,"Year 3: quota 10: 74, quota 12.5: 68, quota 13: 67"],[4.0,"Year 4: quota 10: 73, quota 12.5: 67, quota 13: 65"],[5.0,"Year 5: quota 10: 73, quota 12.5: 65, quota 13: 64"],[6.0,"Year 6: quota 10: 73, quota 12.5: 64, quota 13: 62"],[7.0,"Year 7: quota 10: 73, quota 12.5: 63, quota 13: 61"],[8.0,"Year 8: quota 10: 73, quota 12.5: 62, quota 13: 60"],[9.0,"Year 9: quota 10: 73, quota 12.5: 62, quota 13: 59"],[10.0,"Year 10: quota 10: 73, quota 12.5: 61, quota 13: 58"],[11.0,"Year 11: quota 10: 73, quota 12.5: 61, quota 13: 57"],[12.0,"Year 12: quota 10: 73, quota 12.5: 60, quota 13: 57"],[13.0,"Year 13: quota 10: 72, quota 12.5: 60, quota 13: 56"],[14.0,"Year 14: quota 10: 72, quota 12.5: 59, quota 13: 55"],[15.0,"Year 15: quota 10: 72, quota 12.5: 59, quota 13: 55"],[16.0,"Year 16: quota 10: 72, quota 12.5: 58, quota 13: 54"],[17.0,"Year 17: quota 10: 72, quota 12.5: 58, quota 13: 54"],[18.0,"Year 18: quota 10: 72, quota 12.5: 58, quota 13: 53"],[19.0,"Year 19: quota 10: 72, quota 12.5: 57, quota 13: 52"],[20.0,"Year 20: quota 10: 72, quota 12.5: 57, quota 13: 52"],[21.0,"Year 21: quota 10: 72, quota 12.5: 57, quota 13: 51"],[22.0,"Year 22: quota 10: 72, quota 12.5: 57, quota 13: 51"],[23.0,"Year 23: quota 10: 72, quota 12.5: 56, quota 13: 50"],[24.0,"Year 24: quota 10: 72, quota 12.5: 56, quota 13: 50"],[25.0,"Year 25: quota 10: 72, quota 12.5: 56, quota 13: 49"],[26.0,"Year 26: quota 10: 72, quota 12.5: 56, quota 13: 49"],[27.0,"Year 27: quota 10: 72, quota 12.5: 56, quota 13: 48"],[28.0,"Year 28: quota 10: 72, quota 12.5: 56, quota 13: 48"],[29.0,"Year 29: quota 10: 72, quota 12.5: 55, quota 13: 47"],[30.0,"Year 30: quota 10: 72, quota 12.5: 55, quota 13: 47"],[31.0,"Year 31: quota 10: 72, quota 12.5: 55, quota 13: 46"],[32.0,"Year 32: quota 10: 72, quota 12.5: 55, quota 13: 46"],[33.0,"Year 33: quota 10: 72, quota 12.5: 55, quota 13: 45"],[34.0,"Year 34: quota 10: 72, quota 12.5: 55, quota 13: 44"],[35.0,"Year 35: quota 10: 72, quota 12.5: 55, quota 13: 44"],[36.0,"Year 36: quota 10: 72, quota 12.5: 55, quota 13: 43"],[37.0,"Year 37: quota 10: 72, quota 12.5: 54, quota 13: 42"],[38.0,"Year 38: quota 10: 72, quota 12.5: 54, quota 13: 41"],[39.0,"Year 39: quota 10: 72, quota 12.5: 54, quota 13: 40"],[40.0,"Year 40: quota 10: 72, quota 12.5: 54, quota 13: 40"],[41.0,"Year 41: quota 10: 72, quota 12.5: 54, quota 13: 38"],[42.0,"Year 42: quota 10: 72, quota 12.5: 54, quota 13: 37"],[43.0,"Year 43: quota 10: 72, quota 12.5: 54, quota 13: 36"],[44.0,"Year 44: quota 10: 72, quota 12.5: 54, quota 13: 34"],[45.0,"Year 45: quota 10: 72, quota 12.5: 54, quota 13: 32"],[46.0,"Year 46: quota 10: 72, quota 12.5: 54, quota 13: 30"],[47.0,"Year 47: quota 10: 72, quota 12.5: 54, quota 13: 27"],[48.0,"Year 48: quota 10: 72, quota 12.5: 54, quota 13: 24"],[49.0,"Year 49: quota 10: 72, quota 12.5: 54, quota 13: 19"],[50.0,"Year 50: quota 10: 72, quota 12.5: 53, quota 13: 13"],[51.0,"Year 51: quota 10: 72, quota 12.5: 53, quota 13: 3"],[52.0,"Year 52: quota 10: 72, quota 12.5: 53"],[53.0,"Year 53: quota 10: 72, quota 12.5: 53"],[54.0,"Year 54: quota 10: 72, quota 12.5: 53"],[55.0,"Year 55: quota 10: 72, quota 12.5: 53"],[56.0,"Year 56: quota 10: 72, quota 12.5: 53"],[57.0,"Year 57: quota 10: 72, quota 12.5: 53"],[58.0,"Year 58: quota 10: 72, quota 12.5: 53"],[59.0,"Year 59: quota 10: 72, quota 12.5: 53"],[60.0,"Year 60: quota 10: 72, quota 12.5: 53"]],"film":{"labels":["Year 0","Year 0","Year 1","Year 1","Year 2","Year 2","Year 3","Year 3","Year 4","Year 4","Year 5","Year 5","Year 6","Year 6","Year 7","Year 7","Year 8","Year 8","Year 9","Year 9","Year 10","Year 10","Year 11","Year 11","Year 12","Year 12","Year 13","Year 13","Year 14","Year 14","Year 15","Year 15","Year 16","Year 16","Year 17","Year 17","Year 18","Year 18","Year 19","Year 19","Year 20","Year 20","Year 21","Year 21","Year 22","Year 22","Year 23","Year 23","Year 24","Year 24","Year 25","Year 25","Year 26","Year 26","Year 27","Year 27","Year 28","Year 28","Year 29","Year 29","Year 30","Year 30","Year 31","Year 31","Year 32","Year 32","Year 33","Year 33","Year 34","Year 34","Year 35","Year 35","Year 36","Year 36","Year 37","Year 37","Year 38","Year 38","Year 39","Year 39","Year 40","Year 40","Year 41","Year 41","Year 42","Year 42","Year 43","Year 43","Year 44","Year 44","Year 45","Year 45","Year 46","Year 46","Year 47","Year 47","Year 48","Year 48","Year 49","Year 49","Year 50","Year 50","Year 51","Year 51","Year 52","Year 52","Year 53","Year 53","Year 54","Year 54","Year 55","Year 55","Year 56","Year 56","Year 57","Year 57","Year 58","Year 58","Year 59","Year 59","Year 60"],"tracks":[{"p":[[0.0,75.0],[0.5,74.71],[1.0,74.45],[1.5,74.22],[2.0,74.01],[2.5,73.83],[3.0,73.67],[3.5,73.53],[4.0,73.4],[4.5,73.29],[5.0,73.19],[5.5,73.1],[6.0,73.02],[6.5,72.95],[7.0,72.89],[7.5,72.83],[8.0,72.78],[8.5,72.74],[9.0,72.7],[9.5,72.66],[10.0,72.63],[10.5,72.6],[11.0,72.57],[11.5,72.55],[12.0,72.53],[12.5,72.51],[13.0,72.5],[13.5,72.48],[14.0,72.47],[14.5,72.46],[15.0,72.45],[15.5,72.44],[16.0,72.43],[16.5,72.42],[17.0,72.42],[17.5,72.41],[18.0,72.41],[18.5,72.4],[19.0,72.4],[19.5,72.39],[20.0,72.39],[20.5,72.39],[21.0,72.38],[21.5,72.38],[22.0,72.38],[22.5,72.38],[23.0,72.38],[23.5,72.37],[24.0,72.37],[24.5,72.37],[25.0,72.37],[25.5,72.37],[26.0,72.37],[26.5,72.37],[27.0,72.37],[27.5,72.37],[28.0,72.37],[28.5,72.36],[29.0,72.36],[29.5,72.36],[30.0,72.36],[30.5,72.36],[31.0,72.36],[31.5,72.36],[32.0,72.36],[32.5,72.36],[33.0,72.36],[33.5,72.36],[34.0,72.36],[34.5,72.36],[35.0,72.36],[35.5,72.36],[36.0,72.36],[36.5,72.36],[37.0,72.36],[37.5,72.36],[38.0,72.36],[38.5,72.36],[39.0,72.36],[39.5,72.36],[40.0,72.36],[40.5,72.36],[41.0,72.36],[41.5,72.36],[42.0,72.36],[42.5,72.36],[43.0,72.36],[43.5,72.36],[44.0,72.36],[44.5,72.36],[45.0,72.36],[45.5,72.36],[46.0,72.36],[46.5,72.36],[47.0,72.36],[47.5,72.36],[48.0,72.36],[48.5,72.36],[49.0,72.36],[49.5,72.36],[50.0,72.36],[50.5,72.36],[51.0,72.36],[51.5,72.36],[52.0,72.36],[52.5,72.36],[53.0,72.36],[53.5,72.36],[54.0,72.36],[54.5,72.36],[55.0,72.36],[55.5,72.36],[56.0,72.36],[56.5,72.36],[57.0,72.36],[57.5,72.36],[58.0,72.36],[58.5,72.36],[59.0,72.36],[59.5,72.36],[60.0,72.36]],"c":12,"trail":1,"stay":1},{"p":[[0.0,75.0],[0.5,73.53],[1.0,72.22],[1.5,71.05],[2.0,70.0],[2.5,69.05],[3.0,68.18],[3.5,67.39],[4.0,66.67],[4.5,66.0],[5.0,65.38],[5.5,64.81],[6.0,64.29],[6.5,63.79],[7.0,63.33],[7.5,62.9],[8.0,62.5],[8.5,62.12],[9.0,61.76],[9.5,61.43],[10.0,61.11],[10.5,60.81],[11.0,60.53],[11.5,60.26],[12.0,60.0],[12.5,59.76],[13.0,59.52],[13.5,59.3],[14.0,59.09],[14.5,58.89],[15.0,58.7],[15.5,58.51],[16.0,58.33],[16.5,58.16],[17.0,58.0],[17.5,57.84],[18.0,57.69],[18.5,57.55],[19.0,57.41],[19.5,57.27],[20.0,57.14],[20.5,57.02],[21.0,56.9],[21.5,56.78],[22.0,56.67],[22.5,56.56],[23.0,56.45],[23.5,56.35],[24.0,56.25],[24.5,56.15],[25.0,56.06],[25.5,55.97],[26.0,55.88],[26.5,55.8],[27.0,55.71],[27.5,55.63],[28.0,55.56],[28.5,55.48],[29.0,55.41],[29.5,55.33],[30.0,55.26],[30.5,55.19],[31.0,55.13],[31.5,55.06],[32.0,55.0],[32.5,54.94],[33.0,54.88],[33.5,54.82],[34.0,54.76],[34.5,54.71],[35.0,54.65],[35.5,54.6],[36.0,54.55],[36.5,54.49],[37.0,54.44],[37.5,54.4],[38.0,54.35],[38.5,54.3],[39.0,54.26],[39.5,54.21],[40.0,54.17],[40.5,54.12],[41.0,54.08],[41.5,54.04],[42.0,54.0],[42.5,53.96],[43.0,53.92],[43.5,53.88],[44.0,53.85],[44.5,53.81],[45.0,53.77],[45.5,53.74],[46.0,53.7],[46.5,53.67],[47.0,53.64],[47.5,53.6],[48.0,53.57],[48.5,53.54],[49.0,53.51],[49.5,53.48],[50.0,53.45],[50.5,53.42],[51.0,53.39],[51.5,53.36],[52.0,53.33],[52.5,53.31],[53.0,53.28],[53.5,53.25],[54.0,53.23],[54.5,53.2],[55.0,53.17],[55.5,53.15],[56.0,53.13],[56.5,53.1],[57.0,53.08],[57.5,53.05],[58.0,53.03],[58.5,53.01],[59.0,52.99],[59.5,52.96],[60.0,52.94]],"c":10,"trail":1,"stay":1},{"p":[[0.0,75.0],[0.5,73.29],[1.0,71.78],[1.5,70.41],[2.0,69.18],[2.5,68.07],[3.0,67.05],[3.5,66.11],[4.0,65.25],[4.5,64.45],[5.0,63.7],[5.5,63.01],[6.0,62.35],[6.5,61.74],[7.0,61.16],[7.5,60.62],[8.0,60.1],[8.5,59.61],[9.0,59.14],[9.5,58.69],[10.0,58.26],[10.5,57.85],[11.0,57.45],[11.5,57.07],[12.0,56.7],[12.5,56.34],[13.0,56.0],[13.5,55.66],[14.0,55.34],[14.5,55.02],[15.0,54.71],[15.5,54.41],[16.0,54.11],[16.5,53.82],[17.0,53.54],[17.5,53.26],[18.0,52.99],[18.5,52.72],[19.0,52.45],[19.5,52.19],[20.0,51.93],[20.5,51.67],[21.0,51.41],[21.5,51.16],[22.0,50.91],[22.5,50.65],[23.0,50.4],[23.5,50.15],[24.0,49.9],[24.5,49.65],[25.0,49.4],[25.5,49.15],[26.0,48.9],[26.5,48.64],[27.0,48.39],[27.5,48.13],[28.0,47.87],[28.5,47.61],[29.0,47.34],[29.5,47.07],[30.0,46.8],[30.5,46.52],[31.0,46.24],[31.5,45.95],[32.0,45.66],[32.5,45.36],[33.0,45.05],[33.5,44.73],[34.0,44.41],[34.5,44.08],[35.0,43.73],[35.5,43.38],[36.0,43.02],[36.5,42.64],[37.0,42.24],[37.5,41.84],[38.0,41.41],[38.5,40.97],[39.0,40.5],[39.5,40.01],[40.0,39.5],[40.5,38.96],[41.0,38.39],[41.5,37.79],[42.0,37.14],[42.5,36.46],[43.0,35.73],[43.5,34.94],[44.0,34.09],[44.5,33.17],[45.0,32.17],[45.5,31.07],[46.0,29.87],[46.5,28.54],[47.0,27.06],[47.5,25.4],[48.0,23.52],[48.5,21.37],[49.0,18.9],[49.5,16.0],[50.0,12.57],[50.5,8.43],[51.0,3.33],[51.5,0.0]],"c":"#C0392B","trail":1,"stay":1}],"ms":90,"r":5,"still":120}},{"title":"Why there's a cliff","x":{"min":0,"max":100,"ticks":[[0,"0"],[25,"25"],[50,"50"],[75,"75"],[100,"100"]],"label":"Fish in the sea, in thousand tonnes"},"y":{"min":0,"max":15,"ticks":[[0,"0"],[5,"5"],[10,"10"],[15,"15"]],"label":"Thousand tonnes a year"},"lines":[{"pts":[[0,0.0],[2,0.98],[4,1.92],[6,2.82],[8,3.68],[10,4.5],[12,5.28],[14,6.02],[16,6.72],[18,7.38],[20,8.0],[22,8.58],[24,9.12],[26,9.62],[28,10.08],[30,10.5],[32,10.88],[34,11.22],[36,11.52],[38,11.78],[40,12.0],[42,12.18],[44,12.32],[46,12.42],[48,12.48],[50,12.5],[52,12.48],[54,12.42],[56,12.32],[58,12.18],[60,12.0],[62,11.78],[64,11.52],[66,11.22],[68,10.88],[70,10.5],[72,10.08],[74,9.62],[76,9.12],[78,8.58],[80,8.0],[82,7.38],[84,6.72],[86,6.02],[88,5.28],[90,4.5],[92,3.68],[94,2.82],[96,1.92],[98,0.98],[100,0.0]],"c":12}],"refs":[{"axis":"y","v":13.0,"label":"Quota 13"},{"axis":"y","v":10.0,"label":"Quota 10"}],"hover":[[0,"0 in the sea: grows back 0.0"],[2,"2 in the sea: grows back 1.0"],[4,"4 in the sea: grows back 1.9"],[6,"6 in the sea: grows back 2.8"],[8,"8 in the sea: grows back 3.7"],[10,"10 in the sea: grows back 4.5"],[12,"12 in the sea: grows back 5.3"],[14,"14 in the sea: grows back 6.0"],[16,"16 in the sea: grows back 6.7"],[18,"18 in the sea: grows back 7.4"],[20,"20 in the sea: grows back 8.0"],[22,"22 in the sea: grows back 8.6"],[24,"24 in the sea: grows back 9.1"],[26,"26 in the sea: grows back 9.6"],[28,"28 in the sea: grows back 10.1"],[30,"30 in the sea: grows back 10.5"],[32,"32 in the sea: grows back 10.9"],[34,"34 in the sea: grows back 11.2"],[36,"36 in the sea: grows back 11.5"],[38,"38 in the sea: grows back 11.8"],[40,"40 in the sea: grows back 12.0"],[42,"42 in the sea: grows back 12.2"],[44,"44 in the sea: grows back 12.3"],[46,"46 in the sea: grows back 12.4"],[48,"48 in the sea: grows back 12.5"],[50,"50 in the sea: grows back 12.5"],[52,"52 in the sea: grows back 12.5"],[54,"54 in the sea: grows back 12.4"],[56,"56 in the sea: grows back 12.3"],[58,"58 in the sea: grows back 12.2"],[60,"60 in the sea: grows back 12.0"],[62,"62 in the sea: grows back 11.8"],[64,"64 in the sea: grows back 11.5"],[66,"66 in the sea: grows back 11.2"],[68,"68 in the sea: grows back 10.9"],[70,"70 in the sea: grows back 10.5"],[72,"72 in the sea: grows back 10.1"],[74,"74 in the sea: grows back 9.6"],[76,"76 in the sea: grows back 9.1"],[78,"78 in the sea: grows back 8.6"],[80,"80 in the sea: grows back 8.0"],[82,"82 in the sea: grows back 7.4"],[84,"84 in the sea: grows back 6.7"],[86,"86 in the sea: grows back 6.0"],[88,"88 in the sea: grows back 5.3"],[90,"90 in the sea: grows back 4.5"],[92,"92 in the sea: grows back 3.7"],[94,"94 in the sea: grows back 2.8"],[96,"96 in the sea: grows back 1.9"],[98,"98 in the sea: grows back 1.0"],[100,"100 in the sea: grows back 0.0"]]},{"title":"Even a safe quota has a trap","x":{"min":0,"max":40,"ticks":[[0,"0"],[10,"10"],[20,"20"],[30,"30"],[40,"40"]],"label":"Years"},"y":{"min":0,"max":100,"ticks":[[0,"0"],[25,"25"],[50,"50"],[75,"75"],[100,"100"]],"label":"Fish in the sea, in thousand tonnes"},"legend":[[12,"Starts at 31"],["#C0392B","Starts at 25"]],"hover":[[0.0,"Year 0: from 25: 25, from 31: 31"],[1.0,"Year 1: from 25: 24, from 31: 31"],[2.0,"Year 2: from 25: 23, from 31: 32"],[3.0,"Year 3: from 25: 21, from 31: 33"],[4.0,"Year 4: from 25: 20, from 31: 34"],[5.0,"Year 5: from 25: 17, from 31: 36"],[6.0,"Year 6: from 25: 13, from 31: 37"],[7.0,"Year 7: from 25: 8, from 31: 39"],[8.0,"Year 8: from 25: 1, from 31: 41"],[9.0,"Year 9: from 31: 43"],[10.0,"Year 10: from 31: 46"],[11.0,"Year 11: from 31: 48"],[12.0,"Year 12: from 31: 51"],[13.0,"Year 13: from 31: 53"],[14.0,"Year 14: from 31: 55"],[15.0,"Year 15: from 31: 58"],[16.0,"Year 16: from 31: 60"],[17.0,"Year 17: from 31: 62"],[18.0,"Year 18: from 31: 63"],[19.0,"Year 19: from 31: 65"],[20.0,"Year 20: from 31: 66"],[21.0,"Year 21: from 31: 67"],[22.0,"Year 22: from 31: 68"],[23.0,"Year 23: from 31: 69"],[24.0,"Year 24: from 31: 70"],[25.0,"Year 25: from 31: 70"],[26.0,"Year 26: from 31: 71"],[27.0,"Year 27: from 31: 71"],[28.0,"Year 28: from 31: 71"],[29.0,"Year 29: from 31: 71"],[30.0,"Year 30: from 31: 72"],[31.0,"Year 31: from 31: 72"],[32.0,"Year 32: from 31: 72"],[33.0,"Year 33: from 31: 72"],[34.0,"Year 34: from 31: 72"],[35.0,"Year 35: from 31: 72"],[36.0,"Year 36: from 31: 72"],[37.0,"Year 37: from 31: 72"],[38.0,"Year 38: from 31: 72"],[39.0,"Year 39: from 31: 72"],[40.0,"Year 40: from 31: 72"]],"film":{"labels":["Year 0","Year 0","Year 1","Year 1","Year 2","Year 2","Year 3","Year 3","Year 4","Year 4","Year 5","Year 5","Year 6","Year 6","Year 7","Year 7","Year 8","Year 8","Year 9","Year 9","Year 10","Year 10","Year 11","Year 11","Year 12","Year 12","Year 13","Year 13","Year 14","Year 14","Year 15","Year 15","Year 16","Year 16","Year 17","Year 17","Year 18","Year 18","Year 19","Year 19","Year 20","Year 20","Year 21","Year 21","Year 22","Year 22","Year 23","Year 23","Year 24","Year 24","Year 25","Year 25","Year 26","Year 26","Year 27","Year 27","Year 28","Year 28","Year 29","Year 29","Year 30","Year 30","Year 31","Year 31","Year 32","Year 32","Year 33","Year 33","Year 34","Year 34","Year 35","Year 35","Year 36","Year 36","Year 37","Year 37","Year 38","Year 38","Year 39","Year 39","Year 40"],"tracks":[{"p":[[0.0,24.64],[0.5,24.26],[1.0,23.82],[1.5,23.33],[2.0,22.76],[2.5,22.11],[3.0,21.37],[3.5,20.51],[4.0,19.51],[4.5,18.35],[5.0,16.99],[5.5,15.39],[6.0,13.48],[6.5,11.19],[7.0,8.41],[7.5,4.98],[8.0,0.68],[8.5,0.0]],"c":"#C0392B","trail":1,"stay":1},{"p":[[0.0,30.64],[0.5,30.97],[1.0,31.33],[1.5,31.73],[2.0,32.16],[2.5,32.64],[3.0,33.15],[3.5,33.72],[4.0,34.33],[4.5,34.99],[5.0,35.7],[5.5,36.47],[6.0,37.29],[6.5,38.16],[7.0,39.09],[7.5,40.06],[8.0,41.09],[8.5,42.17],[9.0,43.28],[9.5,44.44],[10.0,45.63],[10.5,46.84],[11.0,48.07],[11.5,49.32],[12.0,50.57],[12.5,51.81],[13.0,53.05],[13.5,54.27],[14.0,55.46],[14.5,56.62],[15.0,57.74],[15.5,58.81],[16.0,59.85],[16.5,60.83],[17.0,61.76],[17.5,62.64],[18.0,63.46],[18.5,64.23],[19.0,64.95],[19.5,65.61],[20.0,66.23],[20.5,66.8],[21.0,67.32],[21.5,67.8],[22.0,68.24],[22.5,68.64],[23.0,69.0],[23.5,69.33],[24.0,69.63],[24.5,69.91],[25.0,70.15],[25.5,70.38],[26.0,70.58],[26.5,70.76],[27.0,70.92],[27.5,71.07],[28.0,71.2],[28.5,71.32],[29.0,71.43],[29.5,71.53],[30.0,71.61],[30.5,71.69],[31.0,71.76],[31.5,71.82],[32.0,71.88],[32.5,71.93],[33.0,71.98],[33.5,72.02],[34.0,72.05],[34.5,72.08],[35.0,72.11],[35.5,72.14],[36.0,72.16],[36.5,72.18],[37.0,72.2],[37.5,72.22],[38.0,72.23],[38.5,72.25],[39.0,72.26],[39.5,72.27],[40.0,72.28]],"c":12,"trail":1,"stay":1}],"ms":90,"r":5,"still":80}}],"n":0,"tips":null,"height":370,"pick":false,"r":4.5});</script>
 <ul class="sg-tiles"><li class="sg-tile"><div class="sg-tile-in"><span class="sg-tile-value">12.5k t</span><span class="sg-tile-label">maximum sustainable yield rK/4, at a stock of K/2</span></div></li><li class="sg-tile"><div class="sg-tile-in"><span class="sg-tile-value">28k t</span><span class="sg-tile-label">collapse threshold with a 10k t quota</span></div></li><li class="sg-tile"><div class="sg-tile-in"><span class="sg-tile-value">51 yrs</span><span class="sg-tile-label">from a healthy 75k t stock to zero at a 13k t quota</span></div></li></ul>
 <h3>The problem</h3>
 <p>A fish stock grows logistically: fast when small, levelling off at a carrying capacity of <span class="sg-im"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>K</mi><mo>&#x0003D;</mo><mn>100</mn></mrow></math></span> thousand tonnes, with intrinsic growth rate <span class="sg-im"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>r</mi><mo>&#x0003D;</mo><mn>0.5</mn></mrow></math></span> a year. Regulators set a fixed annual catch <span class="sg-im"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>H</mi></mrow></math></span>. Which quotas can be sustained, and what goes wrong when the quota is too big?</p>
@@ -440,7 +876,37 @@ window.SGW = SGW;
                              ['Years to collapse', typeof crash === 'number' ? crash : 'never', '', 1]]};
           }});</script>
 <h3>Key findings</h3>
-<ul class="sg-findings"><li>Yield rises smoothly with the quota up to 12.5k t, then the sustainable state <strong>vanishes</strong>: there is no gentle decline, only a cliff (a saddle-node bifurcation).</li><li>Near the maximum the margin for error is thin: at a 10k t quota, a stock knocked below 28k t by a bad year or an overestimate collapses even though the quota is legal (from 25k t it takes 8 years).</li><li>A quota 4% over MSY empties a healthy 75k t stock in 51 years, slowly at first, so the warning signs arrive late.</li><li>Effort-based rules (catch proportional to stock, <code>growth.effort_equilibrium</code>) have no cliff: as the stock falls, so does the catch.</li></ul>
+<style>
+.sg-study ul.sg-findings.sgf{grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:.9rem}
+.sg-study ul.sgf>li{background:#fff;border:1px solid var(--sg-line);border-top:4px solid var(--sg-forest);border-radius:10px;
+  padding:1.1rem 1.2rem 1rem;display:flex;flex-direction:column}
+.sg-study ul.sgf>li:nth-child(3n+2){border-top-color:var(--sg-brass)}
+.sg-study ul.sgf>li:nth-child(3n){border-top-color:var(--sg-night)}
+.sg-study ul.sgf>li:last-child:nth-child(odd){grid-column:1/-1}
+.sg-study ul.sgf>li::before{content:none}
+.sg-study ul.sgf>li:hover{border-color:var(--sg-slate);box-shadow:0 10px 24px rgba(6,47,79,.10)}
+.sg-study .sgf .sg-tile-value{font-size:2.3rem;margin:0 0 .2rem}
+.sg-study .sgf-title{font-weight:600;color:var(--sg-ink);line-height:1.4;margin:0 0 .8rem}
+.sg-study .sgf-viz{margin:0 0 .9rem}
+.sg-study .sgf-pips{display:flex;flex-wrap:wrap;gap:5px;max-width:420px}
+.sg-study .sgf-pips i{width:14px;height:14px;border-radius:50%;background:var(--sg-line)}
+.sg-study .sgf-pips.sgf-many{gap:3px;max-width:340px}
+.sg-study .sgf-pips.sgf-many i{width:10px;height:10px}
+.sg-study .sgf-pips i.sgf-on{background:var(--sg-forest)}
+.sg-study .sgf-row{margin:0 0 .5rem;font-size:.8rem;color:var(--sg-muted)}
+.sg-study .sgf-row span{display:flex;justify-content:space-between;gap:.8rem;margin-bottom:.2rem}
+.sg-study .sgf-row b{color:var(--sg-ink);font-weight:600;white-space:nowrap}
+.sg-study .sgf-track{height:12px;background:var(--sg-mist);border-radius:0 4px 4px 0;overflow:hidden}
+.sg-study .sgf-track i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--sg-slate);transform-origin:left}
+.sg-study .sgf-track i.sgf-on{background:var(--sg-forest)}
+.sg-study .sgf-key{font-size:.76rem;color:var(--sg-muted);margin:.45rem 0 0}
+.sg-study .sgf-detail{font-size:.84rem;line-height:1.55;color:var(--sg-muted);margin:auto 0 0;padding-top:.7rem;border-top:1px solid var(--sg-line)}
+.sg-study.sg-js .sgf.sg-reveal .sgf-pips i.sgf-on{background:var(--sg-line);transition:background-color .3s ease calc(var(--p)*1.4s + .4s)}
+.sg-study.sg-js .sgf.sg-reveal.sg-in .sgf-pips i.sgf-on{background:var(--sg-forest)}
+.sg-study.sg-js .sgf.sg-reveal .sgf-track i{transform:scaleX(0);transition:transform 1s cubic-bezier(.2,.7,.2,1) calc(var(--p)*.6s + .4s)}
+.sg-study.sg-js .sgf.sg-reveal.sg-in .sgf-track i{transform:none}
+</style>
+<ul class="sg-findings sgf"><li><span class="sg-tile-value">12.5</span><p class="sgf-title">thousand tonnes a year is the most the sea can give</p><div class="sgf-viz"><div class="sgf-row"><span>20 in the sea<b>8.0</b></span><div class="sgf-track"><i style="width:53.3%;--p:0.00"></i></div></div><div class="sgf-row"><span>50 in the sea<b>12.5</b></span><div class="sgf-track"><i class="sgf-on" style="width:83.3%;--p:0.33"></i></div></div><div class="sgf-row"><span>80 in the sea<b>8.0</b></span><div class="sgf-track"><i style="width:53.3%;--p:0.67"></i></div></div><p class="sgf-key">Fish grown back in a year, in thousand tonnes.</p></div><p class="sgf-detail">Yield rises smoothly with the quota up to 12.5k t, then the sustainable state <strong>vanishes</strong>: there is no gentle decline, only a cliff (a saddle-node bifurcation).</p></li><li><span class="sg-tile-value">28</span><p class="sgf-title">thousand tonnes is the point of no return, even with a legal quota of 10</p><div class="sgf-viz"><div class="sgf-row"><span>Steady level<b>72</b></span><div class="sgf-track"><i style="width:72.4%;--p:0.00"></i></div></div><div class="sgf-row"><span>Point of no return<b>28</b></span><div class="sgf-track"><i class="sgf-on" style="width:27.6%;--p:0.50"></i></div></div><p class="sgf-key">Thousand tonnes of fish.</p></div><p class="sgf-detail">Near the maximum the margin for error is thin: at a 10k t quota, a stock knocked below 28k t by a bad year or an overestimate collapses even though the quota is legal (from 25k t it takes 8 years).</p></li><li><span class="sg-tile-value">51 years</span><p class="sgf-title">to empty the sea with a quota 4% too high</p><div class="sgf-viz"><div class="sgf-row"><span>Year 0<b>75</b></span><div class="sgf-track"><i style="width:75.0%;--p:0.00"></i></div></div><div class="sgf-row"><span>Year 20<b>52</b></span><div class="sgf-track"><i style="width:51.9%;--p:0.25"></i></div></div><div class="sgf-row"><span>Year 40<b>40</b></span><div class="sgf-track"><i style="width:39.5%;--p:0.50"></i></div></div><div class="sgf-row"><span>Year 50<b>13</b></span><div class="sgf-track"><i class="sgf-on" style="width:12.6%;--p:0.75"></i></div></div><p class="sgf-key">Thousand tonnes left, with a quota of 13.</p></div><p class="sgf-detail">A quota 4% over MSY empties a healthy 75k t stock in 51 years, slowly at first, so the warning signs arrive late.</p></li><li><span class="sg-tile-value">No cliff</span><p class="sgf-title">if the catch shrinks along with the fish</p><div class="sgf-viz"><div class="sgf-row"><span>Same boats and hours<b>3.5</b></span><div class="sgf-track"><i class="sgf-on" style="width:23.0%;--p:0.00"></i></div></div><div class="sgf-row"><span>Fixed quota<b>10.0</b></span><div class="sgf-track"><i style="width:66.7%;--p:0.50"></i></div></div><p class="sgf-key">Thousand tonnes caught a year once only 25 thousand are left.</p></div><p class="sgf-detail">Effort-based rules (catch proportional to stock, <code>growth.effort_equilibrium</code>) have no cliff: as the stock falls, so does the catch.</p></li></ul>
 <pre class="sg-code"><code>from books.concrete_mathematics import growth as g
 print(g.msy(r=0.5, K=100.0))
 print(g.harvest_equilibria(r=0.5, K=100.0, H=10.0))

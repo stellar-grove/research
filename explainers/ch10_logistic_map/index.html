@@ -186,8 +186,444 @@ body{margin:0;background:#fff;color:#0D1C24;font-family:'Montserrat',system-ui,-
 </style>
 <div class="sg-study">
 <header class="sg-hero"><p class="sg-kicker">Stellar Grove · Concrete Mathematical Modelling</p><h2 class="sg-title">From order to chaos in one line</h2><p class="sg-question">A population that breeds once a year follows x → r x (1 − x). How can such a simple rule be unpredictable?</p></header>
-<p class="sg-note">Chapter 10 · Further dynamical systems. A worked example rebuilt from the chapter's topic in Mike Mesterton-Gibbons, *A Concrete Approach to Mathematical Modelling*; the scenario and numbers are our own illustration, not the book's text.</p>
+<p class="sg-note">Chapter 10 · Further dynamical systems. A worked example rebuilt from the chapter's topic in Mike Mesterton-Gibbons, <em>A Concrete Approach to Mathematical Modelling</em>; the scenario and numbers are our own illustration, not the book's text.</p>
 <p class="sg-headline"><strong>Headline:</strong> As the growth rate <span class="sg-im"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>r</mi></mrow></math></span> rises the population goes from steady, to alternating every other year at r = 3, to 4-, 8-, 16-year cycles, and into <strong>chaos</strong> past r ≈ 3.5700. At r = 3.9 two populations differing by one part in 100 million disagree completely within <strong>29 years</strong>.</p>
+<style>
+.sg-study .sga{position:relative;background:#fff;border:1px solid var(--sg-line);border-radius:10px;padding:1rem 1.1rem;margin:0 0 1.75rem}
+.sg-study .sga-kicker{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--sg-muted);margin:0 0 .6rem}
+.sg-study .sga-stage{position:relative}
+.sg-study .sga-stage svg{display:block;width:100%;overflow:visible}
+.sg-study .sga text{font-family:var(--sg-body);font-size:12px;fill:#4A5E6D}
+.sg-study .sga text.sga-strong{fill:#0D1C24;font-weight:600}
+.sg-study .sga text.sga-halo{paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.sg-study .sga-grid{stroke:#E3E9EC;stroke-width:1}
+.sg-study .sga-axis{stroke:#9FB6C6;stroke-width:1}
+.sg-study .sga-ref{stroke:#4A5E6D;stroke-width:1.5;stroke-dasharray:6 4}
+.sg-study .sga-shade{fill:#EEF2F1}
+.sg-study .sga-dot{stroke:#fff;stroke-width:1.5;transition:transform .95s cubic-bezier(.5,0,.2,1),opacity .5s ease,fill .5s ease}
+.sg-study .sga-truth{fill:#fff;fill-opacity:.01;stroke:#0D1C24;stroke-width:1.5}
+.sg-study .sga-layer{animation:sg-fade .5s ease both}
+.sg-study .sga-grow{transform-box:fill-box;animation:sga-grow .8s cubic-bezier(.2,.7,.2,1) both}
+.sg-study .sga-pop{transform-box:fill-box;transform-origin:center;animation:sga-pop .45s cubic-bezier(.3,1.5,.5,1) both}
+.sg-study .sga-late{animation:sg-fade .5s ease .7s both}
+.sg-study .sga-line{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;animation:sga-line 1.5s cubic-bezier(.5,0,.3,1) both}
+.sg-study .sga-still .sga-layer,.sg-study .sga-still .sga-layer *{animation:none!important}
+.sg-study .sga-still .sga-dot{transition:none!important}
+.sg-study .sga-tip{position:absolute;top:0;left:0;display:none;pointer-events:none;background:#fff;border:1px solid var(--sg-line);
+  border-radius:6px;padding:.3rem .55rem;font-size:.76rem;line-height:1.45;color:var(--sg-ink);box-shadow:0 4px 14px rgba(6,47,79,.14);
+  max-width:230px;z-index:2}
+.sg-study .sga-legend{display:flex;flex-wrap:wrap;gap:.2rem 1rem;list-style:none;margin:.5rem 0 0;padding:0;font-size:.78rem;color:var(--sg-muted);line-height:1.65;min-height:1.65em}
+.sg-study .sga-legend li{display:flex;align-items:center;gap:.4rem;margin:0}
+.sg-study .sga-key{width:10px;height:10px;border-radius:50%;flex:none}
+.sg-study .sga-key.sga-dia{border-radius:0;transform:rotate(45deg) scale(.8);border:1.5px solid #0D1C24}
+.sg-study .sga-pick{display:flex;align-items:center;gap:.4rem;font:inherit;color:inherit;background:none;border:1px solid transparent;border-radius:999px;padding:.1rem .55rem;margin-left:-.55rem;min-height:28px;cursor:pointer}
+.sg-study .sga-pick:hover{background:var(--sg-mist)}
+.sg-study .sga-pick[aria-pressed=true]{border-color:var(--sg-navy);color:var(--sg-ink)}
+.sg-study .sga-pick:focus-visible{outline:2px solid var(--sg-forest)}
+.sg-study .sga-steps{margin:0 0 1rem}
+.sg-study .sga-steps strong{color:var(--sg-navy)}
+.sg-study .sga-live .sga-steps{display:grid;list-style:none;padding:0;margin:.8rem 0 .9rem;border-top:1px solid var(--sg-line);padding-top:.8rem}
+.sg-study .sga-live .sga-steps li{grid-area:1/1;margin:0;visibility:hidden;opacity:0;transition:opacity .4s ease}
+.sg-study .sga-live .sga-steps li.sga-on{visibility:visible;opacity:1}
+.sg-study .sga-live .sga-steps strong{display:block;font-family:var(--sg-head);font-weight:400;font-size:1.15rem;margin-bottom:.15rem}
+.sg-study .sga-bar{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.sg-study .sga-btn{font:600 .8rem var(--sg-body);color:var(--sg-navy);background:#fff;border:1px solid var(--sg-slate);border-radius:999px;
+  min-height:36px;padding:0 .95rem;cursor:pointer;transition:background-color .2s ease}
+.sg-study .sga-btn:hover{background:var(--sg-mist)}
+.sg-study .sga-btn:disabled{opacity:.4;cursor:default}
+.sg-study .sga-btn.sga-main{background:var(--sg-navy);border-color:var(--sg-navy);color:#fff;min-width:88px}
+.sg-study .sga-btn:focus-visible,.sg-study .sga-jump:focus-visible{outline:2px solid var(--sg-forest);outline-offset:2px}
+.sg-study .sga-jumps{display:flex;gap:4px;flex:1 1 160px}
+.sg-study .sga-jump{flex:1;height:32px;padding:0;border:0;background:none;cursor:pointer}
+.sg-study .sga-jump::before{content:"";display:block;height:5px;border-radius:3px;background:var(--sg-line);transition:background-color .3s ease}
+.sg-study .sga-jump:hover::before{background:var(--sg-slate)}
+.sg-study .sga-jump.sga-done::before{background:var(--sg-forest)}
+.sg-study .sga-replay{float:right;min-height:30px;font-size:.74rem;margin:0 0 .4rem .6rem}
+.sg-study .sga-head{font-size:.92rem;font-weight:600;color:var(--sg-navy);margin:0 0 .5rem}
+.sg-study .sga-panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:1rem;clear:both}
+.sg-study .sga-panels .sga{border:0;padding:0;margin:0}
+.sg-study .sga details{margin:.7rem 0 0;font-size:.8rem;color:var(--sg-muted)}
+.sg-study .sga summary{cursor:pointer}
+.sg-study .sga details .sg-table{max-height:260px;overflow:auto;margin:.5rem 0 0}
+.sg-study .sga details table{min-width:0}
+@keyframes sga-grow{from{transform:scaleX(0)}to{transform:none}}
+@keyframes sga-pop{from{transform:scale(0);opacity:0}to{transform:none;opacity:1}}
+@keyframes sga-line{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+</style>
+<script>
+(function(){
+  if (window.SGA) return;
+  var COLORS = ["#1D5B92", "#A97E2C", "#1F6F3D", "#439CCC", "#9E366F", "#6A55B8", "#A54A28", "#A5679F"], GROUPS = ["#1D5B92", "#B58A1E", "#26804C", "#439CCC", "#8E2A5E", "#8566DC"], NAVY = '#062F4F', GRAY = '#7F8F9B', NS = 'http://www.w3.org/2000/svg', uid = 0;
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function color(c){ return typeof c === 'string' ? c : c === undefined ? COLORS[0] : c === -2 ? NAVY : c < 0 ? GRAY : c >= 10 ? GROUPS[c - 10] : COLORS[c]; }
+  function el(tag, attrs, parent, text){
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function h(tag, cls, parent, text){
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function diamond(x, y, r){ return 'M' + x + ' ' + (y - r) + 'l' + r + ' ' + r + 'l' + (-r) + ' ' + r + 'l' + (-r) + ' ' + (-r) + 'z'; }
+
+  // The drawing surface shared by stories and charts.
+  function Stage(box, cfg){
+    var H = cfg.height || 360, stage = h('div', 'sga-stage', box), svg = el('svg', {height: H, 'aria-hidden': 'true'}, stage);
+    var under = el('g', {}, svg), dotsG = el('g', {}, svg), over = el('g', {}, svg), tip = h('div', 'sga-tip', stage);
+    var legend = h('ul', 'sga-legend', box), clip = 'sga-c' + (++uid), circles = [], at = [], rowsAt = [], cellsAt = [], scene = null, W = 0, picked = null;
+    var n = cfg.n || 0;
+    for (var i = 0; i < n; i++) {
+      var c = el('circle', {r: cfg.r || 4.5, 'class': 'sga-dot'}, dotsG);
+      c.style.opacity = 0;
+      circles.push(c);
+    }
+    function fade(){
+      circles.forEach(function(c, i){ var p = scene.dots && scene.dots[i];
+        c.style.opacity = !p ? 0 : picked !== null && p[2] !== picked ? .08 : p[3] === undefined ? .9 : p[3]; });
+      legend.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed', String(+b.dataset.c === picked)); });
+    }
+    var run = 0, held = false;
+    // One polygon morphs through the frames; each finished frame leaves a faint outline behind.
+    function radar(s, o, still){
+      var q = s.radar, n = q.axes.length, F = q.frames, me = ++run, cy = H / 2 + 4, cx = W / 2;
+      var rad = Math.min(H / 2 - 34, (W / 2 - 42) / .87);   // labels sit above/below the corners, so phones keep the width
+      function pt(k, v){ var a = -Math.PI / 2 + 2 * Math.PI * k / n, d = rad * v / q.max; return [cx + d * Math.cos(a), cy + d * Math.sin(a)]; }
+      function shape(vals){ return 'M' + vals.map(function(v, k){ var p = pt(k, v); return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('L') + 'Z'; }
+      function all(v){ return q.axes.map(function(){ return v; }); }
+      q.rings.forEach(function(v){
+        el('path', {d: shape(all(v)), 'class': 'sga-grid', fill: 'none'}, o); });
+      q.axes.forEach(function(a, k){
+        var e = pt(k, q.max);
+        el('line', {x1: cx, y1: cy, x2: e[0], y2: e[1], 'class': 'sga-grid'}, o);
+        
+        var t = el('text', {y: e[1] + (e[1] <= cy ? -12 : 20), 'class': 'sga-strong sga-halo'}, o, a.label), w = t.getComputedTextLength();
+        // side labels lean outward, away from the shape, but never leave the stage
+        var x = Math.abs(e[0] - cx) < 2 ? e[0] - w / 2 : e[0] < cx ? e[0] + 8 - w : e[0] - 8;
+        t.setAttribute('x', Math.max(0, Math.min(W - w, x))); });
+      var trail = el('g', {}, o);
+      var body = el('path', {fill: NAVY, 'fill-opacity': .12, stroke: NAVY, 'stroke-width': 2, 'stroke-linejoin': 'round'}, o);
+      if (q.ref) el('path', {d: shape(all(q.ref.v)), 'class': 'sga-ref', fill: 'none'}, o);
+      var dots = q.axes.map(function(a){ return el('circle', {r: 6, fill: color(a.c), stroke: '#fff', 'stroke-width': 1.5}, o); });
+      q.rings.forEach(function(v){   // scale numbers, on top, halfway between the last spoke and the first
+        var a = pt(0, v), b = pt(n - 1, v);
+        el('text', {x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 + 4, 'text-anchor': 'middle', 'class': 'sga-halo'}, o, String(v)); });
+      var name = el('text', {x: 0, y: 24, 'class': 'sga-strong', style: 'font-size:22px'}, o);
+      if (q.ref) {
+        el('line', {x1: 0, x2: 26, y1: H - 14, y2: H - 14, 'class': 'sga-ref'}, o);
+        el('text', {x: 32, y: H - 10}, o, q.ref.label);
+      }
+      function put(vals, label){
+        body.setAttribute('d', shape(vals)); name.textContent = label;
+        dots.forEach(function(c, k){ var p = pt(k, vals[k]); c.setAttribute('cx', p[0]); c.setAttribute('cy', p[1]); }); }
+      function ghost(i){ el('path', {d: shape(F[i][1]), fill: 'none', stroke: NAVY, 'stroke-opacity': .2}, trail); }
+      if (still || reduce) { F.forEach(function(f, i){ ghost(i); }); put(F[F.length - 1][1], F[F.length - 1][0]); return; }
+      var i = 0, left = 700, last = null, MOVE = 550, REST = 450;
+      put(F[0][1], F[0][0]);
+      function step(now){
+        if (me !== run) return;
+        if (last !== null && !held) left -= Math.min(100, now - last);
+        last = now;
+        if (left <= 0) { ghost(i); i++; left = MOVE + REST; }
+        if (i > 0) {
+          var p = Math.min(1, (MOVE + REST - left) / MOVE), z = p * p * (3 - 2 * p);
+          put(F[i][1].map(function(v, k){ return F[i - 1][1][k] + (v - F[i - 1][1][k]) * z; }), F[i][0]);
+          if (i === F.length - 1 && p === 1) { ghost(i); return; }
+        }
+        requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+    function film(s, o, still, px, py, area){
+      var q = s.film, last = q.labels.length - 1, me = run, id = clip + 'f', cp = el('clipPath', {id: id}, o);
+      el('rect', {x: area[0], y: area[1] - 8, width: area[2], height: area[3] + 16}, cp);
+      var g = el('g', {'clip-path': 'url(#' + id + ')'}, o), paths = el('g', {}, g), marks = el('g', {}, g);
+      var name = el('text', {x: W - 14, y: 20, 'text-anchor': 'end', 'class': 'sga-strong sga-halo', style: 'font-size:17px'}, o);
+      var links = (q.links || []).map(function(k){ return el('line', {stroke: color(k[2]), 'stroke-width': 2.5}, paths); });
+      var w = q.box ? px(q.box[0]) - px(0) : 0;
+      var T = q.tracks.map(function(t){
+        var m = q.box && t.r === undefined ? el('rect', {width: Math.max(3, w), height: q.box[1], rx: 3, y: -q.box[1] / 2, x: -Math.max(3, w)}, marks)
+                      : el('circle', {r: t.r === undefined ? q.r : t.r, stroke: '#fff', 'stroke-width': t.r === 0 ? 0 : 1.5}, marks);
+        return {t: t, s: t.s || 0, m: m, k: -1, d: '',
+          path: t.trail ? el('path', {fill: 'none', stroke: color(t.c), 'stroke-width': t.faint ? 1.2 : 2, 'stroke-opacity': t.faint ? .35 : 1, 'stroke-linejoin': 'round'}, paths) : null}; });
+      function xy(p){ return px(p[0]).toFixed(1) + ' ' + py(p[1]).toFixed(1); }
+      function show(f){
+        T.forEach(function(a){
+          var P = a.t.p, k = f - a.s, on = k >= 0 && (k <= P.length - 1 || a.t.stay);
+          a.m.style.display = on ? '' : 'none'; a.at = null;
+          if (k < 0) return;
+          k = Math.min(k, P.length - 1);
+          var i = Math.floor(k), j = Math.min(i + 1, P.length - 1), z = k - i;
+          var now = [P[i][0] + (P[j][0] - P[i][0]) * z, P[i][1] + (P[j][1] - P[i][1]) * z];
+          a.at = [px(now[0]), py(now[1])];
+          a.m.setAttribute('transform', 'translate(' + a.at[0].toFixed(1) + ' ' + a.at[1].toFixed(1) + ')');
+          a.m.setAttribute('fill', color(P[i][2] === undefined ? a.t.c : P[i][2]));
+          if (a.path) {
+            while (a.k < i) { a.k++; a.d += (a.k ? 'L' : 'M') + xy(P[a.k]); }
+            a.path.setAttribute('d', a.d + 'L' + xy(now));
+          } });
+        links.forEach(function(e, n){
+          var a = T[q.links[n][0]].at, b = T[q.links[n][1]].at;
+          e.style.display = a && b ? '' : 'none';
+          if (a && b) { e.setAttribute('x1', a[0]); e.setAttribute('y1', a[1]); e.setAttribute('x2', b[0]); e.setAttribute('y2', b[1]); } });
+        name.textContent = q.labels[Math.min(last, Math.floor(f + .001))];
+      }
+      if (still || reduce) { show(q.still); return; }
+      var f = 0, wait = 700, before = null;
+      cfg.rolling = true;
+      show(0);
+      function step(now){
+        if (me !== run) return;
+        var dt = before === null || held ? 0 : Math.min(100, now - before);
+        before = now;
+        if (wait > 0) wait -= dt; else { f = Math.min(last, f + dt / q.ms); show(f); }
+        if (f < last) requestAnimationFrame(step); else { cfg.rolling = false; if (cfg.rolled) cfg.rolled(); }
+      }
+      requestAnimationFrame(step);
+    }
+    function draw(s, still){
+      run++; held = false;
+      scene = s;
+      W = stage.clientWidth || 600;
+      box.classList.toggle('sga-still', !!still);
+      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+      under.textContent = ''; over.textContent = ''; tip.style.display = 'none'; rowsAt = []; cellsAt = [];
+      var u = el('g', {'class': 'sga-layer'}, under), o = el('g', {'class': 'sga-layer'}, over);
+      var X = s.x || {min: 0, max: 1}, Y = s.y || {min: 0, max: 1};
+      var L = s.y ? 44 : 10, R = 14, T = s.y && s.y.label ? 34 : 14, T = s.film ? 34 : T, B = s.x ? 46 : 12;
+      function px(v){ return L + (v - X.min) / (X.max - X.min) * (W - L - R); }
+      function py(v){ return H - B - (v - Y.min) / (Y.max - Y.min) * (H - T - B); }
+      if (s.shade) {
+        el('rect', {x: px(s.shade.x0), y: T, width: px(s.shade.x1) - px(s.shade.x0), height: H - T - B, 'class': 'sga-shade'}, u);
+        if (s.shade.label) s.shade.label.split('\n').forEach(function(t, k){
+          el('text', {x: (px(s.shade.x0) + px(s.shade.x1)) / 2, y: T + 18 + 16 * k, 'text-anchor': 'middle', 'class': 'sga-strong'}, u, t); });
+      }
+      function tick(t){ return Array.isArray(t) ? t : [t, String(t).replace('-', '\u2212')]; }
+      if (s.y) {
+        (s.y.ticks || []).map(tick).forEach(function(t){
+          el('line', {x1: L, x2: W - R, y1: py(t[0]), y2: py(t[0]), 'class': 'sga-grid'}, u);
+          el('text', {x: L - 8, y: py(t[0]) + 4, 'text-anchor': 'end'}, u, t[1]); });
+        if (s.y.label) el('text', {x: 0, y: 14}, u, s.y.label);
+      }
+      if (s.x) {
+        var ticks = (s.x.ticks || []).map(tick), room = (W - L - R) / Math.max(1, ticks.length);
+        var skip = room < Math.max.apply(null, ticks.map(function(t){ return t[1].length; }).concat(1)) * 7.5 ? 2 : 1;
+        ticks.forEach(function(t, k){
+          if (!s.y || s.rows) el('line', {x1: px(t[0]), x2: px(t[0]), y1: T, y2: H - B, 'class': 'sga-grid'}, u);
+          if (k % skip === 0) el('text', {x: px(t[0]), y: H - B + 18, 'text-anchor': 'middle'}, u, t[1]); });
+        el('line', {x1: L, x2: W - R, y1: H - B, y2: H - B, 'class': 'sga-axis'}, u);
+        if (s.x.label) el('text', {x: (L + W - R) / 2, y: H - 6, 'text-anchor': 'middle'}, u, s.x.label);
+      }
+      (s.cells || []).forEach(function(q){
+        var a = px(q[0]), b = py(q[3]), w = px(q[1]) - a, t = py(q[2]) - b;
+        el('rect', {x: a, y: b, width: w + .5, height: t + .5, fill: q[4], 'class': 'sga-late',
+          style: 'animation-delay:' + ((a - L) / (W - L - R) * .9).toFixed(2) + 's'}, u);
+        cellsAt.push([a, b, w, t, q[5]]); });
+      if (s.band) {
+        var cp = el('clipPath', {id: clip}, u);
+        el('rect', {x: L, y: 0, width: W - L - R, height: H, 'class': 'sga-grow', style: 'animation-duration:1.5s'}, cp);
+        var top = s.band.map(function(b){ return px(b[0]) + ' ' + py(b[2]); });
+        var low = s.band.map(function(b){ return px(b[0]) + ' ' + py(b[1]); }).reverse();
+        el('path', {d: 'M' + top.concat(low).join('L') + 'Z', fill: COLORS[0], 'fill-opacity': .14, 'clip-path': 'url(#' + clip + ')'}, u);
+      }
+      (s.refs || []).forEach(function(r){
+        var a = r.axis === 'x' ? {x1: px(r.v), x2: px(r.v), y1: T, y2: H - B} : {x1: L, x2: W - R, y1: py(r.v), y2: py(r.v)};
+        a['class'] = 'sga-ref';
+        el('line', a, u);
+        if (r.label) el('text', r.axis === 'x' ? {x: px(r.v) + 6, y: T + 12, 'class': 'sga-halo'}
+          : {x: L + 6, y: py(r.v) + 17, 'class': 'sga-strong sga-halo'}, o, r.label);
+      });
+      (s.lines || []).forEach(function(q){
+        var a = {d: 'M' + q.pts.map(function(p){ return px(p[0]).toFixed(1) + ' ' + py(p[1]).toFixed(1); }).join('L'), stroke: color(q.c)};
+        // a dashed curve can't also use dashes to draw itself, so it fades in after the solid ones
+        if (q.dash) { a.fill = 'none'; a['stroke-width'] = 1.5; a['stroke-dasharray'] = '5 4'; a['class'] = 'sga-late'; }
+        else { a.pathLength = 1; a['class'] = 'sga-line'; }
+        el('path', a, o); });
+      (s.hover || []).forEach(function(q){ rowsAt.push({x: px(q[0]), y: null, tip: q[1]}); });
+      if (s.line) {
+        el('path', {d: 'M' + s.line.map(function(p){ return px(p[0]) + ' ' + py(p[1]); }).join('L'), pathLength: 1,
+          stroke: color(s.linec), 'class': 'sga-line'}, o);
+        s.line.forEach(function(p, k){
+          el('circle', {cx: px(p[0]), cy: py(p[1]), r: 4, fill: color(s.linec), stroke: '#fff', 'stroke-width': 1.5, 'class': 'sga-pop',
+            style: 'animation-delay:' + (k / s.line.length * 1.3).toFixed(2) + 's'}, o);
+          rowsAt.push({x: px(p[0]), y: null, tip: p[2]}); });
+      }
+      if (s.rows) {
+        var slot = (H - T - B) / s.rows.length, base = s.base || 0;
+        if (s.base !== undefined) el('line', {x1: px(base), x2: px(base), y1: T, y2: H - B, 'class': 'sga-axis'}, u);
+        s.rows.forEach(function(r, k){
+          var y0 = T + slot * k, mid = y0 + slot * .665, d = (k * .12).toFixed(2) + 's', x = px(r.v), b = px(base), c = color(r.c);
+          var left = Math.min(x, b), w = Math.abs(x - b), neg = r.v < base;
+          var plate = el('rect', {y: y0 + slot * .165 - 8, x: L - 2, height: 17, fill: '#fff'}, o);   // keeps gridlines out of the label
+          var name = el('text', {x: L, y: y0 + slot * .165 + 5}, o, r.label);
+          plate.setAttribute('width', name.getComputedTextLength() + 6);
+          if (s.rowstyle === 'interval') {
+            el('line', {x1: px(r.lo), x2: px(r.hi), y1: mid, y2: mid, stroke: c, 'stroke-width': 2, 'class': 'sga-grow',
+              style: 'transform-origin:center;animation-delay:' + d}, o);
+            el('circle', {cx: x, cy: mid, r: 5, fill: c, stroke: '#fff', 'stroke-width': 1.5, 'class': 'sga-pop', style: 'animation-delay:' + d}, o);
+            if (r.truth !== undefined) el('path', {d: diamond(px(r.truth), mid, 7), 'class': 'sga-truth sga-pop',
+              style: 'animation-delay:' + (.9 + k * .12).toFixed(2) + 's'}, o);
+          } else {
+            var st = 'transform-origin:' + (neg ? 'right' : 'left') + ' center;animation-delay:' + d;
+            if (s.rowstyle === 'dot') {
+              el('rect', {x: left, y: mid - 1.5, width: w, height: 3, fill: c, 'class': 'sga-grow', style: st}, o);
+              el('circle', {cx: x, cy: mid, r: 7, fill: c, 'class': 'sga-pop', style: 'animation-delay:.6s'}, o);
+            } else {
+              var q = Math.min(4, w), hh = slot * .67, e = neg ? -1 : 1, yt = mid - hh / 2;   // bars fill 67% of the slot
+              el('path', {d: 'M' + b + ' ' + yt + 'H' + (x - e * q) + 'Q' + x + ' ' + yt + ' ' + x + ' ' + (yt + q) + 'V' + (yt + hh - q) +
+                'Q' + x + ' ' + (yt + hh) + ' ' + (x - e * q) + ' ' + (yt + hh) + 'H' + b + 'Z', fill: c, 'class': 'sga-grow', style: st}, o);
+            }
+          }
+          if (r.text) {
+            var gap = s.rowstyle === 'dot' ? 14 : 8, out = neg ? x - gap : x + gap, wide = r.text.length * 8;
+            var flip = neg ? out - wide < 0 : out + wide > W;   // no room past the end: sit on the other side, above the mark
+            el('text', {x: flip ? x : out, y: flip ? mid - 13 : mid + 4, 'text-anchor': flip ? (neg ? 'start' : 'end') : (neg ? 'end' : 'start'),
+              'class': 'sga-strong sga-halo sga-late'}, o, r.text);
+          }
+          rowsAt.push({x: null, y: mid, h: slot / 2, tip: r.tip});
+        });
+      }
+      if (s.radar) radar(s, o, still);
+      lastW = W; cfg.rolling = false;      // a resize that leaves the width alone (a phone's address bar) must not stop the film
+      if (s.film) film(s, o, still, px, py, [L, T, W - L - R, H - T - B]);
+      if (cfg.rolled) cfg.rolled();
+      at = [];
+      circles.forEach(function(c, i){
+        var p = s.dots && s.dots[i];
+        if (!p) { at.push(null); return; }
+        var x = px(p[0]), y = py(p[1]);
+        c.style.transitionDelay = (i % 48) * 8 + 'ms';
+        c.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
+        c.style.fill = color(p[2]);
+        at.push([x, y]);
+      });
+      legend.textContent = '';
+      // A story keeps the space of its longest legend in every scene, so the captions never jump.
+      var spare = !(s.legend || []).length && cfg.scenes ? cfg.scenes.map(function(q){ return q.legend || []; })
+        .sort(function(a, b){ return b.length - a.length; })[0] : null;
+      legend.style.visibility = spare ? 'hidden' : '';
+      (spare || s.legend || []).forEach(function(k){
+        var li = h('li', '', legend);
+        if (cfg.pick) {
+          li = h('button', 'sga-pick', li); li.type = 'button'; li.dataset.c = k[0];
+          li.addEventListener('click', function(){ picked = picked === k[0] ? null : k[0]; fade(); });
+        }
+        var key = h('span', 'sga-key' + (k[0] === 'truth' ? ' sga-dia' : ''), li);
+        if (k[0] !== 'truth') key.style.background = color(k[0]);
+        li.appendChild(document.createTextNode(k[1])); });
+      if (!cfg.scenes && !(s.legend || []).length) legend.style.display = 'none';
+      fade();
+    }
+    // Dots start stacked at the bottom of the stage so the first scene has somewhere to fly in from.
+    function park(){ W = stage.clientWidth || 600; circles.forEach(function(c, i){
+      c.style.transitionDelay = '0ms'; c.style.opacity = 0; c.style.transform = 'translate(' + (W * (i + .5) / n).toFixed(1) + 'px,' + H + 'px)'; }); }
+    svg.addEventListener('pointermove', function(ev){
+      if (!scene) return;
+      var b = svg.getBoundingClientRect(), k = W / b.width, mx = (ev.clientX - b.left) * k, my = (ev.clientY - b.top) * k, text = null, x = mx, y = my, best = 22;
+      if (cfg.tips && scene.tip !== undefined) at.forEach(function(p, i){
+        if (!p || (picked !== null && scene.dots[i][2] !== picked)) return;
+        var d = Math.hypot(p[0] - mx, p[1] - my);
+        if (d < best) { best = d; text = cfg.tips[i][scene.tip]; x = p[0]; y = p[1]; } });
+      cellsAt.forEach(function(q){ if (!text && mx >= q[0] && mx < q[0] + q[2] && my >= q[1] && my < q[1] + q[3]) text = q[4]; });
+      if (!text) {
+        var near = 1e9;
+        rowsAt.forEach(function(r){
+          var d = r.y === null ? Math.abs(r.x - mx) : Math.abs(r.y - my);
+          if (r.tip && d < near && (r.y === null || d < r.h)) { near = d; text = r.tip; if (r.y === null) x = r.x; else y = r.y; } });
+      }
+      if (!text) { tip.style.display = 'none'; return; }
+      tip.textContent = text; tip.style.display = 'block';
+      tip.style.left = Math.max(0, Math.min(W - tip.offsetWidth, x + 12 + tip.offsetWidth > W ? x - 12 - tip.offsetWidth : x + 12)) + 'px';
+      tip.style.top = Math.max(0, y - tip.offsetHeight - 10) + 'px';
+    });
+    svg.addEventListener('pointerleave', function(){ tip.style.display = 'none'; });
+    var lastW = 0;
+    window.addEventListener('resize', function(){
+      if (scene && stage.clientWidth !== lastW) { lastW = stage.clientWidth; draw(scene, true); } });
+    return {draw: draw, park: park, el: stage, hold: function(b){ held = b; }};
+  }
+  // Two frames, so the parked position is painted before the transition to the first scene starts.
+  function soon(f){ requestAnimationFrame(function(){ requestAnimationFrame(f); }); }
+  function watch(node, on, off, share){
+    if (!('IntersectionObserver' in window)) { on(); return; }
+    new IntersectionObserver(function(es){ var e = es[es.length - 1]; if (e.isIntersecting) on(); else if (off) off(); },
+      {threshold: share}).observe(node);
+  }
+
+  function chart(id, cfg){
+    var box = document.getElementById(id), fall = box.closest('figure');
+    fall = fall && fall.querySelector('.sga-static');
+    if (fall) fall.style.display = 'none';
+    var st = Stage(box, cfg), seen = false;
+    function play(){ box.classList.add('sga-still'); st.park(); soon(function(){ st.draw(cfg.scene); }); }
+    watch(st.el, function(){ if (!seen) { seen = true; play(); } }, null, .3);
+    var fig = box.closest('figure'), btn = fig && fig.querySelector('.sga-replay');
+    if (btn && !reduce) { btn.hidden = false; btn.addEventListener('click', play); }
+  }
+
+  function story(id, cfg){
+    var box = document.getElementById(id), list = box.querySelector('.sga-steps'), items = list.children, N = cfg.scenes.length;
+    var holder = document.createElement('div');
+    box.insertBefore(holder, list);
+    var st = Stage(holder, cfg), cur = -1, playing = false, started = false, visible = false, timer = null;
+    var hush = ''; cfg.rolled = label;
+    box.classList.add('sga-live');
+    var bar = h('div', 'sga-bar', box), main = h('button', 'sga-btn sga-main', bar), back = h('button', 'sga-btn', bar, 'Back'),
+        next = h('button', 'sga-btn', bar, 'Next'), jumps = h('div', 'sga-jumps', bar);
+    [main, back, next].forEach(function(b){ b.type = 'button'; });
+    var js = cfg.scenes.map(function(s, i){
+      var b = h('button', 'sga-jump', jumps);
+      b.type = 'button'; b.title = s.title; b.setAttribute('aria-label', 'Step ' + (i + 1) + ' of ' + N + ': ' + s.title);
+      b.addEventListener('click', function(){ stop(); go(i); });
+      return b; });
+    function label(){ main.textContent = playing ? 'Pause' : (cur === N - 1 ? 'Replay' : 'Play');
+      if (cfg.rolling && !playing && hush !== 'story') main.textContent = hush ? 'Play' : 'Pause';
+      list.setAttribute('aria-live', playing ? 'off' : 'polite'); }
+    function go(i){
+      cur = i;
+      hush = '';
+      Array.prototype.forEach.call(items, function(li, k){ li.classList.toggle('sga-on', k === i); });
+      js.forEach(function(b, k){ b.classList.toggle('sga-done', k <= i); if (k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+      back.disabled = i === 0; next.disabled = i === N - 1;
+      st.draw(cfg.scenes[i]);
+      label(); queue();
+    }
+    function queue(){
+      clearTimeout(timer);
+      if (!playing || !visible) return;
+      if (cur === N - 1) { playing = false; label(); return; }
+      // Long enough to read the caption after the movement settles.
+      var film = cfg.scenes[cur].radar ? 1000 * cfg.scenes[cur].radar.frames.length + 2500 : 0;
+      if (cfg.scenes[cur].film) film = cfg.scenes[cur].film.ms * cfg.scenes[cur].film.labels.length + 3000;
+      timer = setTimeout(function(){ go(cur + 1); }, Math.max(film, 2600 + 230 * items[cur].textContent.split(/\s+/).length));
+    }
+    function stop(){ playing = false; started = true; clearTimeout(timer); label(); }
+    main.addEventListener('click', function(){
+      if (!playing && cfg.rolling && hush !== 'story') { hush = hush ? '' : 'film'; st.hold(!!hush); label(); return; }
+      hush = playing ? 'story' : '';
+      if (playing) { stop(); st.hold(true); return; }
+      st.hold(false); started = true; visible = true; playing = true;
+      if (cur === N - 1) go(0); else { label(); queue(); } });
+    back.addEventListener('click', function(){ stop(); if (cur > 0) go(cur - 1); });
+    next.addEventListener('click', function(){ stop(); if (cur < N - 1) go(cur + 1); });
+    items[0].classList.add('sga-on'); label();
+    watch(st.el, function(){
+      visible = true; if (cur >= 0 && playing) st.hold(false);
+      if (cur < 0) { box.firstChild && holder.classList.add('sga-still'); st.park();
+        soon(function(){ if (!started && !reduce) playing = true; if (cur < 0) go(0); }); }
+      else queue();
+    }, function(){ visible = false; clearTimeout(timer); if (playing) st.hold(true); }, .35);
+  }
+  window.SGA = {chart: chart, story: story};
+})();
+</script>
+<section class="sga" id="sga-chaos" aria-label="The idea in motion"><p class="sga-kicker">The idea in motion</p><ol class="sga-steps"><li><strong>Slow growth settles down</strong> One rule sets next year&#x27;s population from this year&#x27;s. With a growth rate of 2.8, it wobbles for a few years and then holds at 0.64.</li><li><strong>A bit faster, and it alternates</strong> At 3.2 it never settles on one number. It goes back and forth between 0.51 and 0.80, a good year and then a bad one.</li><li><strong>Faster still, and it can&#x27;t be predicted</strong> At 3.9, watch two populations that start out 0.00000001 apart. They look like one line until about year 26. By year 29 they&#x27;ve gone their own ways.</li></ol></section>
+<script>SGA.story("sga-chaos",{"scenes":[{"title":"Slow growth settles down","x":{"min":0,"max":30,"ticks":[[0,"0"],[10,"10"],[20,"20"],[30,"30"]],"label":"Year"},"y":{"min":0,"max":1,"ticks":[[0,"0"],[0.25,"0.25"],[0.5,"0.5"],[0.75,"0.75"],[1,"1"]],"label":"Population (1 = most possible)"},"film":{"labels":["Year 0","Year 1","Year 2","Year 3","Year 4","Year 5","Year 6","Year 7","Year 8","Year 9","Year 10","Year 11","Year 12","Year 13","Year 14","Year 15","Year 16","Year 17","Year 18","Year 19","Year 20","Year 21","Year 22","Year 23","Year 24","Year 25","Year 26","Year 27","Year 28","Year 29","Year 30"],"tracks":[{"p":[[0.0,0.2],[1.0,0.448],[2.0,0.692],[3.0,0.596],[4.0,0.674],[5.0,0.615],[6.0,0.663],[7.0,0.626],[8.0,0.656],[9.0,0.632],[10.0,0.651],[11.0,0.636],[12.0,0.648],[13.0,0.638],[14.0,0.646],[15.0,0.64],[16.0,0.645],[17.0,0.641],[18.0,0.644],[19.0,0.642],[20.0,0.644],[21.0,0.642],[22.0,0.643],[23.0,0.642],[24.0,0.643],[25.0,0.643],[26.0,0.643],[27.0,0.643],[28.0,0.643],[29.0,0.643],[30.0,0.643]],"c":12,"trail":1}],"ms":260,"r":5,"still":30}},{"title":"A bit faster, and it alternates","x":{"min":0,"max":30,"ticks":[[0,"0"],[10,"10"],[20,"20"],[30,"30"]],"label":"Year"},"y":{"min":0,"max":1,"ticks":[[0,"0"],[0.25,"0.25"],[0.5,"0.5"],[0.75,"0.75"],[1,"1"]],"label":"Population (1 = most possible)"},"film":{"labels":["Year 0","Year 1","Year 2","Year 3","Year 4","Year 5","Year 6","Year 7","Year 8","Year 9","Year 10","Year 11","Year 12","Year 13","Year 14","Year 15","Year 16","Year 17","Year 18","Year 19","Year 20","Year 21","Year 22","Year 23","Year 24","Year 25","Year 26","Year 27","Year 28","Year 29","Year 30"],"tracks":[{"p":[[0.0,0.2],[1.0,0.512],[2.0,0.799],[3.0,0.513],[4.0,0.799],[5.0,0.513],[6.0,0.799],[7.0,0.513],[8.0,0.799],[9.0,0.513],[10.0,0.799],[11.0,0.513],[12.0,0.799],[13.0,0.513],[14.0,0.799],[15.0,0.513],[16.0,0.799],[17.0,0.513],[18.0,0.799],[19.0,0.513],[20.0,0.799],[21.0,0.513],[22.0,0.799],[23.0,0.513],[24.0,0.799],[25.0,0.513],[26.0,0.799],[27.0,0.513],[28.0,0.799],[29.0,0.513],[30.0,0.799]],"c":10,"trail":1}],"ms":260,"r":5,"still":30}},{"title":"Faster still, and it can't be predicted","x":{"min":0,"max":40,"ticks":[[0,"0"],[10,"10"],[20,"20"],[30,"30"],[40,"40"]],"label":"Year"},"y":{"min":0,"max":1,"ticks":[[0,"0"],[0.25,"0.25"],[0.5,"0.5"],[0.75,"0.75"],[1,"1"]],"label":"Population (1 = most possible)"},"film":{"labels":["Year 0","Year 1","Year 2","Year 3","Year 4","Year 5","Year 6","Year 7","Year 8","Year 9","Year 10","Year 11","Year 12","Year 13","Year 14","Year 15","Year 16","Year 17","Year 18","Year 19","Year 20","Year 21","Year 22","Year 23","Year 24","Year 25","Year 26","Year 27","Year 28","Year 29","Year 30","Year 31","Year 32","Year 33","Year 34","Year 35","Year 36","Year 37","Year 38","Year 39","Year 40"],"tracks":[{"p":[[0.0,0.2],[1.0,0.624],[2.0,0.915],[3.0,0.303],[4.0,0.824],[5.0,0.566],[6.0,0.958],[7.0,0.156],[8.0,0.514],[9.0,0.974],[10.0,0.098],[11.0,0.345],[12.0,0.881],[13.0,0.409],[14.0,0.943],[15.0,0.21],[16.0,0.647],[17.0,0.891],[18.0,0.379],[19.0,0.918],[20.0,0.293],[21.0,0.807],[22.0,0.607],[23.0,0.93],[24.0,0.253],[25.0,0.737],[26.0,0.756],[27.0,0.719],[28.0,0.789],[29.0,0.65],[30.0,0.888],[31.0,0.389],[32.0,0.927],[33.0,0.264],[34.0,0.758],[35.0,0.716],[36.0,0.793],[37.0,0.639],[38.0,0.899],[39.0,0.353],[40.0,0.891]],"c":10,"trail":1},{"p":[[0.0,0.2],[1.0,0.624],[2.0,0.915],[3.0,0.303],[4.0,0.824],[5.0,0.566],[6.0,0.958],[7.0,0.156],[8.0,0.514],[9.0,0.974],[10.0,0.098],[11.0,0.345],[12.0,0.881],[13.0,0.409],[14.0,0.943],[15.0,0.21],[16.0,0.647],[17.0,0.891],[18.0,0.379],[19.0,0.918],[20.0,0.293],[21.0,0.808],[22.0,0.606],[23.0,0.931],[24.0,0.249],[25.0,0.729],[26.0,0.771],[27.0,0.689],[28.0,0.836],[29.0,0.534],[30.0,0.971],[31.0,0.111],[32.0,0.386],[33.0,0.924],[34.0,0.273],[35.0,0.773],[36.0,0.684],[37.0,0.843],[38.0,0.515],[39.0,0.974],[40.0,0.099]],"c":11,"trail":1}],"ms":300,"r":5,"still":40},"legend":[[10,"First population"],[11,"Almost the same start"]]}],"n":0,"tips":null,"height":360,"pick":false,"r":4.5});</script>
 <ul class="sg-tiles"><li class="sg-tile"><div class="sg-tile-in"><span class="sg-tile-value">3.5700</span><span class="sg-tile-label">where period doubling accumulates and chaos begins</span></div></li><li class="sg-tile"><div class="sg-tile-in"><span class="sg-tile-value">4.67</span><span class="sg-tile-label">ratio of successive doubling gaps (Feigenbaum's δ = 4.669)</span></div></li><li class="sg-tile"><div class="sg-tile-in"><span class="sg-tile-value">29 yrs</span><span class="sg-tile-label">for a 10⁻⁸ difference to grow to 0.1 at r = 3.9</span></div></li></ul>
 <h3>The problem</h3>
 <p>Insects with one generation a year have no overlap between generations, so their dynamics are a map from one year to the next rather than a differential equation. The simplest map with crowding is the discrete logistic. What long-run behaviour does it produce?</p>
@@ -441,7 +877,37 @@ window.SGW = SGW;
                             ['Fixed point 1 − 1/r', 1 - 1 / p.r, '', 3]]};
           }});</script>
 <h3>Key findings</h3>
-<ul class="sg-findings"><li><strong>Simple rules, complex behaviour</strong>: one parameter takes a deterministic model through every kind of long-run behaviour, with no randomness anywhere.</li><li><strong>Chaos means sensitive dependence</strong>: the Lyapunov exponent at r = 4 is 0.693 (exactly ln 2 in theory), so errors double each year on average; long-range forecasts are impossible even with a perfect model.</li><li><strong>Order returns in windows</strong>: inside the chaotic region, r = 3.83 has a stable 3-cycle (Lyapunov -0.370).</li><li><strong>Universality</strong>: the gap ratios 4.751, 4.656, 4.668 approach δ = 4.669, the same constant for every smooth one-hump map.</li></ul>
+<style>
+.sg-study ul.sg-findings.sgf{grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:.9rem}
+.sg-study ul.sgf>li{background:#fff;border:1px solid var(--sg-line);border-top:4px solid var(--sg-forest);border-radius:10px;
+  padding:1.1rem 1.2rem 1rem;display:flex;flex-direction:column}
+.sg-study ul.sgf>li:nth-child(3n+2){border-top-color:var(--sg-brass)}
+.sg-study ul.sgf>li:nth-child(3n){border-top-color:var(--sg-night)}
+.sg-study ul.sgf>li:last-child:nth-child(odd){grid-column:1/-1}
+.sg-study ul.sgf>li::before{content:none}
+.sg-study ul.sgf>li:hover{border-color:var(--sg-slate);box-shadow:0 10px 24px rgba(6,47,79,.10)}
+.sg-study .sgf .sg-tile-value{font-size:2.3rem;margin:0 0 .2rem}
+.sg-study .sgf-title{font-weight:600;color:var(--sg-ink);line-height:1.4;margin:0 0 .8rem}
+.sg-study .sgf-viz{margin:0 0 .9rem}
+.sg-study .sgf-pips{display:flex;flex-wrap:wrap;gap:5px;max-width:420px}
+.sg-study .sgf-pips i{width:14px;height:14px;border-radius:50%;background:var(--sg-line)}
+.sg-study .sgf-pips.sgf-many{gap:3px;max-width:340px}
+.sg-study .sgf-pips.sgf-many i{width:10px;height:10px}
+.sg-study .sgf-pips i.sgf-on{background:var(--sg-forest)}
+.sg-study .sgf-row{margin:0 0 .5rem;font-size:.8rem;color:var(--sg-muted)}
+.sg-study .sgf-row span{display:flex;justify-content:space-between;gap:.8rem;margin-bottom:.2rem}
+.sg-study .sgf-row b{color:var(--sg-ink);font-weight:600;white-space:nowrap}
+.sg-study .sgf-track{height:12px;background:var(--sg-mist);border-radius:0 4px 4px 0;overflow:hidden}
+.sg-study .sgf-track i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--sg-slate);transform-origin:left}
+.sg-study .sgf-track i.sgf-on{background:var(--sg-forest)}
+.sg-study .sgf-key{font-size:.76rem;color:var(--sg-muted);margin:.45rem 0 0}
+.sg-study .sgf-detail{font-size:.84rem;line-height:1.55;color:var(--sg-muted);margin:auto 0 0;padding-top:.7rem;border-top:1px solid var(--sg-line)}
+.sg-study.sg-js .sgf.sg-reveal .sgf-pips i.sgf-on{background:var(--sg-line);transition:background-color .3s ease calc(var(--p)*1.4s + .4s)}
+.sg-study.sg-js .sgf.sg-reveal.sg-in .sgf-pips i.sgf-on{background:var(--sg-forest)}
+.sg-study.sg-js .sgf.sg-reveal .sgf-track i{transform:scaleX(0);transition:transform 1s cubic-bezier(.2,.7,.2,1) calc(var(--p)*.6s + .4s)}
+.sg-study.sg-js .sgf.sg-reveal.sg-in .sgf-track i{transform:none}
+</style>
+<ul class="sg-findings sgf"><li><span class="sg-tile-value">1 rule</span><p class="sgf-title">gives steady, alternating or unpredictable populations, with no luck involved</p><div class="sgf-viz"><div class="sgf-row"><span>Steady below<b>3.00</b></span><div class="sgf-track"><i class="sgf-on" style="width:75.0%;--p:0.00"></i></div></div><div class="sgf-row"><span>Alternates between 2 values below<b>3.45</b></span><div class="sgf-track"><i style="width:86.2%;--p:0.33"></i></div></div><div class="sgf-row"><span>Then 4 values, below<b>3.54</b></span><div class="sgf-track"><i style="width:88.6%;--p:0.67"></i></div></div><p class="sgf-key">Growth rate where each pattern ends.</p></div><p class="sgf-detail"><strong>Simple rules, complex behaviour</strong>: one parameter takes a deterministic model through every kind of long-run behaviour, with no randomness anywhere.</p></li><li><span class="sg-tile-value">Year 29</span><p class="sgf-title">is when two nearly identical starts split apart</p><div class="sgf-viz"><div class="sgf-row"><span>Looks predictable<b>29 years</b></span><div class="sgf-track"><i class="sgf-on" style="width:72.5%;--p:0.00"></i></div></div><div class="sgf-row"><span>Shown<b>40 years</b></span><div class="sgf-track"><i style="width:100.0%;--p:0.50"></i></div></div><p class="sgf-key">At a growth rate of 3.9, starting 0.00000001 apart.</p></div><p class="sgf-detail"><strong>Chaos means sensitive dependence</strong>: the Lyapunov exponent at r = 4 is 0.693 (exactly ln 2 in theory), so errors double each year on average; long-range forecasts are impossible even with a perfect model.</p></li><li><span class="sg-tile-value">3 values</span><p class="sgf-title">repeating at a rate of 3.83, a calm patch inside the chaos</p><div class="sgf-viz"><div class="sgf-row"><span>Rate 3.83<b>3</b></span><div class="sgf-track"><i class="sgf-on" style="width:60.0%;--p:0.00"></i></div></div><div class="sgf-row"><span>Rate 3.5<b>4</b></span><div class="sgf-track"><i style="width:80.0%;--p:0.25"></i></div></div><div class="sgf-row"><span>Rate 3.2<b>2</b></span><div class="sgf-track"><i style="width:40.0%;--p:0.50"></i></div></div><div class="sgf-row"><span>Rate 2.8<b>1</b></span><div class="sgf-track"><i style="width:20.0%;--p:0.75"></i></div></div><p class="sgf-key">Values in the repeating pattern.</p></div><p class="sgf-detail"><strong>Order returns in windows</strong>: inside the chaotic region, r = 3.83 has a stable 3-cycle (Lyapunov -0.370).</p></li><li><span class="sg-tile-value">4.669</span><p class="sgf-title">is where these ratios head, for every rule with one smooth hump</p><div class="sgf-viz"><div class="sgf-row"><span>Ratio 1<b>4.751</b></span><div class="sgf-track"><i style="width:95.0%;--p:0.00"></i></div></div><div class="sgf-row"><span>Ratio 2<b>4.656</b></span><div class="sgf-track"><i style="width:93.1%;--p:0.33"></i></div></div><div class="sgf-row"><span>Ratio 3<b>4.668</b></span><div class="sgf-track"><i class="sgf-on" style="width:93.4%;--p:0.67"></i></div></div><p class="sgf-key">Each gap between changes, divided by the next one.</p></div><p class="sgf-detail"><strong>Universality</strong>: the gap ratios 4.751, 4.656, 4.668 approach δ = 4.669, the same constant for every smooth one-hump map.</p></li></ul>
 <pre class="sg-code"><code>from books.concrete_mathematics import dynamics as dy
 print([dy.attractor_period(r) for r in (2.8, 3.2, 3.5, 3.83)])
 print(round(dy.lyapunov_logistic(3.2), 3), round(dy.lyapunov_logistic(4.0), 3))

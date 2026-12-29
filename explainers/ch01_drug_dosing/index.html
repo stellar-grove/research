@@ -186,8 +186,444 @@ body{margin:0;background:#fff;color:#0D1C24;font-family:'Montserrat',system-ui,-
 </style>
 <div class="sg-study">
 <header class="sg-hero"><p class="sg-kicker">Stellar Grove · Concrete Mathematical Modelling</p><h2 class="sg-title">Dosing a drug on a schedule</h2><p class="sg-question">How big a dose, how often, to keep a drug between its effective and toxic levels?</p></header>
-<p class="sg-note">Chapter 1 · Growth and decay: dynamical systems. A worked example rebuilt from the chapter's topic in Mike Mesterton-Gibbons, *A Concrete Approach to Mathematical Modelling*; the scenario and numbers are our own illustration, not the book's text.</p>
+<p class="sg-note">Chapter 1 · Growth and decay: dynamical systems. A worked example rebuilt from the chapter's topic in Mike Mesterton-Gibbons, <em>A Concrete Approach to Mathematical Modelling</em>; the scenario and numbers are our own illustration, not the book's text.</p>
 <p class="sg-headline"><strong>Headline:</strong> For a drug with a 6-hour half-life and a window of 10–25 mg/L, doses can be at most <strong>7.9 hours</strong> apart. On a 6-hourly schedule a dose of <strong>12.5 mg/L</strong> settles at 12.5–25.0 mg/L, and a loading dose gets there from the first dose.</p>
+<style>
+.sg-study .sga{position:relative;background:#fff;border:1px solid var(--sg-line);border-radius:10px;padding:1rem 1.1rem;margin:0 0 1.75rem}
+.sg-study .sga-kicker{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--sg-muted);margin:0 0 .6rem}
+.sg-study .sga-stage{position:relative}
+.sg-study .sga-stage svg{display:block;width:100%;overflow:visible}
+.sg-study .sga text{font-family:var(--sg-body);font-size:12px;fill:#4A5E6D}
+.sg-study .sga text.sga-strong{fill:#0D1C24;font-weight:600}
+.sg-study .sga text.sga-halo{paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.sg-study .sga-grid{stroke:#E3E9EC;stroke-width:1}
+.sg-study .sga-axis{stroke:#9FB6C6;stroke-width:1}
+.sg-study .sga-ref{stroke:#4A5E6D;stroke-width:1.5;stroke-dasharray:6 4}
+.sg-study .sga-shade{fill:#EEF2F1}
+.sg-study .sga-dot{stroke:#fff;stroke-width:1.5;transition:transform .95s cubic-bezier(.5,0,.2,1),opacity .5s ease,fill .5s ease}
+.sg-study .sga-truth{fill:#fff;fill-opacity:.01;stroke:#0D1C24;stroke-width:1.5}
+.sg-study .sga-layer{animation:sg-fade .5s ease both}
+.sg-study .sga-grow{transform-box:fill-box;animation:sga-grow .8s cubic-bezier(.2,.7,.2,1) both}
+.sg-study .sga-pop{transform-box:fill-box;transform-origin:center;animation:sga-pop .45s cubic-bezier(.3,1.5,.5,1) both}
+.sg-study .sga-late{animation:sg-fade .5s ease .7s both}
+.sg-study .sga-line{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;animation:sga-line 1.5s cubic-bezier(.5,0,.3,1) both}
+.sg-study .sga-still .sga-layer,.sg-study .sga-still .sga-layer *{animation:none!important}
+.sg-study .sga-still .sga-dot{transition:none!important}
+.sg-study .sga-tip{position:absolute;top:0;left:0;display:none;pointer-events:none;background:#fff;border:1px solid var(--sg-line);
+  border-radius:6px;padding:.3rem .55rem;font-size:.76rem;line-height:1.45;color:var(--sg-ink);box-shadow:0 4px 14px rgba(6,47,79,.14);
+  max-width:230px;z-index:2}
+.sg-study .sga-legend{display:flex;flex-wrap:wrap;gap:.2rem 1rem;list-style:none;margin:.5rem 0 0;padding:0;font-size:.78rem;color:var(--sg-muted);line-height:1.65;min-height:1.65em}
+.sg-study .sga-legend li{display:flex;align-items:center;gap:.4rem;margin:0}
+.sg-study .sga-key{width:10px;height:10px;border-radius:50%;flex:none}
+.sg-study .sga-key.sga-dia{border-radius:0;transform:rotate(45deg) scale(.8);border:1.5px solid #0D1C24}
+.sg-study .sga-pick{display:flex;align-items:center;gap:.4rem;font:inherit;color:inherit;background:none;border:1px solid transparent;border-radius:999px;padding:.1rem .55rem;margin-left:-.55rem;min-height:28px;cursor:pointer}
+.sg-study .sga-pick:hover{background:var(--sg-mist)}
+.sg-study .sga-pick[aria-pressed=true]{border-color:var(--sg-navy);color:var(--sg-ink)}
+.sg-study .sga-pick:focus-visible{outline:2px solid var(--sg-forest)}
+.sg-study .sga-steps{margin:0 0 1rem}
+.sg-study .sga-steps strong{color:var(--sg-navy)}
+.sg-study .sga-live .sga-steps{display:grid;list-style:none;padding:0;margin:.8rem 0 .9rem;border-top:1px solid var(--sg-line);padding-top:.8rem}
+.sg-study .sga-live .sga-steps li{grid-area:1/1;margin:0;visibility:hidden;opacity:0;transition:opacity .4s ease}
+.sg-study .sga-live .sga-steps li.sga-on{visibility:visible;opacity:1}
+.sg-study .sga-live .sga-steps strong{display:block;font-family:var(--sg-head);font-weight:400;font-size:1.15rem;margin-bottom:.15rem}
+.sg-study .sga-bar{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.sg-study .sga-btn{font:600 .8rem var(--sg-body);color:var(--sg-navy);background:#fff;border:1px solid var(--sg-slate);border-radius:999px;
+  min-height:36px;padding:0 .95rem;cursor:pointer;transition:background-color .2s ease}
+.sg-study .sga-btn:hover{background:var(--sg-mist)}
+.sg-study .sga-btn:disabled{opacity:.4;cursor:default}
+.sg-study .sga-btn.sga-main{background:var(--sg-navy);border-color:var(--sg-navy);color:#fff;min-width:88px}
+.sg-study .sga-btn:focus-visible,.sg-study .sga-jump:focus-visible{outline:2px solid var(--sg-forest);outline-offset:2px}
+.sg-study .sga-jumps{display:flex;gap:4px;flex:1 1 160px}
+.sg-study .sga-jump{flex:1;height:32px;padding:0;border:0;background:none;cursor:pointer}
+.sg-study .sga-jump::before{content:"";display:block;height:5px;border-radius:3px;background:var(--sg-line);transition:background-color .3s ease}
+.sg-study .sga-jump:hover::before{background:var(--sg-slate)}
+.sg-study .sga-jump.sga-done::before{background:var(--sg-forest)}
+.sg-study .sga-replay{float:right;min-height:30px;font-size:.74rem;margin:0 0 .4rem .6rem}
+.sg-study .sga-head{font-size:.92rem;font-weight:600;color:var(--sg-navy);margin:0 0 .5rem}
+.sg-study .sga-panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:1rem;clear:both}
+.sg-study .sga-panels .sga{border:0;padding:0;margin:0}
+.sg-study .sga details{margin:.7rem 0 0;font-size:.8rem;color:var(--sg-muted)}
+.sg-study .sga summary{cursor:pointer}
+.sg-study .sga details .sg-table{max-height:260px;overflow:auto;margin:.5rem 0 0}
+.sg-study .sga details table{min-width:0}
+@keyframes sga-grow{from{transform:scaleX(0)}to{transform:none}}
+@keyframes sga-pop{from{transform:scale(0);opacity:0}to{transform:none;opacity:1}}
+@keyframes sga-line{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+</style>
+<script>
+(function(){
+  if (window.SGA) return;
+  var COLORS = ["#1D5B92", "#A97E2C", "#1F6F3D", "#439CCC", "#9E366F", "#6A55B8", "#A54A28", "#A5679F"], GROUPS = ["#1D5B92", "#B58A1E", "#26804C", "#439CCC", "#8E2A5E", "#8566DC"], NAVY = '#062F4F', GRAY = '#7F8F9B', NS = 'http://www.w3.org/2000/svg', uid = 0;
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function color(c){ return typeof c === 'string' ? c : c === undefined ? COLORS[0] : c === -2 ? NAVY : c < 0 ? GRAY : c >= 10 ? GROUPS[c - 10] : COLORS[c]; }
+  function el(tag, attrs, parent, text){
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function h(tag, cls, parent, text){
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function diamond(x, y, r){ return 'M' + x + ' ' + (y - r) + 'l' + r + ' ' + r + 'l' + (-r) + ' ' + r + 'l' + (-r) + ' ' + (-r) + 'z'; }
+
+  // The drawing surface shared by stories and charts.
+  function Stage(box, cfg){
+    var H = cfg.height || 360, stage = h('div', 'sga-stage', box), svg = el('svg', {height: H, 'aria-hidden': 'true'}, stage);
+    var under = el('g', {}, svg), dotsG = el('g', {}, svg), over = el('g', {}, svg), tip = h('div', 'sga-tip', stage);
+    var legend = h('ul', 'sga-legend', box), clip = 'sga-c' + (++uid), circles = [], at = [], rowsAt = [], cellsAt = [], scene = null, W = 0, picked = null;
+    var n = cfg.n || 0;
+    for (var i = 0; i < n; i++) {
+      var c = el('circle', {r: cfg.r || 4.5, 'class': 'sga-dot'}, dotsG);
+      c.style.opacity = 0;
+      circles.push(c);
+    }
+    function fade(){
+      circles.forEach(function(c, i){ var p = scene.dots && scene.dots[i];
+        c.style.opacity = !p ? 0 : picked !== null && p[2] !== picked ? .08 : p[3] === undefined ? .9 : p[3]; });
+      legend.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed', String(+b.dataset.c === picked)); });
+    }
+    var run = 0, held = false;
+    // One polygon morphs through the frames; each finished frame leaves a faint outline behind.
+    function radar(s, o, still){
+      var q = s.radar, n = q.axes.length, F = q.frames, me = ++run, cy = H / 2 + 4, cx = W / 2;
+      var rad = Math.min(H / 2 - 34, (W / 2 - 42) / .87);   // labels sit above/below the corners, so phones keep the width
+      function pt(k, v){ var a = -Math.PI / 2 + 2 * Math.PI * k / n, d = rad * v / q.max; return [cx + d * Math.cos(a), cy + d * Math.sin(a)]; }
+      function shape(vals){ return 'M' + vals.map(function(v, k){ var p = pt(k, v); return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('L') + 'Z'; }
+      function all(v){ return q.axes.map(function(){ return v; }); }
+      q.rings.forEach(function(v){
+        el('path', {d: shape(all(v)), 'class': 'sga-grid', fill: 'none'}, o); });
+      q.axes.forEach(function(a, k){
+        var e = pt(k, q.max);
+        el('line', {x1: cx, y1: cy, x2: e[0], y2: e[1], 'class': 'sga-grid'}, o);
+        
+        var t = el('text', {y: e[1] + (e[1] <= cy ? -12 : 20), 'class': 'sga-strong sga-halo'}, o, a.label), w = t.getComputedTextLength();
+        // side labels lean outward, away from the shape, but never leave the stage
+        var x = Math.abs(e[0] - cx) < 2 ? e[0] - w / 2 : e[0] < cx ? e[0] + 8 - w : e[0] - 8;
+        t.setAttribute('x', Math.max(0, Math.min(W - w, x))); });
+      var trail = el('g', {}, o);
+      var body = el('path', {fill: NAVY, 'fill-opacity': .12, stroke: NAVY, 'stroke-width': 2, 'stroke-linejoin': 'round'}, o);
+      if (q.ref) el('path', {d: shape(all(q.ref.v)), 'class': 'sga-ref', fill: 'none'}, o);
+      var dots = q.axes.map(function(a){ return el('circle', {r: 6, fill: color(a.c), stroke: '#fff', 'stroke-width': 1.5}, o); });
+      q.rings.forEach(function(v){   // scale numbers, on top, halfway between the last spoke and the first
+        var a = pt(0, v), b = pt(n - 1, v);
+        el('text', {x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 + 4, 'text-anchor': 'middle', 'class': 'sga-halo'}, o, String(v)); });
+      var name = el('text', {x: 0, y: 24, 'class': 'sga-strong', style: 'font-size:22px'}, o);
+      if (q.ref) {
+        el('line', {x1: 0, x2: 26, y1: H - 14, y2: H - 14, 'class': 'sga-ref'}, o);
+        el('text', {x: 32, y: H - 10}, o, q.ref.label);
+      }
+      function put(vals, label){
+        body.setAttribute('d', shape(vals)); name.textContent = label;
+        dots.forEach(function(c, k){ var p = pt(k, vals[k]); c.setAttribute('cx', p[0]); c.setAttribute('cy', p[1]); }); }
+      function ghost(i){ el('path', {d: shape(F[i][1]), fill: 'none', stroke: NAVY, 'stroke-opacity': .2}, trail); }
+      if (still || reduce) { F.forEach(function(f, i){ ghost(i); }); put(F[F.length - 1][1], F[F.length - 1][0]); return; }
+      var i = 0, left = 700, last = null, MOVE = 550, REST = 450;
+      put(F[0][1], F[0][0]);
+      function step(now){
+        if (me !== run) return;
+        if (last !== null && !held) left -= Math.min(100, now - last);
+        last = now;
+        if (left <= 0) { ghost(i); i++; left = MOVE + REST; }
+        if (i > 0) {
+          var p = Math.min(1, (MOVE + REST - left) / MOVE), z = p * p * (3 - 2 * p);
+          put(F[i][1].map(function(v, k){ return F[i - 1][1][k] + (v - F[i - 1][1][k]) * z; }), F[i][0]);
+          if (i === F.length - 1 && p === 1) { ghost(i); return; }
+        }
+        requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+    function film(s, o, still, px, py, area){
+      var q = s.film, last = q.labels.length - 1, me = run, id = clip + 'f', cp = el('clipPath', {id: id}, o);
+      el('rect', {x: area[0], y: area[1] - 8, width: area[2], height: area[3] + 16}, cp);
+      var g = el('g', {'clip-path': 'url(#' + id + ')'}, o), paths = el('g', {}, g), marks = el('g', {}, g);
+      var name = el('text', {x: W - 14, y: 20, 'text-anchor': 'end', 'class': 'sga-strong sga-halo', style: 'font-size:17px'}, o);
+      var links = (q.links || []).map(function(k){ return el('line', {stroke: color(k[2]), 'stroke-width': 2.5}, paths); });
+      var w = q.box ? px(q.box[0]) - px(0) : 0;
+      var T = q.tracks.map(function(t){
+        var m = q.box && t.r === undefined ? el('rect', {width: Math.max(3, w), height: q.box[1], rx: 3, y: -q.box[1] / 2, x: -Math.max(3, w)}, marks)
+                      : el('circle', {r: t.r === undefined ? q.r : t.r, stroke: '#fff', 'stroke-width': t.r === 0 ? 0 : 1.5}, marks);
+        return {t: t, s: t.s || 0, m: m, k: -1, d: '',
+          path: t.trail ? el('path', {fill: 'none', stroke: color(t.c), 'stroke-width': t.faint ? 1.2 : 2, 'stroke-opacity': t.faint ? .35 : 1, 'stroke-linejoin': 'round'}, paths) : null}; });
+      function xy(p){ return px(p[0]).toFixed(1) + ' ' + py(p[1]).toFixed(1); }
+      function show(f){
+        T.forEach(function(a){
+          var P = a.t.p, k = f - a.s, on = k >= 0 && (k <= P.length - 1 || a.t.stay);
+          a.m.style.display = on ? '' : 'none'; a.at = null;
+          if (k < 0) return;
+          k = Math.min(k, P.length - 1);
+          var i = Math.floor(k), j = Math.min(i + 1, P.length - 1), z = k - i;
+          var now = [P[i][0] + (P[j][0] - P[i][0]) * z, P[i][1] + (P[j][1] - P[i][1]) * z];
+          a.at = [px(now[0]), py(now[1])];
+          a.m.setAttribute('transform', 'translate(' + a.at[0].toFixed(1) + ' ' + a.at[1].toFixed(1) + ')');
+          a.m.setAttribute('fill', color(P[i][2] === undefined ? a.t.c : P[i][2]));
+          if (a.path) {
+            while (a.k < i) { a.k++; a.d += (a.k ? 'L' : 'M') + xy(P[a.k]); }
+            a.path.setAttribute('d', a.d + 'L' + xy(now));
+          } });
+        links.forEach(function(e, n){
+          var a = T[q.links[n][0]].at, b = T[q.links[n][1]].at;
+          e.style.display = a && b ? '' : 'none';
+          if (a && b) { e.setAttribute('x1', a[0]); e.setAttribute('y1', a[1]); e.setAttribute('x2', b[0]); e.setAttribute('y2', b[1]); } });
+        name.textContent = q.labels[Math.min(last, Math.floor(f + .001))];
+      }
+      if (still || reduce) { show(q.still); return; }
+      var f = 0, wait = 700, before = null;
+      cfg.rolling = true;
+      show(0);
+      function step(now){
+        if (me !== run) return;
+        var dt = before === null || held ? 0 : Math.min(100, now - before);
+        before = now;
+        if (wait > 0) wait -= dt; else { f = Math.min(last, f + dt / q.ms); show(f); }
+        if (f < last) requestAnimationFrame(step); else { cfg.rolling = false; if (cfg.rolled) cfg.rolled(); }
+      }
+      requestAnimationFrame(step);
+    }
+    function draw(s, still){
+      run++; held = false;
+      scene = s;
+      W = stage.clientWidth || 600;
+      box.classList.toggle('sga-still', !!still);
+      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+      under.textContent = ''; over.textContent = ''; tip.style.display = 'none'; rowsAt = []; cellsAt = [];
+      var u = el('g', {'class': 'sga-layer'}, under), o = el('g', {'class': 'sga-layer'}, over);
+      var X = s.x || {min: 0, max: 1}, Y = s.y || {min: 0, max: 1};
+      var L = s.y ? 44 : 10, R = 14, T = s.y && s.y.label ? 34 : 14, T = s.film ? 34 : T, B = s.x ? 46 : 12;
+      function px(v){ return L + (v - X.min) / (X.max - X.min) * (W - L - R); }
+      function py(v){ return H - B - (v - Y.min) / (Y.max - Y.min) * (H - T - B); }
+      if (s.shade) {
+        el('rect', {x: px(s.shade.x0), y: T, width: px(s.shade.x1) - px(s.shade.x0), height: H - T - B, 'class': 'sga-shade'}, u);
+        if (s.shade.label) s.shade.label.split('\n').forEach(function(t, k){
+          el('text', {x: (px(s.shade.x0) + px(s.shade.x1)) / 2, y: T + 18 + 16 * k, 'text-anchor': 'middle', 'class': 'sga-strong'}, u, t); });
+      }
+      function tick(t){ return Array.isArray(t) ? t : [t, String(t).replace('-', '\u2212')]; }
+      if (s.y) {
+        (s.y.ticks || []).map(tick).forEach(function(t){
+          el('line', {x1: L, x2: W - R, y1: py(t[0]), y2: py(t[0]), 'class': 'sga-grid'}, u);
+          el('text', {x: L - 8, y: py(t[0]) + 4, 'text-anchor': 'end'}, u, t[1]); });
+        if (s.y.label) el('text', {x: 0, y: 14}, u, s.y.label);
+      }
+      if (s.x) {
+        var ticks = (s.x.ticks || []).map(tick), room = (W - L - R) / Math.max(1, ticks.length);
+        var skip = room < Math.max.apply(null, ticks.map(function(t){ return t[1].length; }).concat(1)) * 7.5 ? 2 : 1;
+        ticks.forEach(function(t, k){
+          if (!s.y || s.rows) el('line', {x1: px(t[0]), x2: px(t[0]), y1: T, y2: H - B, 'class': 'sga-grid'}, u);
+          if (k % skip === 0) el('text', {x: px(t[0]), y: H - B + 18, 'text-anchor': 'middle'}, u, t[1]); });
+        el('line', {x1: L, x2: W - R, y1: H - B, y2: H - B, 'class': 'sga-axis'}, u);
+        if (s.x.label) el('text', {x: (L + W - R) / 2, y: H - 6, 'text-anchor': 'middle'}, u, s.x.label);
+      }
+      (s.cells || []).forEach(function(q){
+        var a = px(q[0]), b = py(q[3]), w = px(q[1]) - a, t = py(q[2]) - b;
+        el('rect', {x: a, y: b, width: w + .5, height: t + .5, fill: q[4], 'class': 'sga-late',
+          style: 'animation-delay:' + ((a - L) / (W - L - R) * .9).toFixed(2) + 's'}, u);
+        cellsAt.push([a, b, w, t, q[5]]); });
+      if (s.band) {
+        var cp = el('clipPath', {id: clip}, u);
+        el('rect', {x: L, y: 0, width: W - L - R, height: H, 'class': 'sga-grow', style: 'animation-duration:1.5s'}, cp);
+        var top = s.band.map(function(b){ return px(b[0]) + ' ' + py(b[2]); });
+        var low = s.band.map(function(b){ return px(b[0]) + ' ' + py(b[1]); }).reverse();
+        el('path', {d: 'M' + top.concat(low).join('L') + 'Z', fill: COLORS[0], 'fill-opacity': .14, 'clip-path': 'url(#' + clip + ')'}, u);
+      }
+      (s.refs || []).forEach(function(r){
+        var a = r.axis === 'x' ? {x1: px(r.v), x2: px(r.v), y1: T, y2: H - B} : {x1: L, x2: W - R, y1: py(r.v), y2: py(r.v)};
+        a['class'] = 'sga-ref';
+        el('line', a, u);
+        if (r.label) el('text', r.axis === 'x' ? {x: px(r.v) + 6, y: T + 12, 'class': 'sga-halo'}
+          : {x: L + 6, y: py(r.v) + 17, 'class': 'sga-strong sga-halo'}, o, r.label);
+      });
+      (s.lines || []).forEach(function(q){
+        var a = {d: 'M' + q.pts.map(function(p){ return px(p[0]).toFixed(1) + ' ' + py(p[1]).toFixed(1); }).join('L'), stroke: color(q.c)};
+        // a dashed curve can't also use dashes to draw itself, so it fades in after the solid ones
+        if (q.dash) { a.fill = 'none'; a['stroke-width'] = 1.5; a['stroke-dasharray'] = '5 4'; a['class'] = 'sga-late'; }
+        else { a.pathLength = 1; a['class'] = 'sga-line'; }
+        el('path', a, o); });
+      (s.hover || []).forEach(function(q){ rowsAt.push({x: px(q[0]), y: null, tip: q[1]}); });
+      if (s.line) {
+        el('path', {d: 'M' + s.line.map(function(p){ return px(p[0]) + ' ' + py(p[1]); }).join('L'), pathLength: 1,
+          stroke: color(s.linec), 'class': 'sga-line'}, o);
+        s.line.forEach(function(p, k){
+          el('circle', {cx: px(p[0]), cy: py(p[1]), r: 4, fill: color(s.linec), stroke: '#fff', 'stroke-width': 1.5, 'class': 'sga-pop',
+            style: 'animation-delay:' + (k / s.line.length * 1.3).toFixed(2) + 's'}, o);
+          rowsAt.push({x: px(p[0]), y: null, tip: p[2]}); });
+      }
+      if (s.rows) {
+        var slot = (H - T - B) / s.rows.length, base = s.base || 0;
+        if (s.base !== undefined) el('line', {x1: px(base), x2: px(base), y1: T, y2: H - B, 'class': 'sga-axis'}, u);
+        s.rows.forEach(function(r, k){
+          var y0 = T + slot * k, mid = y0 + slot * .665, d = (k * .12).toFixed(2) + 's', x = px(r.v), b = px(base), c = color(r.c);
+          var left = Math.min(x, b), w = Math.abs(x - b), neg = r.v < base;
+          var plate = el('rect', {y: y0 + slot * .165 - 8, x: L - 2, height: 17, fill: '#fff'}, o);   // keeps gridlines out of the label
+          var name = el('text', {x: L, y: y0 + slot * .165 + 5}, o, r.label);
+          plate.setAttribute('width', name.getComputedTextLength() + 6);
+          if (s.rowstyle === 'interval') {
+            el('line', {x1: px(r.lo), x2: px(r.hi), y1: mid, y2: mid, stroke: c, 'stroke-width': 2, 'class': 'sga-grow',
+              style: 'transform-origin:center;animation-delay:' + d}, o);
+            el('circle', {cx: x, cy: mid, r: 5, fill: c, stroke: '#fff', 'stroke-width': 1.5, 'class': 'sga-pop', style: 'animation-delay:' + d}, o);
+            if (r.truth !== undefined) el('path', {d: diamond(px(r.truth), mid, 7), 'class': 'sga-truth sga-pop',
+              style: 'animation-delay:' + (.9 + k * .12).toFixed(2) + 's'}, o);
+          } else {
+            var st = 'transform-origin:' + (neg ? 'right' : 'left') + ' center;animation-delay:' + d;
+            if (s.rowstyle === 'dot') {
+              el('rect', {x: left, y: mid - 1.5, width: w, height: 3, fill: c, 'class': 'sga-grow', style: st}, o);
+              el('circle', {cx: x, cy: mid, r: 7, fill: c, 'class': 'sga-pop', style: 'animation-delay:.6s'}, o);
+            } else {
+              var q = Math.min(4, w), hh = slot * .67, e = neg ? -1 : 1, yt = mid - hh / 2;   // bars fill 67% of the slot
+              el('path', {d: 'M' + b + ' ' + yt + 'H' + (x - e * q) + 'Q' + x + ' ' + yt + ' ' + x + ' ' + (yt + q) + 'V' + (yt + hh - q) +
+                'Q' + x + ' ' + (yt + hh) + ' ' + (x - e * q) + ' ' + (yt + hh) + 'H' + b + 'Z', fill: c, 'class': 'sga-grow', style: st}, o);
+            }
+          }
+          if (r.text) {
+            var gap = s.rowstyle === 'dot' ? 14 : 8, out = neg ? x - gap : x + gap, wide = r.text.length * 8;
+            var flip = neg ? out - wide < 0 : out + wide > W;   // no room past the end: sit on the other side, above the mark
+            el('text', {x: flip ? x : out, y: flip ? mid - 13 : mid + 4, 'text-anchor': flip ? (neg ? 'start' : 'end') : (neg ? 'end' : 'start'),
+              'class': 'sga-strong sga-halo sga-late'}, o, r.text);
+          }
+          rowsAt.push({x: null, y: mid, h: slot / 2, tip: r.tip});
+        });
+      }
+      if (s.radar) radar(s, o, still);
+      lastW = W; cfg.rolling = false;      // a resize that leaves the width alone (a phone's address bar) must not stop the film
+      if (s.film) film(s, o, still, px, py, [L, T, W - L - R, H - T - B]);
+      if (cfg.rolled) cfg.rolled();
+      at = [];
+      circles.forEach(function(c, i){
+        var p = s.dots && s.dots[i];
+        if (!p) { at.push(null); return; }
+        var x = px(p[0]), y = py(p[1]);
+        c.style.transitionDelay = (i % 48) * 8 + 'ms';
+        c.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
+        c.style.fill = color(p[2]);
+        at.push([x, y]);
+      });
+      legend.textContent = '';
+      // A story keeps the space of its longest legend in every scene, so the captions never jump.
+      var spare = !(s.legend || []).length && cfg.scenes ? cfg.scenes.map(function(q){ return q.legend || []; })
+        .sort(function(a, b){ return b.length - a.length; })[0] : null;
+      legend.style.visibility = spare ? 'hidden' : '';
+      (spare || s.legend || []).forEach(function(k){
+        var li = h('li', '', legend);
+        if (cfg.pick) {
+          li = h('button', 'sga-pick', li); li.type = 'button'; li.dataset.c = k[0];
+          li.addEventListener('click', function(){ picked = picked === k[0] ? null : k[0]; fade(); });
+        }
+        var key = h('span', 'sga-key' + (k[0] === 'truth' ? ' sga-dia' : ''), li);
+        if (k[0] !== 'truth') key.style.background = color(k[0]);
+        li.appendChild(document.createTextNode(k[1])); });
+      if (!cfg.scenes && !(s.legend || []).length) legend.style.display = 'none';
+      fade();
+    }
+    // Dots start stacked at the bottom of the stage so the first scene has somewhere to fly in from.
+    function park(){ W = stage.clientWidth || 600; circles.forEach(function(c, i){
+      c.style.transitionDelay = '0ms'; c.style.opacity = 0; c.style.transform = 'translate(' + (W * (i + .5) / n).toFixed(1) + 'px,' + H + 'px)'; }); }
+    svg.addEventListener('pointermove', function(ev){
+      if (!scene) return;
+      var b = svg.getBoundingClientRect(), k = W / b.width, mx = (ev.clientX - b.left) * k, my = (ev.clientY - b.top) * k, text = null, x = mx, y = my, best = 22;
+      if (cfg.tips && scene.tip !== undefined) at.forEach(function(p, i){
+        if (!p || (picked !== null && scene.dots[i][2] !== picked)) return;
+        var d = Math.hypot(p[0] - mx, p[1] - my);
+        if (d < best) { best = d; text = cfg.tips[i][scene.tip]; x = p[0]; y = p[1]; } });
+      cellsAt.forEach(function(q){ if (!text && mx >= q[0] && mx < q[0] + q[2] && my >= q[1] && my < q[1] + q[3]) text = q[4]; });
+      if (!text) {
+        var near = 1e9;
+        rowsAt.forEach(function(r){
+          var d = r.y === null ? Math.abs(r.x - mx) : Math.abs(r.y - my);
+          if (r.tip && d < near && (r.y === null || d < r.h)) { near = d; text = r.tip; if (r.y === null) x = r.x; else y = r.y; } });
+      }
+      if (!text) { tip.style.display = 'none'; return; }
+      tip.textContent = text; tip.style.display = 'block';
+      tip.style.left = Math.max(0, Math.min(W - tip.offsetWidth, x + 12 + tip.offsetWidth > W ? x - 12 - tip.offsetWidth : x + 12)) + 'px';
+      tip.style.top = Math.max(0, y - tip.offsetHeight - 10) + 'px';
+    });
+    svg.addEventListener('pointerleave', function(){ tip.style.display = 'none'; });
+    var lastW = 0;
+    window.addEventListener('resize', function(){
+      if (scene && stage.clientWidth !== lastW) { lastW = stage.clientWidth; draw(scene, true); } });
+    return {draw: draw, park: park, el: stage, hold: function(b){ held = b; }};
+  }
+  // Two frames, so the parked position is painted before the transition to the first scene starts.
+  function soon(f){ requestAnimationFrame(function(){ requestAnimationFrame(f); }); }
+  function watch(node, on, off, share){
+    if (!('IntersectionObserver' in window)) { on(); return; }
+    new IntersectionObserver(function(es){ var e = es[es.length - 1]; if (e.isIntersecting) on(); else if (off) off(); },
+      {threshold: share}).observe(node);
+  }
+
+  function chart(id, cfg){
+    var box = document.getElementById(id), fall = box.closest('figure');
+    fall = fall && fall.querySelector('.sga-static');
+    if (fall) fall.style.display = 'none';
+    var st = Stage(box, cfg), seen = false;
+    function play(){ box.classList.add('sga-still'); st.park(); soon(function(){ st.draw(cfg.scene); }); }
+    watch(st.el, function(){ if (!seen) { seen = true; play(); } }, null, .3);
+    var fig = box.closest('figure'), btn = fig && fig.querySelector('.sga-replay');
+    if (btn && !reduce) { btn.hidden = false; btn.addEventListener('click', play); }
+  }
+
+  function story(id, cfg){
+    var box = document.getElementById(id), list = box.querySelector('.sga-steps'), items = list.children, N = cfg.scenes.length;
+    var holder = document.createElement('div');
+    box.insertBefore(holder, list);
+    var st = Stage(holder, cfg), cur = -1, playing = false, started = false, visible = false, timer = null;
+    var hush = ''; cfg.rolled = label;
+    box.classList.add('sga-live');
+    var bar = h('div', 'sga-bar', box), main = h('button', 'sga-btn sga-main', bar), back = h('button', 'sga-btn', bar, 'Back'),
+        next = h('button', 'sga-btn', bar, 'Next'), jumps = h('div', 'sga-jumps', bar);
+    [main, back, next].forEach(function(b){ b.type = 'button'; });
+    var js = cfg.scenes.map(function(s, i){
+      var b = h('button', 'sga-jump', jumps);
+      b.type = 'button'; b.title = s.title; b.setAttribute('aria-label', 'Step ' + (i + 1) + ' of ' + N + ': ' + s.title);
+      b.addEventListener('click', function(){ stop(); go(i); });
+      return b; });
+    function label(){ main.textContent = playing ? 'Pause' : (cur === N - 1 ? 'Replay' : 'Play');
+      if (cfg.rolling && !playing && hush !== 'story') main.textContent = hush ? 'Play' : 'Pause';
+      list.setAttribute('aria-live', playing ? 'off' : 'polite'); }
+    function go(i){
+      cur = i;
+      hush = '';
+      Array.prototype.forEach.call(items, function(li, k){ li.classList.toggle('sga-on', k === i); });
+      js.forEach(function(b, k){ b.classList.toggle('sga-done', k <= i); if (k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+      back.disabled = i === 0; next.disabled = i === N - 1;
+      st.draw(cfg.scenes[i]);
+      label(); queue();
+    }
+    function queue(){
+      clearTimeout(timer);
+      if (!playing || !visible) return;
+      if (cur === N - 1) { playing = false; label(); return; }
+      // Long enough to read the caption after the movement settles.
+      var film = cfg.scenes[cur].radar ? 1000 * cfg.scenes[cur].radar.frames.length + 2500 : 0;
+      if (cfg.scenes[cur].film) film = cfg.scenes[cur].film.ms * cfg.scenes[cur].film.labels.length + 3000;
+      timer = setTimeout(function(){ go(cur + 1); }, Math.max(film, 2600 + 230 * items[cur].textContent.split(/\s+/).length));
+    }
+    function stop(){ playing = false; started = true; clearTimeout(timer); label(); }
+    main.addEventListener('click', function(){
+      if (!playing && cfg.rolling && hush !== 'story') { hush = hush ? '' : 'film'; st.hold(!!hush); label(); return; }
+      hush = playing ? 'story' : '';
+      if (playing) { stop(); st.hold(true); return; }
+      st.hold(false); started = true; visible = true; playing = true;
+      if (cur === N - 1) go(0); else { label(); queue(); } });
+    back.addEventListener('click', function(){ stop(); if (cur > 0) go(cur - 1); });
+    next.addEventListener('click', function(){ stop(); if (cur < N - 1) go(cur + 1); });
+    items[0].classList.add('sga-on'); label();
+    watch(st.el, function(){
+      visible = true; if (cur >= 0 && playing) st.hold(false);
+      if (cur < 0) { box.firstChild && holder.classList.add('sga-still'); st.park();
+        soon(function(){ if (!started && !reduce) playing = true; if (cur < 0) go(0); }); }
+      else queue();
+    }, function(){ visible = false; clearTimeout(timer); if (playing) st.hold(true); }, .35);
+  }
+  window.SGA = {chart: chart, story: story};
+})();
+</script>
+<section class="sga" id="sga-dosing" aria-label="The idea in motion"><p class="sga-kicker">The idea in motion</p><ol class="sga-steps"><li><strong>Doses build up</strong> Take the same dose every 6 hours. Some is still there when the next one arrives, so the level climbs, then levels off. At first it keeps dipping below the green band, where the drug works safely.</li><li><strong>A bigger first dose</strong> Doubling the first dose puts the level in the band right away and keeps it there. After that, the regular dose is enough.</li><li><strong>Why not every 12 hours?</strong> The largest safe dose wears off too soon: the level drops to 6.2 before the next one. Doses can be at most 7.9 hours apart.</li></ol></section>
+<script>SGA.story("sga-dosing",{"scenes":[{"title":"Doses build up","x":{"min":0,"max":72,"ticks":[[0,"0"],[12,"12"],[24,"24"],[36,"36"],[48,"48"],[60,"60"],[72,"72"]],"label":"Hours"},"y":{"min":0,"max":30,"ticks":[[0,"0"],[10.0,"10"],[25.0,"25"]],"label":"Drug level, in mg/L"},"cells":[[0,72,10.0,25.0,"#DCECE1",""]],"legend":[["#A9CFB6","Safe and working: 10 to 25 mg/L"]],"hover":[[0.0,"Hour 0: 12.5 mg/L"],[1.0,"Hour 1: 11.1 mg/L"],[2.0,"Hour 2: 9.9 mg/L"],[3.0,"Hour 3: 8.8 mg/L"],[4.0,"Hour 4: 7.9 mg/L"],[5.0,"Hour 5: 7.0 mg/L"],[6.0,"Hour 6: 18.8 mg/L"],[7.0,"Hour 7: 16.7 mg/L"],[8.0,"Hour 8: 14.9 mg/L"],[9.0,"Hour 9: 13.3 mg/L"],[10.0,"Hour 10: 11.8 mg/L"],[11.0,"Hour 11: 10.5 mg/L"],[12.0,"Hour 12: 21.9 mg/L"],[13.0,"Hour 13: 19.5 mg/L"],[14.0,"Hour 14: 17.4 mg/L"],[15.0,"Hour 15: 15.5 mg/L"],[16.0,"Hour 16: 13.8 mg/L"],[17.0,"Hour 17: 12.3 mg/L"],[18.0,"Hour 18: 23.4 mg/L"],[19.0,"Hour 19: 20.9 mg/L"],[20.0,"Hour 20: 18.6 mg/L"],[21.0,"Hour 21: 16.6 mg/L"],[22.0,"Hour 22: 14.8 mg/L"],[23.0,"Hour 23: 13.2 mg/L"],[24.0,"Hour 24: 24.2 mg/L"],[25.0,"Hour 25: 21.6 mg/L"],[26.0,"Hour 26: 19.2 mg/L"],[27.0,"Hour 27: 17.1 mg/L"],[28.0,"Hour 28: 15.3 mg/L"],[29.0,"Hour 29: 13.6 mg/L"],[30.0,"Hour 30: 24.6 mg/L"],[31.0,"Hour 31: 21.9 mg/L"],[32.0,"Hour 32: 19.5 mg/L"],[33.0,"Hour 33: 17.4 mg/L"],[34.0,"Hour 34: 15.5 mg/L"],[35.0,"Hour 35: 13.8 mg/L"],[36.0,"Hour 36: 24.8 mg/L"],[37.0,"Hour 37: 22.1 mg/L"],[38.0,"Hour 38: 19.7 mg/L"],[39.0,"Hour 39: 17.5 mg/L"],[40.0,"Hour 40: 15.6 mg/L"],[41.0,"Hour 41: 13.9 mg/L"],[42.0,"Hour 42: 24.9 mg/L"],[43.0,"Hour 43: 22.2 mg/L"],[44.0,"Hour 44: 19.8 mg/L"],[45.0,"Hour 45: 17.6 mg/L"],[46.0,"Hour 46: 15.7 mg/L"],[47.0,"Hour 47: 14.0 mg/L"],[48.0,"Hour 48: 25.0 mg/L"],[49.0,"Hour 49: 22.2 mg/L"],[50.0,"Hour 50: 19.8 mg/L"],[51.0,"Hour 51: 17.6 mg/L"],[52.0,"Hour 52: 15.7 mg/L"],[53.0,"Hour 53: 14.0 mg/L"],[54.0,"Hour 54: 25.0 mg/L"],[55.0,"Hour 55: 22.3 mg/L"],[56.0,"Hour 56: 19.8 mg/L"],[57.0,"Hour 57: 17.7 mg/L"],[58.0,"Hour 58: 15.7 mg/L"],[59.0,"Hour 59: 14.0 mg/L"],[60.0,"Hour 60: 25.0 mg/L"],[61.0,"Hour 61: 22.3 mg/L"],[62.0,"Hour 62: 19.8 mg/L"],[63.0,"Hour 63: 17.7 mg/L"],[64.0,"Hour 64: 15.7 mg/L"],[65.0,"Hour 65: 14.0 mg/L"],[66.0,"Hour 66: 25.0 mg/L"],[67.0,"Hour 67: 22.3 mg/L"],[68.0,"Hour 68: 19.8 mg/L"],[69.0,"Hour 69: 17.7 mg/L"],[70.0,"Hour 70: 15.7 mg/L"],[71.0,"Hour 71: 14.0 mg/L"]],"film":{"labels":["Hour 0","Hour 1","Hour 2","Hour 3","Hour 4","Hour 5","Hour 6","Hour 6","Hour 7","Hour 8","Hour 9","Hour 10","Hour 11","Hour 12","Hour 12","Hour 13","Hour 14","Hour 15","Hour 16","Hour 17","Hour 18","Hour 18","Hour 19","Hour 20","Hour 21","Hour 22","Hour 23","Hour 24","Hour 24","Hour 25","Hour 26","Hour 27","Hour 28","Hour 29","Hour 30","Hour 30","Hour 31","Hour 32","Hour 33","Hour 34","Hour 35","Hour 36","Hour 36","Hour 37","Hour 38","Hour 39","Hour 40","Hour 41","Hour 42","Hour 42","Hour 43","Hour 44","Hour 45","Hour 46","Hour 47","Hour 48","Hour 48","Hour 49","Hour 50","Hour 51","Hour 52","Hour 53","Hour 54","Hour 54","Hour 55","Hour 56","Hour 57","Hour 58","Hour 59","Hour 60","Hour 60","Hour 61","Hour 62","Hour 63","Hour 64","Hour 65","Hour 66","Hour 66","Hour 67","Hour 68","Hour 69","Hour 70","Hour 71"],"tracks":[{"p":[[0.0,12.5],[1.0,11.136],[2.0,9.921],[3.0,8.839],[4.0,7.875],[5.0,7.015],[6.0,6.25],[6.0,18.75],[7.0,16.704],[8.0,14.882],[9.0,13.258],[10.0,11.812],[11.0,10.523],[12.0,9.375],[12.0,21.875],[13.0,19.488],[14.0,17.362],[15.0,15.468],[16.0,13.78],[17.0,12.277],[18.0,10.938],[18.0,23.438],[19.0,20.88],[20.0,18.602],[21.0,16.573],[22.0,14.765],[23.0,13.154],[24.0,11.719],[24.0,24.219],[25.0,21.576],[26.0,19.222],[27.0,17.125],[28.0,15.257],[29.0,13.592],[30.0,12.109],[30.0,24.609],[31.0,21.924],[32.0,19.532],[33.0,17.401],[34.0,15.503],[35.0,13.812],[36.0,12.305],[36.0,24.805],[37.0,22.098],[38.0,19.687],[39.0,17.54],[40.0,15.626],[41.0,13.921],[42.0,12.402],[42.0,24.902],[43.0,22.185],[44.0,19.765],[45.0,17.609],[46.0,15.687],[47.0,13.976],[48.0,12.451],[48.0,24.951],[49.0,22.229],[50.0,19.804],[51.0,17.643],[52.0,15.718],[53.0,14.003],[54.0,12.476],[54.0,24.976],[55.0,22.251],[56.0,19.823],[57.0,17.66],[58.0,15.734],[59.0,14.017],[60.0,12.488],[60.0,24.988],[61.0,22.262],[62.0,19.833],[63.0,17.669],[64.0,15.741],[65.0,14.024],[66.0,12.494],[66.0,24.994],[67.0,22.267],[68.0,19.838],[69.0,17.673],[70.0,15.745],[71.0,14.027]],"c":10,"trail":1}],"ms":130,"r":5,"still":82}},{"title":"A bigger first dose","x":{"min":0,"max":72,"ticks":[[0,"0"],[12,"12"],[24,"24"],[36,"36"],[48,"48"],[60,"60"],[72,"72"]],"label":"Hours"},"y":{"min":0,"max":30,"ticks":[[0,"0"],[10.0,"10"],[25.0,"25"]],"label":"Drug level, in mg/L"},"cells":[[0,72,10.0,25.0,"#DCECE1",""]],"legend":[["#A9CFB6","Safe and working: 10 to 25 mg/L"],[12,"Bigger first dose"],[-1,"Regular doses"]],"hover":[[0.0,"Hour 0: 25.0 mg/L"],[1.0,"Hour 1: 22.3 mg/L"],[2.0,"Hour 2: 19.8 mg/L"],[3.0,"Hour 3: 17.7 mg/L"],[4.0,"Hour 4: 15.7 mg/L"],[5.0,"Hour 5: 14.0 mg/L"],[6.0,"Hour 6: 25.0 mg/L"],[7.0,"Hour 7: 22.3 mg/L"],[8.0,"Hour 8: 19.8 mg/L"],[9.0,"Hour 9: 17.7 mg/L"],[10.0,"Hour 10: 15.7 mg/L"],[11.0,"Hour 11: 14.0 mg/L"],[12.0,"Hour 12: 25.0 mg/L"],[13.0,"Hour 13: 22.3 mg/L"],[14.0,"Hour 14: 19.8 mg/L"],[15.0,"Hour 15: 17.7 mg/L"],[16.0,"Hour 16: 15.7 mg/L"],[17.0,"Hour 17: 14.0 mg/L"],[18.0,"Hour 18: 25.0 mg/L"],[19.0,"Hour 19: 22.3 mg/L"],[20.0,"Hour 20: 19.8 mg/L"],[21.0,"Hour 21: 17.7 mg/L"],[22.0,"Hour 22: 15.7 mg/L"],[23.0,"Hour 23: 14.0 mg/L"],[24.0,"Hour 24: 25.0 mg/L"],[25.0,"Hour 25: 22.3 mg/L"],[26.0,"Hour 26: 19.8 mg/L"],[27.0,"Hour 27: 17.7 mg/L"],[28.0,"Hour 28: 15.7 mg/L"],[29.0,"Hour 29: 14.0 mg/L"],[30.0,"Hour 30: 25.0 mg/L"],[31.0,"Hour 31: 22.3 mg/L"],[32.0,"Hour 32: 19.8 mg/L"],[33.0,"Hour 33: 17.7 mg/L"],[34.0,"Hour 34: 15.7 mg/L"],[35.0,"Hour 35: 14.0 mg/L"],[36.0,"Hour 36: 25.0 mg/L"],[37.0,"Hour 37: 22.3 mg/L"],[38.0,"Hour 38: 19.8 mg/L"],[39.0,"Hour 39: 17.7 mg/L"],[40.0,"Hour 40: 15.7 mg/L"],[41.0,"Hour 41: 14.0 mg/L"],[42.0,"Hour 42: 25.0 mg/L"],[43.0,"Hour 43: 22.3 mg/L"],[44.0,"Hour 44: 19.8 mg/L"],[45.0,"Hour 45: 17.7 mg/L"],[46.0,"Hour 46: 15.7 mg/L"],[47.0,"Hour 47: 14.0 mg/L"],[48.0,"Hour 48: 25.0 mg/L"],[49.0,"Hour 49: 22.3 mg/L"],[50.0,"Hour 50: 19.8 mg/L"],[51.0,"Hour 51: 17.7 mg/L"],[52.0,"Hour 52: 15.7 mg/L"],[53.0,"Hour 53: 14.0 mg/L"],[54.0,"Hour 54: 25.0 mg/L"],[55.0,"Hour 55: 22.3 mg/L"],[56.0,"Hour 56: 19.8 mg/L"],[57.0,"Hour 57: 17.7 mg/L"],[58.0,"Hour 58: 15.7 mg/L"],[59.0,"Hour 59: 14.0 mg/L"],[60.0,"Hour 60: 25.0 mg/L"],[61.0,"Hour 61: 22.3 mg/L"],[62.0,"Hour 62: 19.8 mg/L"],[63.0,"Hour 63: 17.7 mg/L"],[64.0,"Hour 64: 15.7 mg/L"],[65.0,"Hour 65: 14.0 mg/L"],[66.0,"Hour 66: 25.0 mg/L"],[67.0,"Hour 67: 22.3 mg/L"],[68.0,"Hour 68: 19.8 mg/L"],[69.0,"Hour 69: 17.7 mg/L"],[70.0,"Hour 70: 15.7 mg/L"],[71.0,"Hour 71: 14.0 mg/L"]],"film":{"labels":["Hour 0","Hour 1","Hour 2","Hour 3","Hour 4","Hour 5","Hour 6","Hour 6","Hour 7","Hour 8","Hour 9","Hour 10","Hour 11","Hour 12","Hour 12","Hour 13","Hour 14","Hour 15","Hour 16","Hour 17","Hour 18","Hour 18","Hour 19","Hour 20","Hour 21","Hour 22","Hour 23","Hour 24","Hour 24","Hour 25","Hour 26","Hour 27","Hour 28","Hour 29","Hour 30","Hour 30","Hour 31","Hour 32","Hour 33","Hour 34","Hour 35","Hour 36","Hour 36","Hour 37","Hour 38","Hour 39","Hour 40","Hour 41","Hour 42","Hour 42","Hour 43","Hour 44","Hour 45","Hour 46","Hour 47","Hour 48","Hour 48","Hour 49","Hour 50","Hour 51","Hour 52","Hour 53","Hour 54","Hour 54","Hour 55","Hour 56","Hour 57","Hour 58","Hour 59","Hour 60","Hour 60","Hour 61","Hour 62","Hour 63","Hour 64","Hour 65","Hour 66","Hour 66","Hour 67","Hour 68","Hour 69","Hour 70","Hour 71"],"tracks":[{"p":[[0.0,12.5],[1.0,11.136],[2.0,9.921],[3.0,8.839],[4.0,7.875],[5.0,7.015],[6.0,6.25],[6.0,18.75],[7.0,16.704],[8.0,14.882],[9.0,13.258],[10.0,11.812],[11.0,10.523],[12.0,9.375],[12.0,21.875],[13.0,19.488],[14.0,17.362],[15.0,15.468],[16.0,13.78],[17.0,12.277],[18.0,10.938],[18.0,23.438],[19.0,20.88],[20.0,18.602],[21.0,16.573],[22.0,14.765],[23.0,13.154],[24.0,11.719],[24.0,24.219],[25.0,21.576],[26.0,19.222],[27.0,17.125],[28.0,15.257],[29.0,13.592],[30.0,12.109],[30.0,24.609],[31.0,21.924],[32.0,19.532],[33.0,17.401],[34.0,15.503],[35.0,13.812],[36.0,12.305],[36.0,24.805],[37.0,22.098],[38.0,19.687],[39.0,17.54],[40.0,15.626],[41.0,13.921],[42.0,12.402],[42.0,24.902],[43.0,22.185],[44.0,19.765],[45.0,17.609],[46.0,15.687],[47.0,13.976],[48.0,12.451],[48.0,24.951],[49.0,22.229],[50.0,19.804],[51.0,17.643],[52.0,15.718],[53.0,14.003],[54.0,12.476],[54.0,24.976],[55.0,22.251],[56.0,19.823],[57.0,17.66],[58.0,15.734],[59.0,14.017],[60.0,12.488],[60.0,24.988],[61.0,22.262],[62.0,19.833],[63.0,17.669],[64.0,15.741],[65.0,14.024],[66.0,12.494],[66.0,24.994],[67.0,22.267],[68.0,19.838],[69.0,17.673],[70.0,15.745],[71.0,14.027]],"c":-1,"trail":1},{"p":[[0.0,25.0],[1.0,22.272],[2.0,19.843],[3.0,17.678],[4.0,15.749],[5.0,14.031],[6.0,12.5],[6.0,25.0],[7.0,22.272],[8.0,19.843],[9.0,17.678],[10.0,15.749],[11.0,14.031],[12.0,12.5],[12.0,25.0],[13.0,22.272],[14.0,19.843],[15.0,17.678],[16.0,15.749],[17.0,14.031],[18.0,12.5],[18.0,25.0],[19.0,22.272],[20.0,19.843],[21.0,17.678],[22.0,15.749],[23.0,14.031],[24.0,12.5],[24.0,25.0],[25.0,22.272],[26.0,19.843],[27.0,17.678],[28.0,15.749],[29.0,14.031],[30.0,12.5],[30.0,25.0],[31.0,22.272],[32.0,19.843],[33.0,17.678],[34.0,15.749],[35.0,14.031],[36.0,12.5],[36.0,25.0],[37.0,22.272],[38.0,19.843],[39.0,17.678],[40.0,15.749],[41.0,14.031],[42.0,12.5],[42.0,25.0],[43.0,22.272],[44.0,19.843],[45.0,17.678],[46.0,15.749],[47.0,14.031],[48.0,12.5],[48.0,25.0],[49.0,22.272],[50.0,19.843],[51.0,17.678],[52.0,15.749],[53.0,14.031],[54.0,12.5],[54.0,25.0],[55.0,22.272],[56.0,19.843],[57.0,17.678],[58.0,15.749],[59.0,14.031],[60.0,12.5],[60.0,25.0],[61.0,22.272],[62.0,19.843],[63.0,17.678],[64.0,15.749],[65.0,14.031],[66.0,12.5],[66.0,25.0],[67.0,22.272],[68.0,19.843],[69.0,17.678],[70.0,15.749],[71.0,14.031]],"c":12,"trail":1}],"ms":130,"r":5,"still":82}},{"title":"Why not every 12 hours?","x":{"min":0,"max":72,"ticks":[[0,"0"],[12,"12"],[24,"24"],[36,"36"],[48,"48"],[60,"60"],[72,"72"]],"label":"Hours"},"y":{"min":0,"max":30,"ticks":[[0,"0"],[10.0,"10"],[25.0,"25"]],"label":"Drug level, in mg/L"},"cells":[[0,72,10.0,25.0,"#DCECE1",""]],"legend":[["#A9CFB6","Safe and working: 10 to 25 mg/L"]],"hover":[[0.0,"Hour 0: 18.8 mg/L"],[1.0,"Hour 1: 16.7 mg/L"],[2.0,"Hour 2: 14.9 mg/L"],[3.0,"Hour 3: 13.3 mg/L"],[4.0,"Hour 4: 11.8 mg/L"],[5.0,"Hour 5: 10.5 mg/L"],[6.0,"Hour 6: 9.4 mg/L"],[7.0,"Hour 7: 8.4 mg/L"],[8.0,"Hour 8: 7.4 mg/L"],[9.0,"Hour 9: 6.6 mg/L"],[10.0,"Hour 10: 5.9 mg/L"],[11.0,"Hour 11: 5.3 mg/L"],[12.0,"Hour 12: 23.4 mg/L"],[13.0,"Hour 13: 20.9 mg/L"],[14.0,"Hour 14: 18.6 mg/L"],[15.0,"Hour 15: 16.6 mg/L"],[16.0,"Hour 16: 14.8 mg/L"],[17.0,"Hour 17: 13.2 mg/L"],[18.0,"Hour 18: 11.7 mg/L"],[19.0,"Hour 19: 10.4 mg/L"],[20.0,"Hour 20: 9.3 mg/L"],[21.0,"Hour 21: 8.3 mg/L"],[22.0,"Hour 22: 7.4 mg/L"],[23.0,"Hour 23: 6.6 mg/L"],[24.0,"Hour 24: 24.6 mg/L"],[25.0,"Hour 25: 21.9 mg/L"],[26.0,"Hour 26: 19.5 mg/L"],[27.0,"Hour 27: 17.4 mg/L"],[28.0,"Hour 28: 15.5 mg/L"],[29.0,"Hour 29: 13.8 mg/L"],[30.0,"Hour 30: 12.3 mg/L"],[31.0,"Hour 31: 11.0 mg/L"],[32.0,"Hour 32: 9.8 mg/L"],[33.0,"Hour 33: 8.7 mg/L"],[34.0,"Hour 34: 7.8 mg/L"],[35.0,"Hour 35: 6.9 mg/L"],[36.0,"Hour 36: 24.9 mg/L"],[37.0,"Hour 37: 22.2 mg/L"],[38.0,"Hour 38: 19.8 mg/L"],[39.0,"Hour 39: 17.6 mg/L"],[40.0,"Hour 40: 15.7 mg/L"],[41.0,"Hour 41: 14.0 mg/L"],[42.0,"Hour 42: 12.5 mg/L"],[43.0,"Hour 43: 11.1 mg/L"],[44.0,"Hour 44: 9.9 mg/L"],[45.0,"Hour 45: 8.8 mg/L"],[46.0,"Hour 46: 7.8 mg/L"],[47.0,"Hour 47: 7.0 mg/L"],[48.0,"Hour 48: 25.0 mg/L"],[49.0,"Hour 49: 22.3 mg/L"],[50.0,"Hour 50: 19.8 mg/L"],[51.0,"Hour 51: 17.7 mg/L"],[52.0,"Hour 52: 15.7 mg/L"],[53.0,"Hour 53: 14.0 mg/L"],[54.0,"Hour 54: 12.5 mg/L"],[55.0,"Hour 55: 11.1 mg/L"],[56.0,"Hour 56: 9.9 mg/L"],[57.0,"Hour 57: 8.8 mg/L"],[58.0,"Hour 58: 7.9 mg/L"],[59.0,"Hour 59: 7.0 mg/L"],[60.0,"Hour 60: 25.0 mg/L"],[61.0,"Hour 61: 22.3 mg/L"],[62.0,"Hour 62: 19.8 mg/L"],[63.0,"Hour 63: 17.7 mg/L"],[64.0,"Hour 64: 15.7 mg/L"],[65.0,"Hour 65: 14.0 mg/L"],[66.0,"Hour 66: 12.5 mg/L"],[67.0,"Hour 67: 11.1 mg/L"],[68.0,"Hour 68: 9.9 mg/L"],[69.0,"Hour 69: 8.8 mg/L"],[70.0,"Hour 70: 7.9 mg/L"],[71.0,"Hour 71: 7.0 mg/L"]],"film":{"labels":["Hour 0","Hour 1","Hour 2","Hour 3","Hour 4","Hour 5","Hour 6","Hour 7","Hour 8","Hour 9","Hour 10","Hour 11","Hour 12","Hour 12","Hour 13","Hour 14","Hour 15","Hour 16","Hour 17","Hour 18","Hour 19","Hour 20","Hour 21","Hour 22","Hour 23","Hour 24","Hour 24","Hour 25","Hour 26","Hour 27","Hour 28","Hour 29","Hour 30","Hour 31","Hour 32","Hour 33","Hour 34","Hour 35","Hour 36","Hour 36","Hour 37","Hour 38","Hour 39","Hour 40","Hour 41","Hour 42","Hour 43","Hour 44","Hour 45","Hour 46","Hour 47","Hour 48","Hour 48","Hour 49","Hour 50","Hour 51","Hour 52","Hour 53","Hour 54","Hour 55","Hour 56","Hour 57","Hour 58","Hour 59","Hour 60","Hour 60","Hour 61","Hour 62","Hour 63","Hour 64","Hour 65","Hour 66","Hour 67","Hour 68","Hour 69","Hour 70","Hour 71"],"tracks":[{"p":[[0.0,18.75],[1.0,16.704],[2.0,14.882],[3.0,13.258],[4.0,11.812],[5.0,10.523],[6.0,9.375],[7.0,8.352],[8.0,7.441],[9.0,6.629],[10.0,5.906],[11.0,5.262],[12.0,4.688],[12.0,23.438],[13.0,20.88],[14.0,18.602],[15.0,16.573],[16.0,14.765],[17.0,13.154],[18.0,11.719],[19.0,10.44],[20.0,9.301],[21.0,8.286],[22.0,7.382],[23.0,6.577],[24.0,5.859],[24.0,24.609],[25.0,21.924],[26.0,19.532],[27.0,17.401],[28.0,15.503],[29.0,13.812],[30.0,12.305],[31.0,10.962],[32.0,9.766],[33.0,8.701],[34.0,7.751],[35.0,6.906],[36.0,6.152],[36.0,24.902],[37.0,22.185],[38.0,19.765],[39.0,17.609],[40.0,15.687],[41.0,13.976],[42.0,12.451],[43.0,11.093],[44.0,9.883],[45.0,8.804],[46.0,7.844],[47.0,6.988],[48.0,6.226],[48.0,24.976],[49.0,22.251],[50.0,19.823],[51.0,17.66],[52.0,15.734],[53.0,14.017],[54.0,12.488],[55.0,11.125],[56.0,9.912],[57.0,8.83],[58.0,7.867],[59.0,7.009],[60.0,6.244],[60.0,24.994],[61.0,22.267],[62.0,19.838],[63.0,17.673],[64.0,15.745],[65.0,14.027],[66.0,12.497],[67.0,11.134],[68.0,9.919],[69.0,8.837],[70.0,7.873],[71.0,7.014]],"c":11,"trail":1}],"ms":130,"r":5,"still":76}}],"n":0,"tips":null,"height":380,"pick":false,"r":4.5});</script>
 <ul class="sg-tiles"><li class="sg-tile"><div class="sg-tile-in"><span class="sg-tile-value">7.9 h</span><span class="sg-tile-label">longest safe interval: ln(c_max / c_min) ÷ k</span></div></li><li class="sg-tile"><div class="sg-tile-in"><span class="sg-tile-value">12.5 mg/L</span><span class="sg-tile-label">dose every 6 hours (steady peak exactly 25 mg/L)</span></div></li><li class="sg-tile"><div class="sg-tile-in"><span class="sg-tile-value">4 doses</span><span class="sg-tile-label">to reach 90% of the steady state without a loading dose</span></div></li></ul>
 <h3>The problem</h3>
 <p>A drug is effective above 10 mg/L in the blood and toxic above 25 mg/L. The body clears it at a rate proportional to the amount present, with a half-life of 6 hours. Each dose raises the concentration at once by the dose size <span class="sg-im"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>D</mi></mrow></math></span>. What schedule keeps the patient inside the window?</p>
@@ -441,7 +877,37 @@ window.SGW = SGW;
                              ['Doses to 90% of steady state', n90, '', 0]]};
           }});</script>
 <h3>Key findings</h3>
-<ul class="sg-findings"><li>The longest safe interval depends only on the <strong>width of the window</strong> and the half-life: <span class="sg-im"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003C4;</mi><mrow><mo>max</mo></mrow></msub><mo>&#x0003D;</mo><msub><mi>t</mi><mrow><mn>1</mn><mo>&#x0002F;</mo><mn>2</mn></mrow></msub><mspace width="0.167em" /><msub><mi>log</mi><mn>2</mn></msub><mo stretchy="false">&#x00028;</mo><msub><mi>c</mi><mrow><mo>max</mo></mrow></msub><mo>&#x0002F;</mo><msub><mi>c</mi><mrow><mo>min</mo></mrow></msub><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mn>7.9</mn></mrow></math></span> hours. A narrow window forces frequent doses.</li><li>Without a loading dose the trough first reaches 10 mg/L only after dose 3; it takes 4 doses (18 hours) to reach 90% of the steady peak, whatever the dose size.</li><li>A first dose of <span class="sg-im"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>c</mi><mrow><mtext>peak</mtext></mrow></msub><mo>&#x0003D;</mo><mn>25</mn></mrow></math></span> mg/L (an extra 12.5 mg/L) puts the patient at steady state immediately.</li></ul>
+<style>
+.sg-study ul.sg-findings.sgf{grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:.9rem}
+.sg-study ul.sgf>li{background:#fff;border:1px solid var(--sg-line);border-top:4px solid var(--sg-forest);border-radius:10px;
+  padding:1.1rem 1.2rem 1rem;display:flex;flex-direction:column}
+.sg-study ul.sgf>li:nth-child(3n+2){border-top-color:var(--sg-brass)}
+.sg-study ul.sgf>li:nth-child(3n){border-top-color:var(--sg-night)}
+.sg-study ul.sgf>li:last-child:nth-child(odd){grid-column:1/-1}
+.sg-study ul.sgf>li::before{content:none}
+.sg-study ul.sgf>li:hover{border-color:var(--sg-slate);box-shadow:0 10px 24px rgba(6,47,79,.10)}
+.sg-study .sgf .sg-tile-value{font-size:2.3rem;margin:0 0 .2rem}
+.sg-study .sgf-title{font-weight:600;color:var(--sg-ink);line-height:1.4;margin:0 0 .8rem}
+.sg-study .sgf-viz{margin:0 0 .9rem}
+.sg-study .sgf-pips{display:flex;flex-wrap:wrap;gap:5px;max-width:420px}
+.sg-study .sgf-pips i{width:14px;height:14px;border-radius:50%;background:var(--sg-line)}
+.sg-study .sgf-pips.sgf-many{gap:3px;max-width:340px}
+.sg-study .sgf-pips.sgf-many i{width:10px;height:10px}
+.sg-study .sgf-pips i.sgf-on{background:var(--sg-forest)}
+.sg-study .sgf-row{margin:0 0 .5rem;font-size:.8rem;color:var(--sg-muted)}
+.sg-study .sgf-row span{display:flex;justify-content:space-between;gap:.8rem;margin-bottom:.2rem}
+.sg-study .sgf-row b{color:var(--sg-ink);font-weight:600;white-space:nowrap}
+.sg-study .sgf-track{height:12px;background:var(--sg-mist);border-radius:0 4px 4px 0;overflow:hidden}
+.sg-study .sgf-track i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--sg-slate);transform-origin:left}
+.sg-study .sgf-track i.sgf-on{background:var(--sg-forest)}
+.sg-study .sgf-key{font-size:.76rem;color:var(--sg-muted);margin:.45rem 0 0}
+.sg-study .sgf-detail{font-size:.84rem;line-height:1.55;color:var(--sg-muted);margin:auto 0 0;padding-top:.7rem;border-top:1px solid var(--sg-line)}
+.sg-study.sg-js .sgf.sg-reveal .sgf-pips i.sgf-on{background:var(--sg-line);transition:background-color .3s ease calc(var(--p)*1.4s + .4s)}
+.sg-study.sg-js .sgf.sg-reveal.sg-in .sgf-pips i.sgf-on{background:var(--sg-forest)}
+.sg-study.sg-js .sgf.sg-reveal .sgf-track i{transform:scaleX(0);transition:transform 1s cubic-bezier(.2,.7,.2,1) calc(var(--p)*.6s + .4s)}
+.sg-study.sg-js .sgf.sg-reveal.sg-in .sgf-track i{transform:none}
+</style>
+<ul class="sg-findings sgf"><li><span class="sg-tile-value">7.9 hours</span><p class="sgf-title">is the longest safe gap between doses</p><div class="sgf-viz"><div class="sgf-row"><span>Every 6 hours<b>12.5 mg/L</b></span><div class="sgf-track"><i class="sgf-on" style="width:50.0%;--p:0.00"></i></div></div><div class="sgf-row"><span>Every 12 hours<b>6.2 mg/L</b></span><div class="sgf-track"><i style="width:25.0%;--p:0.50"></i></div></div><p class="sgf-key">Lowest level between doses. It needs to stay above 10.</p></div><p class="sgf-detail">The longest safe interval depends only on the <strong>width of the window</strong> and the half-life: <span class="sg-im"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003C4;</mi><mrow><mo>max</mo></mrow></msub><mo>&#x0003D;</mo><msub><mi>t</mi><mrow><mn>1</mn><mo>&#x0002F;</mo><mn>2</mn></mrow></msub><mspace width="0.167em" /><msub><mi>log</mi><mn>2</mn></msub><mo stretchy="false">&#x00028;</mo><msub><mi>c</mi><mrow><mo>max</mo></mrow></msub><mo>&#x0002F;</mo><msub><mi>c</mi><mrow><mo>min</mo></mrow></msub><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mn>7.9</mn></mrow></math></span> hours. A narrow window forces frequent doses.</p></li><li><span class="sg-tile-value">4 doses</span><p class="sgf-title">to get close to the full level, whatever the dose</p><div class="sgf-viz"><div class="sgf-row"><span>After dose 1<b>50%</b></span><div class="sgf-track"><i style="width:50.0%;--p:0.00"></i></div></div><div class="sgf-row"><span>After dose 2<b>75%</b></span><div class="sgf-track"><i style="width:75.0%;--p:0.25"></i></div></div><div class="sgf-row"><span>After dose 3<b>88%</b></span><div class="sgf-track"><i style="width:87.5%;--p:0.50"></i></div></div><div class="sgf-row"><span>After dose 4<b>94%</b></span><div class="sgf-track"><i class="sgf-on" style="width:93.8%;--p:0.75"></i></div></div><p class="sgf-key">Share of the final peak.</p></div><p class="sgf-detail">Without a loading dose the trough first reaches 10 mg/L only after dose 3; it takes 4 doses (18 hours) to reach 90% of the steady peak, whatever the dose size.</p></li><li><span class="sg-tile-value">+12.5 mg/L</span><p class="sgf-title">on the first dose skips the build-up</p><div class="sgf-viz"><div class="sgf-row"><span>First dose, boosted<b>25.0</b></span><div class="sgf-track"><i class="sgf-on" style="width:83.3%;--p:0.00"></i></div></div><div class="sgf-row"><span>Regular dose<b>12.5</b></span><div class="sgf-track"><i style="width:41.7%;--p:0.50"></i></div></div><p class="sgf-key">mg/L added by one dose.</p></div><p class="sgf-detail">A first dose of <span class="sg-im"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>c</mi><mrow><mtext>peak</mtext></mrow></msub><mo>&#x0003D;</mo><mn>25</mn></mrow></math></span> mg/L (an extra 12.5 mg/L) puts the patient at steady state immediately.</p></li></ul>
 <pre class="sg-code"><code>from books.concrete_mathematics import growth as g
 k = g.rate_from_half_life(6.0)
 dose, interval = g.dosing_regimen(k, c_min=10.0, c_max=25.0)

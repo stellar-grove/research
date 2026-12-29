@@ -186,8 +186,444 @@ body{margin:0;background:#fff;color:#0D1C24;font-family:'Montserrat',system-ui,-
 </style>
 <div class="sg-study">
 <header class="sg-hero"><p class="sg-kicker">Stellar Grove · Concrete Mathematical Modelling</p><h2 class="sg-title">Predators, prey and the paradox of enrichment</h2><p class="sg-question">Feed the prey more and you'd expect a steadier, larger system. Why does it start to oscillate instead?</p></header>
-<p class="sg-note">Chapter 10 · Further dynamical systems. A worked example rebuilt from the chapter's topic in Mike Mesterton-Gibbons, *A Concrete Approach to Mathematical Modelling*; the scenario and numbers are our own illustration, not the book's text.</p>
+<p class="sg-note">Chapter 10 · Further dynamical systems. A worked example rebuilt from the chapter's topic in Mike Mesterton-Gibbons, <em>A Concrete Approach to Mathematical Modelling</em>; the scenario and numbers are our own illustration, not the book's text.</p>
 <p class="sg-headline"><strong>Headline:</strong> Below a carrying capacity of <strong>3.0</strong> the populations settle down; above it the equilibrium turns into an unstable spiral and the system locks onto a <strong>limit cycle</strong>. At K = 5 prey swing between 0.0027 and 3.56 every <strong>25 time units</strong>.</p>
+<style>
+.sg-study .sga{position:relative;background:#fff;border:1px solid var(--sg-line);border-radius:10px;padding:1rem 1.1rem;margin:0 0 1.75rem}
+.sg-study .sga-kicker{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--sg-muted);margin:0 0 .6rem}
+.sg-study .sga-stage{position:relative}
+.sg-study .sga-stage svg{display:block;width:100%;overflow:visible}
+.sg-study .sga text{font-family:var(--sg-body);font-size:12px;fill:#4A5E6D}
+.sg-study .sga text.sga-strong{fill:#0D1C24;font-weight:600}
+.sg-study .sga text.sga-halo{paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.sg-study .sga-grid{stroke:#E3E9EC;stroke-width:1}
+.sg-study .sga-axis{stroke:#9FB6C6;stroke-width:1}
+.sg-study .sga-ref{stroke:#4A5E6D;stroke-width:1.5;stroke-dasharray:6 4}
+.sg-study .sga-shade{fill:#EEF2F1}
+.sg-study .sga-dot{stroke:#fff;stroke-width:1.5;transition:transform .95s cubic-bezier(.5,0,.2,1),opacity .5s ease,fill .5s ease}
+.sg-study .sga-truth{fill:#fff;fill-opacity:.01;stroke:#0D1C24;stroke-width:1.5}
+.sg-study .sga-layer{animation:sg-fade .5s ease both}
+.sg-study .sga-grow{transform-box:fill-box;animation:sga-grow .8s cubic-bezier(.2,.7,.2,1) both}
+.sg-study .sga-pop{transform-box:fill-box;transform-origin:center;animation:sga-pop .45s cubic-bezier(.3,1.5,.5,1) both}
+.sg-study .sga-late{animation:sg-fade .5s ease .7s both}
+.sg-study .sga-line{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;animation:sga-line 1.5s cubic-bezier(.5,0,.3,1) both}
+.sg-study .sga-still .sga-layer,.sg-study .sga-still .sga-layer *{animation:none!important}
+.sg-study .sga-still .sga-dot{transition:none!important}
+.sg-study .sga-tip{position:absolute;top:0;left:0;display:none;pointer-events:none;background:#fff;border:1px solid var(--sg-line);
+  border-radius:6px;padding:.3rem .55rem;font-size:.76rem;line-height:1.45;color:var(--sg-ink);box-shadow:0 4px 14px rgba(6,47,79,.14);
+  max-width:230px;z-index:2}
+.sg-study .sga-legend{display:flex;flex-wrap:wrap;gap:.2rem 1rem;list-style:none;margin:.5rem 0 0;padding:0;font-size:.78rem;color:var(--sg-muted);line-height:1.65;min-height:1.65em}
+.sg-study .sga-legend li{display:flex;align-items:center;gap:.4rem;margin:0}
+.sg-study .sga-key{width:10px;height:10px;border-radius:50%;flex:none}
+.sg-study .sga-key.sga-dia{border-radius:0;transform:rotate(45deg) scale(.8);border:1.5px solid #0D1C24}
+.sg-study .sga-pick{display:flex;align-items:center;gap:.4rem;font:inherit;color:inherit;background:none;border:1px solid transparent;border-radius:999px;padding:.1rem .55rem;margin-left:-.55rem;min-height:28px;cursor:pointer}
+.sg-study .sga-pick:hover{background:var(--sg-mist)}
+.sg-study .sga-pick[aria-pressed=true]{border-color:var(--sg-navy);color:var(--sg-ink)}
+.sg-study .sga-pick:focus-visible{outline:2px solid var(--sg-forest)}
+.sg-study .sga-steps{margin:0 0 1rem}
+.sg-study .sga-steps strong{color:var(--sg-navy)}
+.sg-study .sga-live .sga-steps{display:grid;list-style:none;padding:0;margin:.8rem 0 .9rem;border-top:1px solid var(--sg-line);padding-top:.8rem}
+.sg-study .sga-live .sga-steps li{grid-area:1/1;margin:0;visibility:hidden;opacity:0;transition:opacity .4s ease}
+.sg-study .sga-live .sga-steps li.sga-on{visibility:visible;opacity:1}
+.sg-study .sga-live .sga-steps strong{display:block;font-family:var(--sg-head);font-weight:400;font-size:1.15rem;margin-bottom:.15rem}
+.sg-study .sga-bar{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.sg-study .sga-btn{font:600 .8rem var(--sg-body);color:var(--sg-navy);background:#fff;border:1px solid var(--sg-slate);border-radius:999px;
+  min-height:36px;padding:0 .95rem;cursor:pointer;transition:background-color .2s ease}
+.sg-study .sga-btn:hover{background:var(--sg-mist)}
+.sg-study .sga-btn:disabled{opacity:.4;cursor:default}
+.sg-study .sga-btn.sga-main{background:var(--sg-navy);border-color:var(--sg-navy);color:#fff;min-width:88px}
+.sg-study .sga-btn:focus-visible,.sg-study .sga-jump:focus-visible{outline:2px solid var(--sg-forest);outline-offset:2px}
+.sg-study .sga-jumps{display:flex;gap:4px;flex:1 1 160px}
+.sg-study .sga-jump{flex:1;height:32px;padding:0;border:0;background:none;cursor:pointer}
+.sg-study .sga-jump::before{content:"";display:block;height:5px;border-radius:3px;background:var(--sg-line);transition:background-color .3s ease}
+.sg-study .sga-jump:hover::before{background:var(--sg-slate)}
+.sg-study .sga-jump.sga-done::before{background:var(--sg-forest)}
+.sg-study .sga-replay{float:right;min-height:30px;font-size:.74rem;margin:0 0 .4rem .6rem}
+.sg-study .sga-head{font-size:.92rem;font-weight:600;color:var(--sg-navy);margin:0 0 .5rem}
+.sg-study .sga-panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:1rem;clear:both}
+.sg-study .sga-panels .sga{border:0;padding:0;margin:0}
+.sg-study .sga details{margin:.7rem 0 0;font-size:.8rem;color:var(--sg-muted)}
+.sg-study .sga summary{cursor:pointer}
+.sg-study .sga details .sg-table{max-height:260px;overflow:auto;margin:.5rem 0 0}
+.sg-study .sga details table{min-width:0}
+@keyframes sga-grow{from{transform:scaleX(0)}to{transform:none}}
+@keyframes sga-pop{from{transform:scale(0);opacity:0}to{transform:none;opacity:1}}
+@keyframes sga-line{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+</style>
+<script>
+(function(){
+  if (window.SGA) return;
+  var COLORS = ["#1D5B92", "#A97E2C", "#1F6F3D", "#439CCC", "#9E366F", "#6A55B8", "#A54A28", "#A5679F"], GROUPS = ["#1D5B92", "#B58A1E", "#26804C", "#439CCC", "#8E2A5E", "#8566DC"], NAVY = '#062F4F', GRAY = '#7F8F9B', NS = 'http://www.w3.org/2000/svg', uid = 0;
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function color(c){ return typeof c === 'string' ? c : c === undefined ? COLORS[0] : c === -2 ? NAVY : c < 0 ? GRAY : c >= 10 ? GROUPS[c - 10] : COLORS[c]; }
+  function el(tag, attrs, parent, text){
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function h(tag, cls, parent, text){
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function diamond(x, y, r){ return 'M' + x + ' ' + (y - r) + 'l' + r + ' ' + r + 'l' + (-r) + ' ' + r + 'l' + (-r) + ' ' + (-r) + 'z'; }
+
+  // The drawing surface shared by stories and charts.
+  function Stage(box, cfg){
+    var H = cfg.height || 360, stage = h('div', 'sga-stage', box), svg = el('svg', {height: H, 'aria-hidden': 'true'}, stage);
+    var under = el('g', {}, svg), dotsG = el('g', {}, svg), over = el('g', {}, svg), tip = h('div', 'sga-tip', stage);
+    var legend = h('ul', 'sga-legend', box), clip = 'sga-c' + (++uid), circles = [], at = [], rowsAt = [], cellsAt = [], scene = null, W = 0, picked = null;
+    var n = cfg.n || 0;
+    for (var i = 0; i < n; i++) {
+      var c = el('circle', {r: cfg.r || 4.5, 'class': 'sga-dot'}, dotsG);
+      c.style.opacity = 0;
+      circles.push(c);
+    }
+    function fade(){
+      circles.forEach(function(c, i){ var p = scene.dots && scene.dots[i];
+        c.style.opacity = !p ? 0 : picked !== null && p[2] !== picked ? .08 : p[3] === undefined ? .9 : p[3]; });
+      legend.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed', String(+b.dataset.c === picked)); });
+    }
+    var run = 0, held = false;
+    // One polygon morphs through the frames; each finished frame leaves a faint outline behind.
+    function radar(s, o, still){
+      var q = s.radar, n = q.axes.length, F = q.frames, me = ++run, cy = H / 2 + 4, cx = W / 2;
+      var rad = Math.min(H / 2 - 34, (W / 2 - 42) / .87);   // labels sit above/below the corners, so phones keep the width
+      function pt(k, v){ var a = -Math.PI / 2 + 2 * Math.PI * k / n, d = rad * v / q.max; return [cx + d * Math.cos(a), cy + d * Math.sin(a)]; }
+      function shape(vals){ return 'M' + vals.map(function(v, k){ var p = pt(k, v); return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('L') + 'Z'; }
+      function all(v){ return q.axes.map(function(){ return v; }); }
+      q.rings.forEach(function(v){
+        el('path', {d: shape(all(v)), 'class': 'sga-grid', fill: 'none'}, o); });
+      q.axes.forEach(function(a, k){
+        var e = pt(k, q.max);
+        el('line', {x1: cx, y1: cy, x2: e[0], y2: e[1], 'class': 'sga-grid'}, o);
+        
+        var t = el('text', {y: e[1] + (e[1] <= cy ? -12 : 20), 'class': 'sga-strong sga-halo'}, o, a.label), w = t.getComputedTextLength();
+        // side labels lean outward, away from the shape, but never leave the stage
+        var x = Math.abs(e[0] - cx) < 2 ? e[0] - w / 2 : e[0] < cx ? e[0] + 8 - w : e[0] - 8;
+        t.setAttribute('x', Math.max(0, Math.min(W - w, x))); });
+      var trail = el('g', {}, o);
+      var body = el('path', {fill: NAVY, 'fill-opacity': .12, stroke: NAVY, 'stroke-width': 2, 'stroke-linejoin': 'round'}, o);
+      if (q.ref) el('path', {d: shape(all(q.ref.v)), 'class': 'sga-ref', fill: 'none'}, o);
+      var dots = q.axes.map(function(a){ return el('circle', {r: 6, fill: color(a.c), stroke: '#fff', 'stroke-width': 1.5}, o); });
+      q.rings.forEach(function(v){   // scale numbers, on top, halfway between the last spoke and the first
+        var a = pt(0, v), b = pt(n - 1, v);
+        el('text', {x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 + 4, 'text-anchor': 'middle', 'class': 'sga-halo'}, o, String(v)); });
+      var name = el('text', {x: 0, y: 24, 'class': 'sga-strong', style: 'font-size:22px'}, o);
+      if (q.ref) {
+        el('line', {x1: 0, x2: 26, y1: H - 14, y2: H - 14, 'class': 'sga-ref'}, o);
+        el('text', {x: 32, y: H - 10}, o, q.ref.label);
+      }
+      function put(vals, label){
+        body.setAttribute('d', shape(vals)); name.textContent = label;
+        dots.forEach(function(c, k){ var p = pt(k, vals[k]); c.setAttribute('cx', p[0]); c.setAttribute('cy', p[1]); }); }
+      function ghost(i){ el('path', {d: shape(F[i][1]), fill: 'none', stroke: NAVY, 'stroke-opacity': .2}, trail); }
+      if (still || reduce) { F.forEach(function(f, i){ ghost(i); }); put(F[F.length - 1][1], F[F.length - 1][0]); return; }
+      var i = 0, left = 700, last = null, MOVE = 550, REST = 450;
+      put(F[0][1], F[0][0]);
+      function step(now){
+        if (me !== run) return;
+        if (last !== null && !held) left -= Math.min(100, now - last);
+        last = now;
+        if (left <= 0) { ghost(i); i++; left = MOVE + REST; }
+        if (i > 0) {
+          var p = Math.min(1, (MOVE + REST - left) / MOVE), z = p * p * (3 - 2 * p);
+          put(F[i][1].map(function(v, k){ return F[i - 1][1][k] + (v - F[i - 1][1][k]) * z; }), F[i][0]);
+          if (i === F.length - 1 && p === 1) { ghost(i); return; }
+        }
+        requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+    function film(s, o, still, px, py, area){
+      var q = s.film, last = q.labels.length - 1, me = run, id = clip + 'f', cp = el('clipPath', {id: id}, o);
+      el('rect', {x: area[0], y: area[1] - 8, width: area[2], height: area[3] + 16}, cp);
+      var g = el('g', {'clip-path': 'url(#' + id + ')'}, o), paths = el('g', {}, g), marks = el('g', {}, g);
+      var name = el('text', {x: W - 14, y: 20, 'text-anchor': 'end', 'class': 'sga-strong sga-halo', style: 'font-size:17px'}, o);
+      var links = (q.links || []).map(function(k){ return el('line', {stroke: color(k[2]), 'stroke-width': 2.5}, paths); });
+      var w = q.box ? px(q.box[0]) - px(0) : 0;
+      var T = q.tracks.map(function(t){
+        var m = q.box && t.r === undefined ? el('rect', {width: Math.max(3, w), height: q.box[1], rx: 3, y: -q.box[1] / 2, x: -Math.max(3, w)}, marks)
+                      : el('circle', {r: t.r === undefined ? q.r : t.r, stroke: '#fff', 'stroke-width': t.r === 0 ? 0 : 1.5}, marks);
+        return {t: t, s: t.s || 0, m: m, k: -1, d: '',
+          path: t.trail ? el('path', {fill: 'none', stroke: color(t.c), 'stroke-width': t.faint ? 1.2 : 2, 'stroke-opacity': t.faint ? .35 : 1, 'stroke-linejoin': 'round'}, paths) : null}; });
+      function xy(p){ return px(p[0]).toFixed(1) + ' ' + py(p[1]).toFixed(1); }
+      function show(f){
+        T.forEach(function(a){
+          var P = a.t.p, k = f - a.s, on = k >= 0 && (k <= P.length - 1 || a.t.stay);
+          a.m.style.display = on ? '' : 'none'; a.at = null;
+          if (k < 0) return;
+          k = Math.min(k, P.length - 1);
+          var i = Math.floor(k), j = Math.min(i + 1, P.length - 1), z = k - i;
+          var now = [P[i][0] + (P[j][0] - P[i][0]) * z, P[i][1] + (P[j][1] - P[i][1]) * z];
+          a.at = [px(now[0]), py(now[1])];
+          a.m.setAttribute('transform', 'translate(' + a.at[0].toFixed(1) + ' ' + a.at[1].toFixed(1) + ')');
+          a.m.setAttribute('fill', color(P[i][2] === undefined ? a.t.c : P[i][2]));
+          if (a.path) {
+            while (a.k < i) { a.k++; a.d += (a.k ? 'L' : 'M') + xy(P[a.k]); }
+            a.path.setAttribute('d', a.d + 'L' + xy(now));
+          } });
+        links.forEach(function(e, n){
+          var a = T[q.links[n][0]].at, b = T[q.links[n][1]].at;
+          e.style.display = a && b ? '' : 'none';
+          if (a && b) { e.setAttribute('x1', a[0]); e.setAttribute('y1', a[1]); e.setAttribute('x2', b[0]); e.setAttribute('y2', b[1]); } });
+        name.textContent = q.labels[Math.min(last, Math.floor(f + .001))];
+      }
+      if (still || reduce) { show(q.still); return; }
+      var f = 0, wait = 700, before = null;
+      cfg.rolling = true;
+      show(0);
+      function step(now){
+        if (me !== run) return;
+        var dt = before === null || held ? 0 : Math.min(100, now - before);
+        before = now;
+        if (wait > 0) wait -= dt; else { f = Math.min(last, f + dt / q.ms); show(f); }
+        if (f < last) requestAnimationFrame(step); else { cfg.rolling = false; if (cfg.rolled) cfg.rolled(); }
+      }
+      requestAnimationFrame(step);
+    }
+    function draw(s, still){
+      run++; held = false;
+      scene = s;
+      W = stage.clientWidth || 600;
+      box.classList.toggle('sga-still', !!still);
+      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+      under.textContent = ''; over.textContent = ''; tip.style.display = 'none'; rowsAt = []; cellsAt = [];
+      var u = el('g', {'class': 'sga-layer'}, under), o = el('g', {'class': 'sga-layer'}, over);
+      var X = s.x || {min: 0, max: 1}, Y = s.y || {min: 0, max: 1};
+      var L = s.y ? 44 : 10, R = 14, T = s.y && s.y.label ? 34 : 14, T = s.film ? 34 : T, B = s.x ? 46 : 12;
+      function px(v){ return L + (v - X.min) / (X.max - X.min) * (W - L - R); }
+      function py(v){ return H - B - (v - Y.min) / (Y.max - Y.min) * (H - T - B); }
+      if (s.shade) {
+        el('rect', {x: px(s.shade.x0), y: T, width: px(s.shade.x1) - px(s.shade.x0), height: H - T - B, 'class': 'sga-shade'}, u);
+        if (s.shade.label) s.shade.label.split('\n').forEach(function(t, k){
+          el('text', {x: (px(s.shade.x0) + px(s.shade.x1)) / 2, y: T + 18 + 16 * k, 'text-anchor': 'middle', 'class': 'sga-strong'}, u, t); });
+      }
+      function tick(t){ return Array.isArray(t) ? t : [t, String(t).replace('-', '\u2212')]; }
+      if (s.y) {
+        (s.y.ticks || []).map(tick).forEach(function(t){
+          el('line', {x1: L, x2: W - R, y1: py(t[0]), y2: py(t[0]), 'class': 'sga-grid'}, u);
+          el('text', {x: L - 8, y: py(t[0]) + 4, 'text-anchor': 'end'}, u, t[1]); });
+        if (s.y.label) el('text', {x: 0, y: 14}, u, s.y.label);
+      }
+      if (s.x) {
+        var ticks = (s.x.ticks || []).map(tick), room = (W - L - R) / Math.max(1, ticks.length);
+        var skip = room < Math.max.apply(null, ticks.map(function(t){ return t[1].length; }).concat(1)) * 7.5 ? 2 : 1;
+        ticks.forEach(function(t, k){
+          if (!s.y || s.rows) el('line', {x1: px(t[0]), x2: px(t[0]), y1: T, y2: H - B, 'class': 'sga-grid'}, u);
+          if (k % skip === 0) el('text', {x: px(t[0]), y: H - B + 18, 'text-anchor': 'middle'}, u, t[1]); });
+        el('line', {x1: L, x2: W - R, y1: H - B, y2: H - B, 'class': 'sga-axis'}, u);
+        if (s.x.label) el('text', {x: (L + W - R) / 2, y: H - 6, 'text-anchor': 'middle'}, u, s.x.label);
+      }
+      (s.cells || []).forEach(function(q){
+        var a = px(q[0]), b = py(q[3]), w = px(q[1]) - a, t = py(q[2]) - b;
+        el('rect', {x: a, y: b, width: w + .5, height: t + .5, fill: q[4], 'class': 'sga-late',
+          style: 'animation-delay:' + ((a - L) / (W - L - R) * .9).toFixed(2) + 's'}, u);
+        cellsAt.push([a, b, w, t, q[5]]); });
+      if (s.band) {
+        var cp = el('clipPath', {id: clip}, u);
+        el('rect', {x: L, y: 0, width: W - L - R, height: H, 'class': 'sga-grow', style: 'animation-duration:1.5s'}, cp);
+        var top = s.band.map(function(b){ return px(b[0]) + ' ' + py(b[2]); });
+        var low = s.band.map(function(b){ return px(b[0]) + ' ' + py(b[1]); }).reverse();
+        el('path', {d: 'M' + top.concat(low).join('L') + 'Z', fill: COLORS[0], 'fill-opacity': .14, 'clip-path': 'url(#' + clip + ')'}, u);
+      }
+      (s.refs || []).forEach(function(r){
+        var a = r.axis === 'x' ? {x1: px(r.v), x2: px(r.v), y1: T, y2: H - B} : {x1: L, x2: W - R, y1: py(r.v), y2: py(r.v)};
+        a['class'] = 'sga-ref';
+        el('line', a, u);
+        if (r.label) el('text', r.axis === 'x' ? {x: px(r.v) + 6, y: T + 12, 'class': 'sga-halo'}
+          : {x: L + 6, y: py(r.v) + 17, 'class': 'sga-strong sga-halo'}, o, r.label);
+      });
+      (s.lines || []).forEach(function(q){
+        var a = {d: 'M' + q.pts.map(function(p){ return px(p[0]).toFixed(1) + ' ' + py(p[1]).toFixed(1); }).join('L'), stroke: color(q.c)};
+        // a dashed curve can't also use dashes to draw itself, so it fades in after the solid ones
+        if (q.dash) { a.fill = 'none'; a['stroke-width'] = 1.5; a['stroke-dasharray'] = '5 4'; a['class'] = 'sga-late'; }
+        else { a.pathLength = 1; a['class'] = 'sga-line'; }
+        el('path', a, o); });
+      (s.hover || []).forEach(function(q){ rowsAt.push({x: px(q[0]), y: null, tip: q[1]}); });
+      if (s.line) {
+        el('path', {d: 'M' + s.line.map(function(p){ return px(p[0]) + ' ' + py(p[1]); }).join('L'), pathLength: 1,
+          stroke: color(s.linec), 'class': 'sga-line'}, o);
+        s.line.forEach(function(p, k){
+          el('circle', {cx: px(p[0]), cy: py(p[1]), r: 4, fill: color(s.linec), stroke: '#fff', 'stroke-width': 1.5, 'class': 'sga-pop',
+            style: 'animation-delay:' + (k / s.line.length * 1.3).toFixed(2) + 's'}, o);
+          rowsAt.push({x: px(p[0]), y: null, tip: p[2]}); });
+      }
+      if (s.rows) {
+        var slot = (H - T - B) / s.rows.length, base = s.base || 0;
+        if (s.base !== undefined) el('line', {x1: px(base), x2: px(base), y1: T, y2: H - B, 'class': 'sga-axis'}, u);
+        s.rows.forEach(function(r, k){
+          var y0 = T + slot * k, mid = y0 + slot * .665, d = (k * .12).toFixed(2) + 's', x = px(r.v), b = px(base), c = color(r.c);
+          var left = Math.min(x, b), w = Math.abs(x - b), neg = r.v < base;
+          var plate = el('rect', {y: y0 + slot * .165 - 8, x: L - 2, height: 17, fill: '#fff'}, o);   // keeps gridlines out of the label
+          var name = el('text', {x: L, y: y0 + slot * .165 + 5}, o, r.label);
+          plate.setAttribute('width', name.getComputedTextLength() + 6);
+          if (s.rowstyle === 'interval') {
+            el('line', {x1: px(r.lo), x2: px(r.hi), y1: mid, y2: mid, stroke: c, 'stroke-width': 2, 'class': 'sga-grow',
+              style: 'transform-origin:center;animation-delay:' + d}, o);
+            el('circle', {cx: x, cy: mid, r: 5, fill: c, stroke: '#fff', 'stroke-width': 1.5, 'class': 'sga-pop', style: 'animation-delay:' + d}, o);
+            if (r.truth !== undefined) el('path', {d: diamond(px(r.truth), mid, 7), 'class': 'sga-truth sga-pop',
+              style: 'animation-delay:' + (.9 + k * .12).toFixed(2) + 's'}, o);
+          } else {
+            var st = 'transform-origin:' + (neg ? 'right' : 'left') + ' center;animation-delay:' + d;
+            if (s.rowstyle === 'dot') {
+              el('rect', {x: left, y: mid - 1.5, width: w, height: 3, fill: c, 'class': 'sga-grow', style: st}, o);
+              el('circle', {cx: x, cy: mid, r: 7, fill: c, 'class': 'sga-pop', style: 'animation-delay:.6s'}, o);
+            } else {
+              var q = Math.min(4, w), hh = slot * .67, e = neg ? -1 : 1, yt = mid - hh / 2;   // bars fill 67% of the slot
+              el('path', {d: 'M' + b + ' ' + yt + 'H' + (x - e * q) + 'Q' + x + ' ' + yt + ' ' + x + ' ' + (yt + q) + 'V' + (yt + hh - q) +
+                'Q' + x + ' ' + (yt + hh) + ' ' + (x - e * q) + ' ' + (yt + hh) + 'H' + b + 'Z', fill: c, 'class': 'sga-grow', style: st}, o);
+            }
+          }
+          if (r.text) {
+            var gap = s.rowstyle === 'dot' ? 14 : 8, out = neg ? x - gap : x + gap, wide = r.text.length * 8;
+            var flip = neg ? out - wide < 0 : out + wide > W;   // no room past the end: sit on the other side, above the mark
+            el('text', {x: flip ? x : out, y: flip ? mid - 13 : mid + 4, 'text-anchor': flip ? (neg ? 'start' : 'end') : (neg ? 'end' : 'start'),
+              'class': 'sga-strong sga-halo sga-late'}, o, r.text);
+          }
+          rowsAt.push({x: null, y: mid, h: slot / 2, tip: r.tip});
+        });
+      }
+      if (s.radar) radar(s, o, still);
+      lastW = W; cfg.rolling = false;      // a resize that leaves the width alone (a phone's address bar) must not stop the film
+      if (s.film) film(s, o, still, px, py, [L, T, W - L - R, H - T - B]);
+      if (cfg.rolled) cfg.rolled();
+      at = [];
+      circles.forEach(function(c, i){
+        var p = s.dots && s.dots[i];
+        if (!p) { at.push(null); return; }
+        var x = px(p[0]), y = py(p[1]);
+        c.style.transitionDelay = (i % 48) * 8 + 'ms';
+        c.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
+        c.style.fill = color(p[2]);
+        at.push([x, y]);
+      });
+      legend.textContent = '';
+      // A story keeps the space of its longest legend in every scene, so the captions never jump.
+      var spare = !(s.legend || []).length && cfg.scenes ? cfg.scenes.map(function(q){ return q.legend || []; })
+        .sort(function(a, b){ return b.length - a.length; })[0] : null;
+      legend.style.visibility = spare ? 'hidden' : '';
+      (spare || s.legend || []).forEach(function(k){
+        var li = h('li', '', legend);
+        if (cfg.pick) {
+          li = h('button', 'sga-pick', li); li.type = 'button'; li.dataset.c = k[0];
+          li.addEventListener('click', function(){ picked = picked === k[0] ? null : k[0]; fade(); });
+        }
+        var key = h('span', 'sga-key' + (k[0] === 'truth' ? ' sga-dia' : ''), li);
+        if (k[0] !== 'truth') key.style.background = color(k[0]);
+        li.appendChild(document.createTextNode(k[1])); });
+      if (!cfg.scenes && !(s.legend || []).length) legend.style.display = 'none';
+      fade();
+    }
+    // Dots start stacked at the bottom of the stage so the first scene has somewhere to fly in from.
+    function park(){ W = stage.clientWidth || 600; circles.forEach(function(c, i){
+      c.style.transitionDelay = '0ms'; c.style.opacity = 0; c.style.transform = 'translate(' + (W * (i + .5) / n).toFixed(1) + 'px,' + H + 'px)'; }); }
+    svg.addEventListener('pointermove', function(ev){
+      if (!scene) return;
+      var b = svg.getBoundingClientRect(), k = W / b.width, mx = (ev.clientX - b.left) * k, my = (ev.clientY - b.top) * k, text = null, x = mx, y = my, best = 22;
+      if (cfg.tips && scene.tip !== undefined) at.forEach(function(p, i){
+        if (!p || (picked !== null && scene.dots[i][2] !== picked)) return;
+        var d = Math.hypot(p[0] - mx, p[1] - my);
+        if (d < best) { best = d; text = cfg.tips[i][scene.tip]; x = p[0]; y = p[1]; } });
+      cellsAt.forEach(function(q){ if (!text && mx >= q[0] && mx < q[0] + q[2] && my >= q[1] && my < q[1] + q[3]) text = q[4]; });
+      if (!text) {
+        var near = 1e9;
+        rowsAt.forEach(function(r){
+          var d = r.y === null ? Math.abs(r.x - mx) : Math.abs(r.y - my);
+          if (r.tip && d < near && (r.y === null || d < r.h)) { near = d; text = r.tip; if (r.y === null) x = r.x; else y = r.y; } });
+      }
+      if (!text) { tip.style.display = 'none'; return; }
+      tip.textContent = text; tip.style.display = 'block';
+      tip.style.left = Math.max(0, Math.min(W - tip.offsetWidth, x + 12 + tip.offsetWidth > W ? x - 12 - tip.offsetWidth : x + 12)) + 'px';
+      tip.style.top = Math.max(0, y - tip.offsetHeight - 10) + 'px';
+    });
+    svg.addEventListener('pointerleave', function(){ tip.style.display = 'none'; });
+    var lastW = 0;
+    window.addEventListener('resize', function(){
+      if (scene && stage.clientWidth !== lastW) { lastW = stage.clientWidth; draw(scene, true); } });
+    return {draw: draw, park: park, el: stage, hold: function(b){ held = b; }};
+  }
+  // Two frames, so the parked position is painted before the transition to the first scene starts.
+  function soon(f){ requestAnimationFrame(function(){ requestAnimationFrame(f); }); }
+  function watch(node, on, off, share){
+    if (!('IntersectionObserver' in window)) { on(); return; }
+    new IntersectionObserver(function(es){ var e = es[es.length - 1]; if (e.isIntersecting) on(); else if (off) off(); },
+      {threshold: share}).observe(node);
+  }
+
+  function chart(id, cfg){
+    var box = document.getElementById(id), fall = box.closest('figure');
+    fall = fall && fall.querySelector('.sga-static');
+    if (fall) fall.style.display = 'none';
+    var st = Stage(box, cfg), seen = false;
+    function play(){ box.classList.add('sga-still'); st.park(); soon(function(){ st.draw(cfg.scene); }); }
+    watch(st.el, function(){ if (!seen) { seen = true; play(); } }, null, .3);
+    var fig = box.closest('figure'), btn = fig && fig.querySelector('.sga-replay');
+    if (btn && !reduce) { btn.hidden = false; btn.addEventListener('click', play); }
+  }
+
+  function story(id, cfg){
+    var box = document.getElementById(id), list = box.querySelector('.sga-steps'), items = list.children, N = cfg.scenes.length;
+    var holder = document.createElement('div');
+    box.insertBefore(holder, list);
+    var st = Stage(holder, cfg), cur = -1, playing = false, started = false, visible = false, timer = null;
+    var hush = ''; cfg.rolled = label;
+    box.classList.add('sga-live');
+    var bar = h('div', 'sga-bar', box), main = h('button', 'sga-btn sga-main', bar), back = h('button', 'sga-btn', bar, 'Back'),
+        next = h('button', 'sga-btn', bar, 'Next'), jumps = h('div', 'sga-jumps', bar);
+    [main, back, next].forEach(function(b){ b.type = 'button'; });
+    var js = cfg.scenes.map(function(s, i){
+      var b = h('button', 'sga-jump', jumps);
+      b.type = 'button'; b.title = s.title; b.setAttribute('aria-label', 'Step ' + (i + 1) + ' of ' + N + ': ' + s.title);
+      b.addEventListener('click', function(){ stop(); go(i); });
+      return b; });
+    function label(){ main.textContent = playing ? 'Pause' : (cur === N - 1 ? 'Replay' : 'Play');
+      if (cfg.rolling && !playing && hush !== 'story') main.textContent = hush ? 'Play' : 'Pause';
+      list.setAttribute('aria-live', playing ? 'off' : 'polite'); }
+    function go(i){
+      cur = i;
+      hush = '';
+      Array.prototype.forEach.call(items, function(li, k){ li.classList.toggle('sga-on', k === i); });
+      js.forEach(function(b, k){ b.classList.toggle('sga-done', k <= i); if (k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+      back.disabled = i === 0; next.disabled = i === N - 1;
+      st.draw(cfg.scenes[i]);
+      label(); queue();
+    }
+    function queue(){
+      clearTimeout(timer);
+      if (!playing || !visible) return;
+      if (cur === N - 1) { playing = false; label(); return; }
+      // Long enough to read the caption after the movement settles.
+      var film = cfg.scenes[cur].radar ? 1000 * cfg.scenes[cur].radar.frames.length + 2500 : 0;
+      if (cfg.scenes[cur].film) film = cfg.scenes[cur].film.ms * cfg.scenes[cur].film.labels.length + 3000;
+      timer = setTimeout(function(){ go(cur + 1); }, Math.max(film, 2600 + 230 * items[cur].textContent.split(/\s+/).length));
+    }
+    function stop(){ playing = false; started = true; clearTimeout(timer); label(); }
+    main.addEventListener('click', function(){
+      if (!playing && cfg.rolling && hush !== 'story') { hush = hush ? '' : 'film'; st.hold(!!hush); label(); return; }
+      hush = playing ? 'story' : '';
+      if (playing) { stop(); st.hold(true); return; }
+      st.hold(false); started = true; visible = true; playing = true;
+      if (cur === N - 1) go(0); else { label(); queue(); } });
+    back.addEventListener('click', function(){ stop(); if (cur > 0) go(cur - 1); });
+    next.addEventListener('click', function(){ stop(); if (cur < N - 1) go(cur + 1); });
+    items[0].classList.add('sga-on'); label();
+    watch(st.el, function(){
+      visible = true; if (cur >= 0 && playing) st.hold(false);
+      if (cur < 0) { box.firstChild && holder.classList.add('sga-still'); st.park();
+        soon(function(){ if (!started && !reduce) playing = true; if (cur < 0) go(0); }); }
+      else queue();
+    }, function(){ visible = false; clearTimeout(timer); if (playing) st.hold(true); }, .35);
+  }
+  window.SGA = {chart: chart, story: story};
+})();
+</script>
+<section class="sga" id="sga-predators" aria-label="The idea in motion"><p class="sga-kicker">The idea in motion</p><ol class="sga-steps"><li><strong>Chasing each other</strong> Prey multiply, so predators multiply. Predators eat the prey down, then starve, and it starts again: one round takes about 25 units of time.</li><li><strong>The same story as a loop</strong> Now each point shows both numbers at once. The path settles into a loop and stays on it. At the lowest point almost no prey are left (0.0027, against a high of 3.56).</li><li><strong>Less food for the prey, no more swings</strong> Same start, but the land can feed only half as many prey (a limit of 2.5, not 5). The swings die out and both numbers settle.</li><li><strong>Where the swings begin</strong> Up to a limit of 3, the prey hold steady. Above it, the highs get higher and the lows get lower. Richer land makes the prey less safe.</li></ol></section>
+<script>SGA.story("sga-predators",{"scenes":[{"title":"Chasing each other","x":{"min":0,"max":100,"ticks":[[0,"0"],[25,"25"],[50,"50"],[75,"75"],[100,"100"]],"label":"Time"},"y":{"min":0,"max":4,"ticks":[[0,"0"],[1,"1"],[2,"2"],[3,"3"],[4,"4"]],"label":"Population"},"legend":[[10,"Prey"],[11,"Predators"]],"hover":[[0.0,"Time 0: prey 1.00, predators 0.50"],[0.25,"Time 0: prey 1.12, predators 0.52"],[0.5,"Time 0: prey 1.25, predators 0.54"],[0.75,"Time 1: prey 1.38, predators 0.57"],[1.0,"Time 1: prey 1.51, predators 0.60"],[1.25,"Time 1: prey 1.65, predators 0.64"],[1.5,"Time 2: prey 1.78, predators 0.68"],[1.75,"Time 2: prey 1.90, predators 0.73"],[2.0,"Time 2: prey 2.01, predators 0.79"],[2.25,"Time 2: prey 2.10, predators 0.85"],[2.5,"Time 2: prey 2.18, predators 0.92"],[2.75,"Time 3: prey 2.24, predators 1.00"],[3.0,"Time 3: prey 2.27, predators 1.08"],[3.25,"Time 3: prey 2.28, predators 1.18"],[3.5,"Time 4: prey 2.27, predators 1.28"],[3.75,"Time 4: prey 2.22, predators 1.39"],[4.0,"Time 4: prey 2.15, predators 1.50"],[4.25,"Time 4: prey 2.06, predators 1.63"],[4.5,"Time 4: prey 1.93, predators 1.75"],[4.75,"Time 5: prey 1.79, predators 1.88"],[5.0,"Time 5: prey 1.62, predators 2.01"],[5.25,"Time 5: prey 1.44, predators 2.13"],[5.5,"Time 6: prey 1.25, predators 2.24"],[5.75,"Time 6: prey 1.05, predators 2.33"],[6.0,"Time 6: prey 0.86, predators 2.41"],[6.25,"Time 6: prey 0.69, predators 2.45"],[6.5,"Time 6: prey 0.53, predators 2.47"],[6.75,"Time 7: prey 0.40, predators 2.47"],[7.0,"Time 7: prey 0.30, predators 2.44"],[7.25,"Time 7: prey 0.23, predators 2.38"],[7.5,"Time 8: prey 0.17, predators 2.32"],[7.75,"Time 8: prey 0.12, predators 2.24"],[8.0,"Time 8: prey 0.10, predators 2.16"],[8.25,"Time 8: prey 0.07, predators 2.08"],[8.5,"Time 8: prey 0.06, predators 1.99"],[8.75,"Time 9: prey 0.05, predators 1.91"],[9.0,"Time 9: prey 0.04, predators 1.82"],[9.25,"Time 9: prey 0.03, predators 1.74"],[9.5,"Time 10: prey 0.03, predators 1.66"],[9.75,"Time 10: prey 0.02, predators 1.58"],[10.0,"Time 10: prey 0.02, predators 1.51"],[10.25,"Time 10: prey 0.02, predators 1.44"],[10.5,"Time 10: prey 0.02, predators 1.37"],[10.75,"Time 11: prey 0.01, predators 1.31"],[11.0,"Time 11: prey 0.01, predators 1.25"],[11.25,"Time 11: prey 0.01, predators 1.19"],[11.5,"Time 12: prey 0.01, predators 1.13"],[11.75,"Time 12: prey 0.01, predators 1.08"],[12.0,"Time 12: prey 0.01, predators 1.03"],[12.25,"Time 12: prey 0.01, predators 0.98"],[12.5,"Time 12: prey 0.01, predators 0.93"],[12.75,"Time 13: prey 0.01, predators 0.89"],[13.0,"Time 13: prey 0.01, predators 0.85"],[13.25,"Time 13: prey 0.01, predators 0.81"],[13.5,"Time 14: prey 0.01, predators 0.77"],[13.75,"Time 14: prey 0.01, predators 0.73"],[14.0,"Time 14: prey 0.02, predators 0.70"],[14.25,"Time 14: prey 0.02, predators 0.67"],[14.5,"Time 14: prey 0.02, predators 0.63"],[14.75,"Time 15: prey 0.02, predators 0.60"],[15.0,"Time 15: prey 0.02, predators 0.58"],[15.25,"Time 15: prey 0.03, predators 0.55"],[15.5,"Time 16: prey 0.03, predators 0.53"],[15.75,"Time 16: prey 0.03, predators 0.50"],[16.0,"Time 16: prey 0.04, predators 0.48"],[16.25,"Time 16: prey 0.04, predators 0.46"],[16.5,"Time 16: prey 0.05, predators 0.44"],[16.75,"Time 17: prey 0.06, predators 0.42"],[17.0,"Time 17: prey 0.07, predators 0.40"],[17.25,"Time 17: prey 0.08, predators 0.39"],[17.5,"Time 18: prey 0.09, predators 0.37"],[17.75,"Time 18: prey 0.10, predators 0.36"],[18.0,"Time 18: prey 0.12, predators 0.34"],[18.25,"Time 18: prey 0.14, predators 0.33"],[18.5,"Time 18: prey 0.17, predators 0.32"],[18.75,"Time 19: prey 0.20, predators 0.31"],[19.0,"Time 19: prey 0.24, predators 0.30"],[19.25,"Time 19: prey 0.28, predators 0.30"],[19.5,"Time 20: prey 0.33, predators 0.29"],[19.75,"Time 20: prey 0.40, predators 0.29"],[20.0,"Time 20: prey 0.47, predators 0.29"],[20.25,"Time 20: prey 0.55, predators 0.29"],[20.5,"Time 20: prey 0.65, predators 0.29"],[20.75,"Time 21: prey 0.77, predators 0.29"],[21.0,"Time 21: prey 0.90, predators 0.30"],[21.25,"Time 21: prey 1.04, predators 0.31"],[21.5,"Time 22: prey 1.20, predators 0.32"],[21.75,"Time 22: prey 1.38, predators 0.34"],[22.0,"Time 22: prey 1.56, predators 0.36"],[22.25,"Time 22: prey 1.75, predators 0.38"],[22.5,"Time 22: prey 1.95, predators 0.41"],[22.75,"Time 23: prey 2.14, predators 0.44"],[23.0,"Time 23: prey 2.33, predators 0.48"],[23.25,"Time 23: prey 2.50, predators 0.53"],[23.5,"Time 24: prey 2.66, predators 0.57"],[23.75,"Time 24: prey 2.80, predators 0.63"],[24.0,"Time 24: prey 2.91, predators 0.70"],[24.25,"Time 24: prey 2.99, predators 0.77"],[24.5,"Time 24: prey 3.05, predators 0.85"],[24.75,"Time 25: prey 3.07, predators 0.94"],[25.0,"Time 25: prey 3.07, predators 1.04"],[25.25,"Time 25: prey 3.04, predators 1.15"],[25.5,"Time 26: prey 2.97, predators 1.27"],[25.75,"Time 26: prey 2.88, predators 1.40"],[26.0,"Time 26: prey 2.75, predators 1.55"],[26.25,"Time 26: prey 2.60, predators 1.70"],[26.5,"Time 26: prey 2.42, predators 1.86"],[26.75,"Time 27: prey 2.21, predators 2.02"],[27.0,"Time 27: prey 1.98, predators 2.18"],[27.25,"Time 27: prey 1.73, predators 2.34"],[27.5,"Time 28: prey 1.46, predators 2.49"],[27.75,"Time 28: prey 1.20, predators 2.61"],[28.0,"Time 28: prey 0.94, predators 2.71"],[28.25,"Time 28: prey 0.71, predators 2.78"],[28.5,"Time 28: prey 0.52, predators 2.80"],[28.75,"Time 29: prey 0.37, predators 2.79"],[29.0,"Time 29: prey 0.26, predators 2.74"],[29.25,"Time 29: prey 0.18, predators 2.67"],[29.5,"Time 30: prey 0.12, predators 2.58"],[29.75,"Time 30: prey 0.09, predators 2.49"],[30.0,"Time 30: prey 0.06, predators 2.39"],[30.25,"Time 30: prey 0.04, predators 2.29"],[30.5,"Time 30: prey 0.03, predators 2.18"],[30.75,"Time 31: prey 0.03, predators 2.08"],[31.0,"Time 31: prey 0.02, predators 1.99"],[31.25,"Time 31: prey 0.01, predators 1.90"],[31.5,"Time 32: prey 0.01, predators 1.81"],[31.75,"Time 32: prey 0.01, predators 1.72"],[32.0,"Time 32: prey 0.01, predators 1.64"],[32.25,"Time 32: prey 0.01, predators 1.56"],[32.5,"Time 32: prey 0.01, predators 1.49"],[32.75,"Time 33: prey 0.01, predators 1.41"],[33.0,"Time 33: prey 0.01, predators 1.35"],[33.25,"Time 33: prey 0.01, predators 1.28"],[33.5,"Time 34: prey 0.01, predators 1.22"],[33.75,"Time 34: prey 0.00, predators 1.16"],[34.0,"Time 34: prey 0.00, predators 1.10"],[34.25,"Time 34: prey 0.00, predators 1.05"],[34.5,"Time 34: prey 0.00, predators 1.00"],[34.75,"Time 35: prey 0.00, predators 0.95"],[35.0,"Time 35: prey 0.00, predators 0.91"],[35.25,"Time 35: prey 0.00, predators 0.86"],[35.5,"Time 36: prey 0.01, predators 0.82"],[35.75,"Time 36: prey 0.01, predators 0.78"],[36.0,"Time 36: prey 0.01, predators 0.74"],[36.25,"Time 36: prey 0.01, predators 0.71"],[36.5,"Time 36: prey 0.01, predators 0.67"],[36.75,"Time 37: prey 0.01, predators 0.64"],[37.0,"Time 37: prey 0.01, predators 0.61"],[37.25,"Time 37: prey 0.01, predators 0.58"],[37.5,"Time 38: prey 0.01, predators 0.55"],[37.75,"Time 38: prey 0.01, predators 0.53"],[38.0,"Time 38: prey 0.01, predators 0.50"],[38.25,"Time 38: prey 0.01, predators 0.48"],[38.5,"Time 38: prey 0.01, predators 0.46"],[38.75,"Time 39: prey 0.02, predators 0.43"],[39.0,"Time 39: prey 0.02, predators 0.41"],[39.25,"Time 39: prey 0.02, predators 0.40"],[39.5,"Time 40: prey 0.03, predators 0.38"],[39.75,"Time 40: prey 0.03, predators 0.36"],[40.0,"Time 40: prey 0.04, predators 0.34"],[40.25,"Time 40: prey 0.04, predators 0.33"],[40.5,"Time 40: prey 0.05, predators 0.31"],[40.75,"Time 41: prey 0.06, predators 0.30"],[41.0,"Time 41: prey 0.07, predators 0.29"],[41.25,"Time 41: prey 0.08, predators 0.28"],[41.5,"Time 42: prey 0.10, predators 0.27"],[41.75,"Time 42: prey 0.12, predators 0.26"],[42.0,"Time 42: prey 0.14, predators 0.25"],[42.25,"Time 42: prey 0.17, predators 0.24"],[42.5,"Time 42: prey 0.21, predators 0.23"],[42.75,"Time 43: prey 0.25, predators 0.23"],[43.0,"Time 43: prey 0.30, predators 0.22"],[43.25,"Time 43: prey 0.37, predators 0.22"],[43.5,"Time 44: prey 0.44, predators 0.22"],[43.75,"Time 44: prey 0.53, predators 0.22"],[44.0,"Time 44: prey 0.63, predators 0.22"],[44.25,"Time 44: prey 0.75, predators 0.22"],[44.5,"Time 44: prey 0.89, predators 0.23"],[44.75,"Time 45: prey 1.05, predators 0.23"],[45.0,"Time 45: prey 1.22, predators 0.24"],[45.25,"Time 45: prey 1.42, predators 0.26"],[45.5,"Time 46: prey 1.62, predators 0.27"],[45.75,"Time 46: prey 1.84, predators 0.29"],[46.0,"Time 46: prey 2.06, predators 0.31"],[46.25,"Time 46: prey 2.29, predators 0.34"],[46.5,"Time 46: prey 2.50, predators 0.37"],[46.75,"Time 47: prey 2.70, predators 0.41"],[47.0,"Time 47: prey 2.89, predators 0.45"],[47.25,"Time 47: prey 3.05, predators 0.49"],[47.5,"Time 48: prey 3.18, predators 0.55"],[47.75,"Time 48: prey 3.29, predators 0.60"],[48.0,"Time 48: prey 3.37, predators 0.67"],[48.25,"Time 48: prey 3.42, predators 0.75"],[48.5,"Time 48: prey 3.44, predators 0.83"],[48.75,"Time 49: prey 3.43, predators 0.93"],[49.0,"Time 49: prey 3.39, predators 1.03"],[49.25,"Time 49: prey 3.32, predators 1.15"],[49.5,"Time 50: prey 3.23, predators 1.28"],[49.75,"Time 50: prey 3.10, predators 1.42"],[50.0,"Time 50: prey 2.95, predators 1.57"],[50.25,"Time 50: prey 2.77, predators 1.73"],[50.5,"Time 50: prey 2.57, predators 1.90"],[50.75,"Time 51: prey 2.33, predators 2.07"],[51.0,"Time 51: prey 2.07, predators 2.25"],[51.25,"Time 51: prey 1.80, predators 2.42"],[51.5,"Time 52: prey 1.51, predators 2.57"],[51.75,"Time 52: prey 1.22, predators 2.71"],[52.0,"Time 52: prey 0.95, predators 2.81"],[52.25,"Time 52: prey 0.70, predators 2.88"],[52.5,"Time 52: prey 0.50, predators 2.90"],[52.75,"Time 53: prey 0.35, predators 2.88"],[53.0,"Time 53: prey 0.24, predators 2.83"],[53.25,"Time 53: prey 0.16, predators 2.75"],[53.5,"Time 54: prey 0.11, predators 2.66"],[53.75,"Time 54: prey 0.07, predators 2.56"],[54.0,"Time 54: prey 0.05, predators 2.45"],[54.25,"Time 54: prey 0.04, predators 2.34"],[54.5,"Time 54: prey 0.03, predators 2.24"],[54.75,"Time 55: prey 0.02, predators 2.13"],[55.0,"Time 55: prey 0.01, predators 2.03"],[55.25,"Time 55: prey 0.01, predators 1.94"],[55.5,"Time 56: prey 0.01, predators 1.85"],[55.75,"Time 56: prey 0.01, predators 1.76"],[56.0,"Time 56: prey 0.01, predators 1.67"],[56.25,"Time 56: prey 0.01, predators 1.59"],[56.5,"Time 56: prey 0.01, predators 1.52"],[56.75,"Time 57: prey 0.00, predators 1.44"],[57.0,"Time 57: prey 0.00, predators 1.37"],[57.25,"Time 57: prey 0.00, predators 1.31"],[57.5,"Time 58: prey 0.00, predators 1.24"],[57.75,"Time 58: prey 0.00, predators 1.18"],[58.0,"Time 58: prey 0.00, predators 1.13"],[58.25,"Time 58: prey 0.00, predators 1.07"],[58.5,"Time 58: prey 0.00, predators 1.02"],[58.75,"Time 59: prey 0.00, predators 0.97"],[59.0,"Time 59: prey 0.00, predators 0.92"],[59.25,"Time 59: prey 0.00, predators 0.88"],[59.5,"Time 60: prey 0.00, predators 0.84"],[59.75,"Time 60: prey 0.00, predators 0.80"],[60.0,"Time 60: prey 0.00, predators 0.76"],[60.25,"Time 60: prey 0.00, predators 0.72"],[60.5,"Time 60: prey 0.00, predators 0.69"],[60.75,"Time 61: prey 0.00, predators 0.65"],[61.0,"Time 61: prey 0.01, predators 0.62"],[61.25,"Time 61: prey 0.01, predators 0.59"],[61.5,"Time 62: prey 0.01, predators 0.56"],[61.75,"Time 62: prey 0.01, predators 0.54"],[62.0,"Time 62: prey 0.01, predators 0.51"],[62.25,"Time 62: prey 0.01, predators 0.49"],[62.5,"Time 62: prey 0.01, predators 0.46"],[62.75,"Time 63: prey 0.01, predators 0.44"],[63.0,"Time 63: prey 0.01, predators 0.42"],[63.25,"Time 63: prey 0.01, predators 0.40"],[63.5,"Time 64: prey 0.02, predators 0.38"],[63.75,"Time 64: prey 0.02, predators 0.36"],[64.0,"Time 64: prey 0.02, predators 0.35"],[64.25,"Time 64: prey 0.03, predators 0.33"],[64.5,"Time 64: prey 0.03, predators 0.32"],[64.75,"Time 65: prey 0.04, predators 0.30"],[65.0,"Time 65: prey 0.05, predators 0.29"],[65.25,"Time 65: prey 0.06, predators 0.28"],[65.5,"Time 66: prey 0.07, predators 0.27"],[65.75,"Time 66: prey 0.08, predators 0.25"],[66.0,"Time 66: prey 0.10, predators 0.24"],[66.25,"Time 66: prey 0.12, predators 0.23"],[66.5,"Time 66: prey 0.14, predators 0.23"],[66.75,"Time 67: prey 0.17, predators 0.22"],[67.0,"Time 67: prey 0.21, predators 0.21"],[67.25,"Time 67: prey 0.25, predators 0.21"],[67.5,"Time 68: prey 0.31, predators 0.20"],[67.75,"Time 68: prey 0.37, predators 0.20"],[68.0,"Time 68: prey 0.45, predators 0.20"],[68.25,"Time 68: prey 0.54, predators 0.20"],[68.5,"Time 68: prey 0.64, predators 0.20"],[68.75,"Time 69: prey 0.77, predators 0.20"],[69.0,"Time 69: prey 0.91, predators 0.21"],[69.25,"Time 69: prey 1.07, predators 0.22"],[69.5,"Time 70: prey 1.26, predators 0.23"],[69.75,"Time 70: prey 1.46, predators 0.24"],[70.0,"Time 70: prey 1.67, predators 0.25"],[70.25,"Time 70: prey 1.90, predators 0.27"],[70.5,"Time 70: prey 2.13, predators 0.29"],[70.75,"Time 71: prey 2.36, predators 0.32"],[71.0,"Time 71: prey 2.58, predators 0.35"],[71.25,"Time 71: prey 2.79, predators 0.38"],[71.5,"Time 72: prey 2.97, predators 0.42"],[71.75,"Time 72: prey 3.14, predators 0.46"],[72.0,"Time 72: prey 3.27, predators 0.51"],[72.25,"Time 72: prey 3.38, predators 0.57"],[72.5,"Time 72: prey 3.46, predators 0.64"],[72.75,"Time 73: prey 3.51, predators 0.71"],[73.0,"Time 73: prey 3.53, predators 0.79"],[73.25,"Time 73: prey 3.52, predators 0.88"],[73.5,"Time 74: prey 3.49, predators 0.98"],[73.75,"Time 74: prey 3.43, predators 1.10"],[74.0,"Time 74: prey 3.34, predators 1.22"],[74.25,"Time 74: prey 3.22, predators 1.36"],[74.5,"Time 74: prey 3.07, predators 1.50"],[74.75,"Time 75: prey 2.90, predators 1.66"],[75.0,"Time 75: prey 2.70, predators 1.83"],[75.25,"Time 75: prey 2.47, predators 2.00"],[75.5,"Time 76: prey 2.22, predators 2.18"],[75.75,"Time 76: prey 1.94, predators 2.36"],[76.0,"Time 76: prey 1.65, predators 2.52"],[76.25,"Time 76: prey 1.36, predators 2.67"],[76.5,"Time 76: prey 1.07, predators 2.79"],[76.75,"Time 77: prey 0.81, predators 2.88"],[77.0,"Time 77: prey 0.59, predators 2.92"],[77.25,"Time 77: prey 0.41, predators 2.92"],[77.5,"Time 78: prey 0.28, predators 2.88"],[77.75,"Time 78: prey 0.19, predators 2.81"],[78.0,"Time 78: prey 0.12, predators 2.72"],[78.25,"Time 78: prey 0.09, predators 2.62"],[78.5,"Time 78: prey 0.06, predators 2.51"],[78.75,"Time 79: prey 0.04, predators 2.40"],[79.0,"Time 79: prey 0.03, predators 2.30"],[79.25,"Time 79: prey 0.02, predators 2.19"],[79.5,"Time 80: prey 0.02, predators 2.09"],[79.75,"Time 80: prey 0.01, predators 1.99"],[80.0,"Time 80: prey 0.01, predators 1.90"],[80.25,"Time 80: prey 0.01, predators 1.81"],[80.5,"Time 80: prey 0.01, predators 1.72"],[80.75,"Time 81: prey 0.01, predators 1.64"],[81.0,"Time 81: prey 0.01, predators 1.56"],[81.25,"Time 81: prey 0.00, predators 1.48"],[81.5,"Time 82: prey 0.00, predators 1.41"],[81.75,"Time 82: prey 0.00, predators 1.34"],[82.0,"Time 82: prey 0.00, predators 1.28"],[82.25,"Time 82: prey 0.00, predators 1.22"],[82.5,"Time 82: prey 0.00, predators 1.16"],[82.75,"Time 83: prey 0.00, predators 1.10"],[83.0,"Time 83: prey 0.00, predators 1.05"],[83.25,"Time 83: prey 0.00, predators 1.00"],[83.5,"Time 84: prey 0.00, predators 0.95"],[83.75,"Time 84: prey 0.00, predators 0.90"],[84.0,"Time 84: prey 0.00, predators 0.86"],[84.25,"Time 84: prey 0.00, predators 0.82"],[84.5,"Time 84: prey 0.00, predators 0.78"],[84.75,"Time 85: prey 0.00, predators 0.74"],[85.0,"Time 85: prey 0.00, predators 0.70"],[85.25,"Time 85: prey 0.00, predators 0.67"],[85.5,"Time 86: prey 0.00, predators 0.64"],[85.75,"Time 86: prey 0.01, predators 0.61"],[86.0,"Time 86: prey 0.01, predators 0.58"],[86.25,"Time 86: prey 0.01, predators 0.55"],[86.5,"Time 86: prey 0.01, predators 0.52"],[86.75,"Time 87: prey 0.01, predators 0.50"],[87.0,"Time 87: prey 0.01, predators 0.47"],[87.25,"Time 87: prey 0.01, predators 0.45"],[87.5,"Time 88: prey 0.01, predators 0.43"],[87.75,"Time 88: prey 0.01, predators 0.41"],[88.0,"Time 88: prey 0.01, predators 0.39"],[88.25,"Time 88: prey 0.02, predators 0.37"],[88.5,"Time 88: prey 0.02, predators 0.35"],[88.75,"Time 89: prey 0.02, predators 0.34"],[89.0,"Time 89: prey 0.03, predators 0.32"],[89.25,"Time 89: prey 0.03, predators 0.31"],[89.5,"Time 90: prey 0.04, predators 0.29"],[89.75,"Time 90: prey 0.05, predators 0.28"],[90.0,"Time 90: prey 0.06, predators 0.27"],[90.25,"Time 90: prey 0.07, predators 0.26"],[90.5,"Time 90: prey 0.08, predators 0.25"],[90.75,"Time 91: prey 0.10, predators 0.24"],[91.0,"Time 91: prey 0.12, predators 0.23"],[91.25,"Time 91: prey 0.14, predators 0.22"],[91.5,"Time 92: prey 0.18, predators 0.22"],[91.75,"Time 92: prey 0.21, predators 0.21"],[92.0,"Time 92: prey 0.26, predators 0.20"],[92.25,"Time 92: prey 0.31, predators 0.20"],[92.5,"Time 92: prey 0.38, predators 0.20"],[92.75,"Time 93: prey 0.46, predators 0.20"],[93.0,"Time 93: prey 0.55, predators 0.20"],[93.25,"Time 93: prey 0.66, predators 0.20"],[93.5,"Time 94: prey 0.79, predators 0.20"],[93.75,"Time 94: prey 0.94, predators 0.21"],[94.0,"Time 94: prey 1.10, predators 0.21"],[94.25,"Time 94: prey 1.29, predators 0.22"],[94.5,"Time 94: prey 1.49, predators 0.24"],[94.75,"Time 95: prey 1.71, predators 0.25"],[95.0,"Time 95: prey 1.94, predators 0.27"],[95.25,"Time 95: prey 2.17, predators 0.29"],[95.5,"Time 96: prey 2.40, predators 0.32"],[95.75,"Time 96: prey 2.62, predators 0.34"],[96.0,"Time 96: prey 2.82, predators 0.38"],[96.25,"Time 96: prey 3.01, predators 0.42"],[96.5,"Time 96: prey 3.17, predators 0.46"],[96.75,"Time 97: prey 3.31, predators 0.51"],[97.0,"Time 97: prey 3.41, predators 0.57"],[97.25,"Time 97: prey 3.49, predators 0.64"],[97.5,"Time 98: prey 3.54, predators 0.71"],[97.75,"Time 98: prey 3.55, predators 0.79"],[98.0,"Time 98: prey 3.54, predators 0.88"],[98.25,"Time 98: prey 3.50, predators 0.99"],[98.5,"Time 98: prey 3.44, predators 1.10"],[98.75,"Time 99: prey 3.35, predators 1.22"],[99.0,"Time 99: prey 3.23, predators 1.36"],[99.25,"Time 99: prey 3.08, predators 1.51"],[99.5,"Time 100: prey 2.90, predators 1.67"],[99.75,"Time 100: prey 2.70, predators 1.83"],[100.0,"Time 100: prey 2.47, predators 2.01"]],"film":{"labels":["Time 0","Time 0","Time 0","Time 1","Time 1","Time 1","Time 2","Time 2","Time 2","Time 2","Time 2","Time 3","Time 3","Time 3","Time 4","Time 4","Time 4","Time 4","Time 4","Time 5","Time 5","Time 5","Time 6","Time 6","Time 6","Time 6","Time 6","Time 7","Time 7","Time 7","Time 8","Time 8","Time 8","Time 8","Time 8","Time 9","Time 9","Time 9","Time 10","Time 10","Time 10","Time 10","Time 10","Time 11","Time 11","Time 11","Time 12","Time 12","Time 12","Time 12","Time 12","Time 13","Time 13","Time 13","Time 14","Time 14","Time 14","Time 14","Time 14","Time 15","Time 15","Time 15","Time 16","Time 16","Time 16","Time 16","Time 16","Time 17","Time 17","Time 17","Time 18","Time 18","Time 18","Time 18","Time 18","Time 19","Time 19","Time 19","Time 20","Time 20","Time 20","Time 20","Time 20","Time 21","Time 21","Time 21","Time 22","Time 22","Time 22","Time 22","Time 22","Time 23","Time 23","Time 23","Time 24","Time 24","Time 24","Time 24","Time 24","Time 25","Time 25","Time 25","Time 26","Time 26","Time 26","Time 26","Time 26","Time 27","Time 27","Time 27","Time 28","Time 28","Time 28","Time 28","Time 28","Time 29","Time 29","Time 29","Time 30","Time 30","Time 30","Time 30","Time 30","Time 31","Time 31","Time 31","Time 32","Time 32","Time 32","Time 32","Time 32","Time 33","Time 33","Time 33","Time 34","Time 34","Time 34","Time 34","Time 34","Time 35","Time 35","Time 35","Time 36","Time 36","Time 36","Time 36","Time 36","Time 37","Time 37","Time 37","Time 38","Time 38","Time 38","Time 38","Time 38","Time 39","Time 39","Time 39","Time 40","Time 40","Time 40","Time 40","Time 40","Time 41","Time 41","Time 41","Time 42","Time 42","Time 42","Time 42","Time 42","Time 43","Time 43","Time 43","Time 44","Time 44","Time 44","Time 44","Time 44","Time 45","Time 45","Time 45","Time 46","Time 46","Time 46","Time 46","Time 46","Time 47","Time 47","Time 47","Time 48","Time 48","Time 48","Time 48","Time 48","Time 49","Time 49","Time 49","Time 50","Time 50","Time 50","Time 50","Time 50","Time 51","Time 51","Time 51","Time 52","Time 52","Time 52","Time 52","Time 52","Time 53","Time 53","Time 53","Time 54","Time 54","Time 54","Time 54","Time 54","Time 55","Time 55","Time 55","Time 56","Time 56","Time 56","Time 56","Time 56","Time 57","Time 57","Time 57","Time 58","Time 58","Time 58","Time 58","Time 58","Time 59","Time 59","Time 59","Time 60","Time 60","Time 60","Time 60","Time 60","Time 61","Time 61","Time 61","Time 62","Time 62","Time 62","Time 62","Time 62","Time 63","Time 63","Time 63","Time 64","Time 64","Time 64","Time 64","Time 64","Time 65","Time 65","Time 65","Time 66","Time 66","Time 66","Time 66","Time 66","Time 67","Time 67","Time 67","Time 68","Time 68","Time 68","Time 68","Time 68","Time 69","Time 69","Time 69","Time 70","Time 70","Time 70","Time 70","Time 70","Time 71","Time 71","Time 71","Time 72","Time 72","Time 72","Time 72","Time 72","Time 73","Time 73","Time 73","Time 74","Time 74","Time 74","Time 74","Time 74","Time 75","Time 75","Time 75","Time 76","Time 76","Time 76","Time 76","Time 76","Time 77","Time 77","Time 77","Time 78","Time 78","Time 78","Time 78","Time 78","Time 79","Time 79","Time 79","Time 80","Time 80","Time 80","Time 80","Time 80","Time 81","Time 81","Time 81","Time 82","Time 82","Time 82","Time 82","Time 82","Time 83","Time 83","Time 83","Time 84","Time 84","Time 84","Time 84","Time 84","Time 85","Time 85","Time 85","Time 86","Time 86","Time 86","Time 86","Time 86","Time 87","Time 87","Time 87","Time 88","Time 88","Time 88","Time 88","Time 88","Time 89","Time 89","Time 89","Time 90","Time 90","Time 90","Time 90","Time 90","Time 91","Time 91","Time 91","Time 92","Time 92","Time 92","Time 92","Time 92","Time 93","Time 93","Time 93","Time 94","Time 94","Time 94","Time 94","Time 94","Time 95","Time 95","Time 95","Time 96","Time 96","Time 96","Time 96","Time 96","Time 97","Time 97","Time 97","Time 98","Time 98","Time 98","Time 98","Time 98","Time 99","Time 99","Time 99","Time 100","Time 100","Time 100"],"tracks":[{"p":[[0.0,1.0],[0.25,1.121],[0.5,1.248],[0.75,1.38],[1.0,1.514],[1.25,1.648],[1.5,1.777],[1.75,1.899],[2.0,2.009],[2.25,2.105],[2.5,2.182],[2.75,2.239],[3.0,2.273],[3.25,2.283],[3.5,2.266],[3.75,2.223],[4.0,2.153],[4.25,2.056],[4.5,1.934],[4.75,1.788],[5.0,1.621],[5.25,1.438],[5.5,1.245],[5.75,1.049],[6.0,0.86],[6.25,0.685],[6.5,0.531],[6.75,0.404],[7.0,0.302],[7.25,0.225],[7.5,0.167],[7.75,0.125],[8.0,0.095],[8.25,0.073],[8.5,0.057],[8.75,0.046],[9.0,0.037],[9.25,0.031],[9.5,0.026],[9.75,0.022],[10.0,0.019],[10.25,0.017],[10.5,0.016],[10.75,0.014],[11.0,0.013],[11.25,0.013],[11.5,0.012],[11.75,0.012],[12.0,0.012],[12.25,0.012],[12.5,0.012],[12.75,0.012],[13.0,0.013],[13.25,0.013],[13.5,0.014],[13.75,0.015],[14.0,0.016],[14.25,0.017],[14.5,0.019],[14.75,0.021],[15.0,0.023],[15.25,0.026],[15.5,0.029],[15.75,0.033],[16.0,0.037],[16.25,0.042],[16.5,0.049],[16.75,0.056],[17.0,0.065],[17.25,0.076],[17.5,0.088],[17.75,0.103],[18.0,0.122],[18.25,0.143],[18.5,0.169],[18.75,0.2],[19.0,0.237],[19.25,0.281],[19.5,0.334],[19.75,0.396],[20.0,0.469],[20.25,0.554],[20.5,0.653],[20.75,0.767],[21.0,0.896],[21.25,1.041],[21.5,1.201],[21.75,1.375],[22.0,1.56],[22.25,1.753],[22.5,1.949],[22.75,2.143],[23.0,2.33],[23.25,2.505],[23.5,2.662],[23.75,2.797],[24.0,2.909],[24.25,2.993],[24.5,3.048],[24.75,3.074],[25.0,3.071],[25.25,3.037],[25.5,2.973],[25.75,2.879],[26.0,2.755],[26.25,2.601],[26.5,2.419],[26.75,2.211],[27.0,1.978],[27.25,1.725],[27.5,1.461],[27.75,1.196],[28.0,0.943],[28.25,0.714],[28.5,0.521],[28.75,0.369],[29.0,0.257],[29.25,0.177],[29.5,0.122],[29.75,0.085],[30.0,0.061],[30.25,0.044],[30.5,0.033],[30.75,0.025],[31.0,0.019],[31.25,0.015],[31.5,0.012],[31.75,0.01],[32.0,0.009],[32.25,0.007],[32.5,0.007],[32.75,0.006],[33.0,0.005],[33.25,0.005],[33.5,0.005],[33.75,0.004],[34.0,0.004],[34.25,0.004],[34.5,0.004],[34.75,0.004],[35.0,0.004],[35.25,0.004],[35.5,0.005],[35.75,0.005],[36.0,0.005],[36.25,0.005],[36.5,0.006],[36.75,0.006],[37.0,0.007],[37.25,0.008],[37.5,0.009],[37.75,0.01],[38.0,0.011],[38.25,0.012],[38.5,0.014],[38.75,0.016],[39.0,0.019],[39.25,0.022],[39.5,0.026],[39.75,0.03],[40.0,0.035],[40.25,0.042],[40.5,0.049],[40.75,0.059],[41.0,0.07],[41.25,0.083],[41.5,0.1],[41.75,0.12],[42.0,0.144],[42.25,0.174],[42.5,0.209],[42.75,0.252],[43.0,0.304],[43.25,0.366],[43.5,0.44],[43.75,0.528],[44.0,0.631],[44.25,0.751],[44.5,0.89],[44.75,1.047],[45.0,1.223],[45.25,1.415],[45.5,1.623],[45.75,1.84],[46.0,2.063],[46.25,2.285],[46.5,2.5],[46.75,2.703],[47.0,2.887],[47.25,3.049],[47.5,3.184],[47.75,3.291],[48.0,3.37],[48.25,3.419],[48.5,3.438],[48.75,3.428],[49.0,3.39],[49.25,3.323],[49.5,3.228],[49.75,3.105],[50.0,2.953],[50.25,2.774],[50.5,2.566],[50.75,2.332],[51.0,2.074],[51.25,1.797],[51.5,1.509],[51.75,1.222],[52.0,0.949],[52.25,0.705],[52.5,0.504],[52.75,0.348],[53.0,0.236],[53.25,0.159],[53.5,0.107],[53.75,0.074],[54.0,0.051],[54.25,0.037],[54.5,0.027],[54.75,0.02],[55.0,0.015],[55.25,0.012],[55.5,0.01],[55.75,0.008],[56.0,0.007],[56.25,0.006],[56.5,0.005],[56.75,0.004],[57.0,0.004],[57.25,0.004],[57.5,0.003],[57.75,0.003],[58.0,0.003],[58.25,0.003],[58.5,0.003],[58.75,0.003],[59.0,0.003],[59.25,0.003],[59.5,0.003],[59.75,0.003],[60.0,0.004],[60.25,0.004],[60.5,0.004],[60.75,0.004],[61.0,0.005],[61.25,0.005],[61.5,0.006],[61.75,0.007],[62.0,0.008],[62.25,0.009],[62.5,0.01],[62.75,0.011],[63.0,0.013],[63.25,0.015],[63.5,0.017],[63.75,0.02],[64.0,0.024],[64.25,0.028],[64.5,0.033],[64.75,0.04],[65.0,0.047],[65.25,0.056],[65.5,0.068],[65.75,0.081],[66.0,0.098],[66.25,0.118],[66.5,0.143],[66.75,0.172],[67.0,0.209],[67.25,0.253],[67.5,0.306],[67.75,0.369],[68.0,0.446],[68.25,0.537],[68.5,0.643],[68.75,0.768],[69.0,0.912],[69.25,1.075],[69.5,1.258],[69.75,1.458],[70.0,1.673],[70.25,1.898],[70.5,2.128],[70.75,2.357],[71.0,2.578],[71.25,2.785],[71.5,2.972],[71.75,3.136],[72.0,3.273],[72.25,3.382],[72.5,3.462],[72.75,3.512],[73.0,3.533],[73.25,3.525],[73.5,3.49],[73.75,3.427],[74.0,3.336],[74.25,3.218],[74.5,3.072],[74.75,2.899],[75.0,2.698],[75.25,2.47],[75.5,2.217],[75.75,1.942],[76.0,1.653],[76.25,1.358],[76.5,1.072],[76.75,0.81],[77.0,0.586],[77.25,0.409],[77.5,0.278],[77.75,0.186],[78.0,0.125],[78.25,0.085],[78.5,0.058],[78.75,0.041],[79.0,0.029],[79.25,0.022],[79.5,0.016],[79.75,0.013],[80.0,0.01],[80.25,0.008],[80.5,0.007],[80.75,0.006],[81.0,0.005],[81.25,0.004],[81.5,0.004],[81.75,0.004],[82.0,0.003],[82.25,0.003],[82.5,0.003],[82.75,0.003],[83.0,0.003],[83.25,0.003],[83.5,0.003],[83.75,0.003],[84.0,0.003],[84.25,0.003],[84.5,0.003],[84.75,0.003],[85.0,0.004],[85.25,0.004],[85.5,0.004],[85.75,0.005],[86.0,0.005],[86.25,0.006],[86.5,0.007],[86.75,0.007],[87.0,0.008],[87.25,0.01],[87.5,0.011],[87.75,0.013],[88.0,0.015],[88.25,0.017],[88.5,0.02],[88.75,0.024],[89.0,0.028],[89.25,0.034],[89.5,0.04],[89.75,0.048],[90.0,0.057],[90.25,0.069],[90.5,0.082],[90.75,0.099],[91.0,0.12],[91.25,0.145],[91.5,0.176],[91.75,0.213],[92.0,0.258],[92.25,0.313],[92.5,0.378],[92.75,0.457],[93.0,0.55],[93.25,0.66],[93.5,0.787],[93.75,0.935],[94.0,1.101],[94.25,1.288],[94.5,1.491],[94.75,1.709],[95.0,1.936],[95.25,2.168],[95.5,2.398],[95.75,2.618],[96.0,2.824],[96.25,3.01],[96.5,3.171],[96.75,3.306],[97.0,3.412],[97.25,3.488],[97.5,3.535],[97.75,3.553],[98.0,3.543],[98.25,3.505],[98.5,3.439],[98.75,3.347],[99.0,3.227],[99.25,3.079],[99.5,2.904],[99.75,2.702],[100.0,2.472]],"c":10,"trail":1},{"p":[[0.0,0.5],[0.25,0.519],[0.5,0.541],[0.75,0.569],[1.0,0.601],[1.25,0.638],[1.5,0.681],[1.75,0.73],[2.0,0.786],[2.25,0.849],[2.5,0.919],[2.75,0.997],[3.0,1.083],[3.25,1.177],[3.5,1.279],[3.75,1.388],[4.0,1.505],[4.25,1.627],[4.5,1.754],[4.75,1.882],[5.0,2.008],[5.25,2.129],[5.5,2.239],[5.75,2.333],[6.0,2.406],[6.25,2.453],[6.5,2.473],[6.75,2.466],[7.0,2.435],[7.25,2.384],[7.5,2.318],[7.75,2.243],[8.0,2.161],[8.25,2.077],[8.5,1.991],[8.75,1.906],[9.0,1.822],[9.25,1.74],[9.5,1.661],[9.75,1.585],[10.0,1.511],[10.25,1.441],[10.5,1.373],[10.75,1.309],[11.0,1.247],[11.25,1.188],[11.5,1.132],[11.75,1.078],[12.0,1.027],[12.25,0.979],[12.5,0.932],[12.75,0.888],[13.0,0.846],[13.25,0.806],[13.5,0.768],[13.75,0.732],[14.0,0.698],[14.25,0.665],[14.5,0.634],[14.75,0.604],[15.0,0.577],[15.25,0.55],[15.5,0.525],[15.75,0.501],[16.0,0.479],[16.25,0.458],[16.5,0.438],[16.75,0.419],[17.0,0.402],[17.25,0.385],[17.5,0.37],[17.75,0.356],[18.0,0.343],[18.25,0.332],[18.5,0.321],[18.75,0.312],[19.0,0.304],[19.25,0.298],[19.5,0.293],[19.75,0.289],[20.0,0.288],[20.25,0.288],[20.5,0.29],[20.75,0.295],[21.0,0.302],[21.25,0.311],[21.5,0.324],[21.75,0.34],[22.0,0.359],[22.25,0.383],[22.5,0.411],[22.75,0.443],[23.0,0.481],[23.25,0.525],[23.5,0.575],[23.75,0.632],[24.0,0.696],[24.25,0.768],[24.5,0.85],[24.75,0.94],[25.0,1.041],[25.25,1.151],[25.5,1.273],[25.75,1.404],[26.0,1.546],[26.25,1.697],[26.5,1.856],[26.75,2.019],[27.0,2.182],[27.25,2.341],[27.5,2.487],[27.75,2.614],[28.0,2.713],[28.25,2.776],[28.5,2.8],[28.75,2.786],[29.0,2.741],[29.25,2.671],[29.5,2.584],[29.75,2.489],[30.0,2.388],[30.25,2.286],[30.5,2.184],[30.75,2.085],[31.0,1.989],[31.25,1.896],[31.5,1.806],[31.75,1.721],[32.0,1.639],[32.25,1.56],[32.5,1.486],[32.75,1.414],[33.0,1.346],[33.25,1.281],[33.5,1.22],[33.75,1.161],[34.0,1.105],[34.25,1.051],[34.5,1.001],[34.75,0.952],[35.0,0.906],[35.25,0.863],[35.5,0.821],[35.75,0.781],[36.0,0.744],[36.25,0.708],[36.5,0.674],[36.75,0.642],[37.0,0.611],[37.25,0.581],[37.5,0.554],[37.75,0.527],[38.0,0.502],[38.25,0.478],[38.5,0.456],[38.75,0.434],[39.0,0.414],[39.25,0.395],[39.5,0.377],[39.75,0.36],[40.0,0.343],[40.25,0.328],[40.5,0.314],[40.75,0.301],[41.0,0.288],[41.25,0.277],[41.5,0.266],[41.75,0.256],[42.0,0.248],[42.25,0.24],[42.5,0.233],[42.75,0.228],[43.0,0.223],[43.25,0.22],[43.5,0.218],[43.75,0.218],[44.0,0.219],[44.25,0.222],[44.5,0.228],[44.75,0.235],[45.0,0.244],[45.25,0.257],[45.5,0.272],[45.75,0.291],[46.0,0.313],[46.25,0.339],[46.5,0.369],[46.75,0.405],[47.0,0.445],[47.25,0.492],[47.5,0.545],[47.75,0.605],[48.0,0.673],[48.25,0.749],[48.5,0.835],[48.75,0.93],[49.0,1.035],[49.25,1.152],[49.5,1.28],[49.75,1.419],[50.0,1.569],[50.25,1.729],[50.5,1.898],[50.75,2.072],[51.0,2.247],[51.25,2.417],[51.5,2.574],[51.75,2.71],[52.0,2.814],[52.25,2.879],[52.5,2.901],[52.75,2.882],[53.0,2.829],[53.25,2.752],[53.5,2.658],[53.75,2.556],[54.0,2.449],[54.25,2.342],[54.5,2.237],[54.75,2.134],[55.0,2.034],[55.25,1.938],[55.5,1.846],[55.75,1.758],[56.0,1.674],[56.25,1.593],[56.5,1.517],[56.75,1.443],[57.0,1.374],[57.25,1.307],[57.5,1.244],[57.75,1.184],[58.0,1.127],[58.25,1.072],[58.5,1.02],[58.75,0.971],[59.0,0.924],[59.25,0.879],[59.5,0.837],[59.75,0.796],[60.0,0.758],[60.25,0.721],[60.5,0.686],[60.75,0.653],[61.0,0.622],[61.25,0.592],[61.5,0.563],[61.75,0.536],[62.0,0.51],[62.25,0.486],[62.5,0.463],[62.75,0.441],[63.0,0.42],[63.25,0.4],[63.5,0.381],[63.75,0.364],[64.0,0.347],[64.25,0.331],[64.5,0.316],[64.75,0.302],[65.0,0.289],[65.25,0.276],[65.5,0.265],[65.75,0.254],[66.0,0.244],[66.25,0.235],[66.5,0.227],[66.75,0.22],[67.0,0.214],[67.25,0.209],[67.5,0.205],[67.75,0.202],[68.0,0.201],[68.25,0.2],[68.5,0.202],[68.75,0.205],[69.0,0.21],[69.25,0.217],[69.5,0.226],[69.75,0.238],[70.0,0.253],[70.25,0.27],[70.5,0.291],[70.75,0.316],[71.0,0.346],[71.25,0.379],[71.5,0.418],[71.75,0.463],[72.0,0.513],[72.25,0.571],[72.5,0.636],[72.75,0.709],[73.0,0.791],[73.25,0.883],[73.5,0.985],[73.75,1.097],[74.0,1.221],[74.25,1.357],[74.5,1.504],[74.75,1.662],[75.0,1.829],[75.25,2.003],[75.5,2.181],[75.75,2.356],[76.0,2.523],[76.25,2.671],[76.5,2.793],[76.75,2.877],[77.0,2.918],[77.25,2.917],[77.5,2.877],[77.75,2.807],[78.0,2.718],[78.25,2.618],[78.5,2.511],[78.75,2.403],[79.0,2.296],[79.25,2.191],[79.5,2.089],[79.75,1.99],[80.0,1.896],[80.25,1.806],[80.5,1.719],[80.75,1.637],[81.0,1.558],[81.25,1.483],[81.5,1.411],[81.75,1.343],[82.0,1.278],[82.25,1.216],[82.5,1.157],[82.75,1.101],[83.0,1.048],[83.25,0.997],[83.5,0.949],[83.75,0.903],[84.0,0.859],[84.25,0.817],[84.5,0.778],[84.75,0.74],[85.0,0.704],[85.25,0.67],[85.5,0.638],[85.75,0.607],[86.0,0.578],[86.25,0.55],[86.5,0.524],[86.75,0.499],[87.0,0.475],[87.25,0.452],[87.5,0.431],[87.75,0.41],[88.0,0.391],[88.25,0.373],[88.5,0.355],[88.75,0.339],[89.0,0.323],[89.25,0.309],[89.5,0.295],[89.75,0.282],[90.0,0.27],[90.25,0.259],[90.5,0.248],[90.75,0.239],[91.0,0.23],[91.25,0.222],[91.5,0.216],[91.75,0.21],[92.0,0.205],[92.25,0.201],[92.5,0.198],[92.75,0.197],[93.0,0.197],[93.25,0.198],[93.5,0.202],[93.75,0.207],[94.0,0.214],[94.25,0.224],[94.5,0.236],[94.75,0.25],[95.0,0.268],[95.25,0.29],[95.5,0.315],[95.75,0.344],[96.0,0.378],[96.25,0.417],[96.5,0.462],[96.75,0.513],[97.0,0.571],[97.25,0.636],[97.5,0.709],[97.75,0.792],[98.0,0.884],[98.25,0.986],[98.5,1.099],[98.75,1.223],[99.0,1.36],[99.25,1.507],[99.5,1.665],[99.75,1.833],[100.0,2.008]],"c":11,"trail":1}],"ms":38,"r":5,"still":400}},{"title":"The same story as a loop","x":{"min":0,"max":4,"ticks":[[0,"0"],[1,"1"],[2,"2"],[3,"3"],[4,"4"]],"label":"Prey"},"y":{"min":0,"max":3.2,"ticks":[[0,"0"],[1,"1"],[2,"2"],[3,"3"]],"label":"Predators"},"film":{"labels":["Time 0","Time 0","Time 0","Time 1","Time 1","Time 1","Time 2","Time 2","Time 2","Time 2","Time 2","Time 3","Time 3","Time 3","Time 4","Time 4","Time 4","Time 4","Time 4","Time 5","Time 5","Time 5","Time 6","Time 6","Time 6","Time 6","Time 6","Time 7","Time 7","Time 7","Time 8","Time 8","Time 8","Time 8","Time 8","Time 9","Time 9","Time 9","Time 10","Time 10","Time 10","Time 10","Time 10","Time 11","Time 11","Time 11","Time 12","Time 12","Time 12","Time 12","Time 12","Time 13","Time 13","Time 13","Time 14","Time 14","Time 14","Time 14","Time 14","Time 15","Time 15","Time 15","Time 16","Time 16","Time 16","Time 16","Time 16","Time 17","Time 17","Time 17","Time 18","Time 18","Time 18","Time 18","Time 18","Time 19","Time 19","Time 19","Time 20","Time 20","Time 20","Time 20","Time 20","Time 21","Time 21","Time 21","Time 22","Time 22","Time 22","Time 22","Time 22","Time 23","Time 23","Time 23","Time 24","Time 24","Time 24","Time 24","Time 24","Time 25","Time 25","Time 25","Time 26","Time 26","Time 26","Time 26","Time 26","Time 27","Time 27","Time 27","Time 28","Time 28","Time 28","Time 28","Time 28","Time 29","Time 29","Time 29","Time 30","Time 30","Time 30","Time 30","Time 30","Time 31","Time 31","Time 31","Time 32","Time 32","Time 32","Time 32","Time 32","Time 33","Time 33","Time 33","Time 34","Time 34","Time 34","Time 34","Time 34","Time 35","Time 35","Time 35","Time 36","Time 36","Time 36","Time 36","Time 36","Time 37","Time 37","Time 37","Time 38","Time 38","Time 38","Time 38","Time 38","Time 39","Time 39","Time 39","Time 40","Time 40","Time 40","Time 40","Time 40","Time 41","Time 41","Time 41","Time 42","Time 42","Time 42","Time 42","Time 42","Time 43","Time 43","Time 43","Time 44","Time 44","Time 44","Time 44","Time 44","Time 45","Time 45","Time 45","Time 46","Time 46","Time 46","Time 46","Time 46","Time 47","Time 47","Time 47","Time 48","Time 48","Time 48","Time 48","Time 48","Time 49","Time 49","Time 49","Time 50","Time 50","Time 50","Time 50","Time 50","Time 51","Time 51","Time 51","Time 52","Time 52","Time 52","Time 52","Time 52","Time 53","Time 53","Time 53","Time 54","Time 54","Time 54","Time 54","Time 54","Time 55","Time 55","Time 55","Time 56","Time 56","Time 56","Time 56","Time 56","Time 57","Time 57","Time 57","Time 58","Time 58","Time 58","Time 58","Time 58","Time 59","Time 59","Time 59","Time 60","Time 60","Time 60","Time 60","Time 60","Time 61","Time 61","Time 61","Time 62","Time 62","Time 62","Time 62","Time 62","Time 63","Time 63","Time 63","Time 64","Time 64","Time 64","Time 64","Time 64","Time 65","Time 65","Time 65","Time 66","Time 66","Time 66","Time 66","Time 66","Time 67","Time 67","Time 67","Time 68","Time 68","Time 68","Time 68","Time 68","Time 69","Time 69","Time 69","Time 70","Time 70","Time 70","Time 70","Time 70","Time 71","Time 71","Time 71","Time 72","Time 72","Time 72","Time 72","Time 72","Time 73","Time 73","Time 73","Time 74","Time 74","Time 74","Time 74","Time 74","Time 75","Time 75","Time 75","Time 76","Time 76","Time 76","Time 76","Time 76","Time 77","Time 77","Time 77","Time 78","Time 78","Time 78","Time 78","Time 78","Time 79","Time 79","Time 79","Time 80","Time 80","Time 80","Time 80","Time 80","Time 81","Time 81","Time 81","Time 82","Time 82","Time 82","Time 82","Time 82","Time 83","Time 83","Time 83","Time 84","Time 84","Time 84","Time 84","Time 84","Time 85","Time 85","Time 85","Time 86","Time 86","Time 86","Time 86","Time 86","Time 87","Time 87","Time 87","Time 88","Time 88","Time 88","Time 88","Time 88","Time 89","Time 89","Time 89","Time 90","Time 90","Time 90","Time 90","Time 90","Time 91","Time 91","Time 91","Time 92","Time 92","Time 92","Time 92","Time 92","Time 93","Time 93","Time 93","Time 94","Time 94","Time 94","Time 94","Time 94","Time 95","Time 95","Time 95","Time 96","Time 96","Time 96","Time 96","Time 96","Time 97","Time 97","Time 97","Time 98","Time 98","Time 98","Time 98","Time 98","Time 99","Time 99","Time 99","Time 100","Time 100","Time 100"],"tracks":[{"p":[[1.0,0.5],[1.121,0.519],[1.248,0.541],[1.38,0.569],[1.514,0.601],[1.648,0.638],[1.777,0.681],[1.899,0.73],[2.009,0.786],[2.105,0.849],[2.182,0.919],[2.239,0.997],[2.273,1.083],[2.283,1.177],[2.266,1.279],[2.223,1.388],[2.153,1.505],[2.056,1.627],[1.934,1.754],[1.788,1.882],[1.621,2.008],[1.438,2.129],[1.245,2.239],[1.049,2.333],[0.86,2.406],[0.685,2.453],[0.531,2.473],[0.404,2.466],[0.302,2.435],[0.225,2.384],[0.167,2.318],[0.125,2.243],[0.095,2.161],[0.073,2.077],[0.057,1.991],[0.046,1.906],[0.037,1.822],[0.031,1.74],[0.026,1.661],[0.022,1.585],[0.019,1.511],[0.017,1.441],[0.016,1.373],[0.014,1.309],[0.013,1.247],[0.013,1.188],[0.012,1.132],[0.012,1.078],[0.012,1.027],[0.012,0.979],[0.012,0.932],[0.012,0.888],[0.013,0.846],[0.013,0.806],[0.014,0.768],[0.015,0.732],[0.016,0.698],[0.017,0.665],[0.019,0.634],[0.021,0.604],[0.023,0.577],[0.026,0.55],[0.029,0.525],[0.033,0.501],[0.037,0.479],[0.042,0.458],[0.049,0.438],[0.056,0.419],[0.065,0.402],[0.076,0.385],[0.088,0.37],[0.103,0.356],[0.122,0.343],[0.143,0.332],[0.169,0.321],[0.2,0.312],[0.237,0.304],[0.281,0.298],[0.334,0.293],[0.396,0.289],[0.469,0.288],[0.554,0.288],[0.653,0.29],[0.767,0.295],[0.896,0.302],[1.041,0.311],[1.201,0.324],[1.375,0.34],[1.56,0.359],[1.753,0.383],[1.949,0.411],[2.143,0.443],[2.33,0.481],[2.505,0.525],[2.662,0.575],[2.797,0.632],[2.909,0.696],[2.993,0.768],[3.048,0.85],[3.074,0.94],[3.071,1.041],[3.037,1.151],[2.973,1.273],[2.879,1.404],[2.755,1.546],[2.601,1.697],[2.419,1.856],[2.211,2.019],[1.978,2.182],[1.725,2.341],[1.461,2.487],[1.196,2.614],[0.943,2.713],[0.714,2.776],[0.521,2.8],[0.369,2.786],[0.257,2.741],[0.177,2.671],[0.122,2.584],[0.085,2.489],[0.061,2.388],[0.044,2.286],[0.033,2.184],[0.025,2.085],[0.019,1.989],[0.015,1.896],[0.012,1.806],[0.01,1.721],[0.009,1.639],[0.007,1.56],[0.007,1.486],[0.006,1.414],[0.005,1.346],[0.005,1.281],[0.005,1.22],[0.004,1.161],[0.004,1.105],[0.004,1.051],[0.004,1.001],[0.004,0.952],[0.004,0.906],[0.004,0.863],[0.005,0.821],[0.005,0.781],[0.005,0.744],[0.005,0.708],[0.006,0.674],[0.006,0.642],[0.007,0.611],[0.008,0.581],[0.009,0.554],[0.01,0.527],[0.011,0.502],[0.012,0.478],[0.014,0.456],[0.016,0.434],[0.019,0.414],[0.022,0.395],[0.026,0.377],[0.03,0.36],[0.035,0.343],[0.042,0.328],[0.049,0.314],[0.059,0.301],[0.07,0.288],[0.083,0.277],[0.1,0.266],[0.12,0.256],[0.144,0.248],[0.174,0.24],[0.209,0.233],[0.252,0.228],[0.304,0.223],[0.366,0.22],[0.44,0.218],[0.528,0.218],[0.631,0.219],[0.751,0.222],[0.89,0.228],[1.047,0.235],[1.223,0.244],[1.415,0.257],[1.623,0.272],[1.84,0.291],[2.063,0.313],[2.285,0.339],[2.5,0.369],[2.703,0.405],[2.887,0.445],[3.049,0.492],[3.184,0.545],[3.291,0.605],[3.37,0.673],[3.419,0.749],[3.438,0.835],[3.428,0.93],[3.39,1.035],[3.323,1.152],[3.228,1.28],[3.105,1.419],[2.953,1.569],[2.774,1.729],[2.566,1.898],[2.332,2.072],[2.074,2.247],[1.797,2.417],[1.509,2.574],[1.222,2.71],[0.949,2.814],[0.705,2.879],[0.504,2.901],[0.348,2.882],[0.236,2.829],[0.159,2.752],[0.107,2.658],[0.074,2.556],[0.051,2.449],[0.037,2.342],[0.027,2.237],[0.02,2.134],[0.015,2.034],[0.012,1.938],[0.01,1.846],[0.008,1.758],[0.007,1.674],[0.006,1.593],[0.005,1.517],[0.004,1.443],[0.004,1.374],[0.004,1.307],[0.003,1.244],[0.003,1.184],[0.003,1.127],[0.003,1.072],[0.003,1.02],[0.003,0.971],[0.003,0.924],[0.003,0.879],[0.003,0.837],[0.003,0.796],[0.004,0.758],[0.004,0.721],[0.004,0.686],[0.004,0.653],[0.005,0.622],[0.005,0.592],[0.006,0.563],[0.007,0.536],[0.008,0.51],[0.009,0.486],[0.01,0.463],[0.011,0.441],[0.013,0.42],[0.015,0.4],[0.017,0.381],[0.02,0.364],[0.024,0.347],[0.028,0.331],[0.033,0.316],[0.04,0.302],[0.047,0.289],[0.056,0.276],[0.068,0.265],[0.081,0.254],[0.098,0.244],[0.118,0.235],[0.143,0.227],[0.172,0.22],[0.209,0.214],[0.253,0.209],[0.306,0.205],[0.369,0.202],[0.446,0.201],[0.537,0.2],[0.643,0.202],[0.768,0.205],[0.912,0.21],[1.075,0.217],[1.258,0.226],[1.458,0.238],[1.673,0.253],[1.898,0.27],[2.128,0.291],[2.357,0.316],[2.578,0.346],[2.785,0.379],[2.972,0.418],[3.136,0.463],[3.273,0.513],[3.382,0.571],[3.462,0.636],[3.512,0.709],[3.533,0.791],[3.525,0.883],[3.49,0.985],[3.427,1.097],[3.336,1.221],[3.218,1.357],[3.072,1.504],[2.899,1.662],[2.698,1.829],[2.47,2.003],[2.217,2.181],[1.942,2.356],[1.653,2.523],[1.358,2.671],[1.072,2.793],[0.81,2.877],[0.586,2.918],[0.409,2.917],[0.278,2.877],[0.186,2.807],[0.125,2.718],[0.085,2.618],[0.058,2.511],[0.041,2.403],[0.029,2.296],[0.022,2.191],[0.016,2.089],[0.013,1.99],[0.01,1.896],[0.008,1.806],[0.007,1.719],[0.006,1.637],[0.005,1.558],[0.004,1.483],[0.004,1.411],[0.004,1.343],[0.003,1.278],[0.003,1.216],[0.003,1.157],[0.003,1.101],[0.003,1.048],[0.003,0.997],[0.003,0.949],[0.003,0.903],[0.003,0.859],[0.003,0.817],[0.003,0.778],[0.003,0.74],[0.004,0.704],[0.004,0.67],[0.004,0.638],[0.005,0.607],[0.005,0.578],[0.006,0.55],[0.007,0.524],[0.007,0.499],[0.008,0.475],[0.01,0.452],[0.011,0.431],[0.013,0.41],[0.015,0.391],[0.017,0.373],[0.02,0.355],[0.024,0.339],[0.028,0.323],[0.034,0.309],[0.04,0.295],[0.048,0.282],[0.057,0.27],[0.069,0.259],[0.082,0.248],[0.099,0.239],[0.12,0.23],[0.145,0.222],[0.176,0.216],[0.213,0.21],[0.258,0.205],[0.313,0.201],[0.378,0.198],[0.457,0.197],[0.55,0.197],[0.66,0.198],[0.787,0.202],[0.935,0.207],[1.101,0.214],[1.288,0.224],[1.491,0.236],[1.709,0.25],[1.936,0.268],[2.168,0.29],[2.398,0.315],[2.618,0.344],[2.824,0.378],[3.01,0.417],[3.171,0.462],[3.306,0.513],[3.412,0.571],[3.488,0.636],[3.535,0.709],[3.553,0.792],[3.543,0.884],[3.505,0.986],[3.439,1.099],[3.347,1.223],[3.227,1.36],[3.079,1.507],[2.904,1.665],[2.702,1.833],[2.472,2.008]],"c":10,"trail":1}],"ms":38,"r":6,"still":400}},{"title":"Less food for the prey, no more swings","x":{"min":0,"max":4,"ticks":[[0,"0"],[1,"1"],[2,"2"],[3,"3"],[4,"4"]],"label":"Prey"},"y":{"min":0,"max":3.2,"ticks":[[0,"0"],[1,"1"],[2,"2"],[3,"3"]],"label":"Predators"},"film":{"labels":["Time 0","Time 0","Time 1","Time 2","Time 2","Time 2","Time 3","Time 4","Time 4","Time 4","Time 5","Time 6","Time 6","Time 6","Time 7","Time 8","Time 8","Time 8","Time 9","Time 10","Time 10","Time 10","Time 11","Time 12","Time 12","Time 12","Time 13","Time 14","Time 14","Time 14","Time 15","Time 16","Time 16","Time 16","Time 17","Time 18","Time 18","Time 18","Time 19","Time 20","Time 20","Time 20","Time 21","Time 22","Time 22","Time 22","Time 23","Time 24","Time 24","Time 24","Time 25","Time 26","Time 26","Time 26","Time 27","Time 28","Time 28","Time 28","Time 29","Time 30","Time 30","Time 30","Time 31","Time 32","Time 32","Time 32","Time 33","Time 34","Time 34","Time 34","Time 35","Time 36","Time 36","Time 36","Time 37","Time 38","Time 38","Time 38","Time 39","Time 40","Time 40","Time 40","Time 41","Time 42","Time 42","Time 42","Time 43","Time 44","Time 44","Time 44","Time 45","Time 46","Time 46","Time 46","Time 47","Time 48","Time 48","Time 48","Time 49","Time 50","Time 50","Time 50","Time 51","Time 52","Time 52","Time 52","Time 53","Time 54","Time 54","Time 54","Time 55","Time 56","Time 56","Time 56","Time 57","Time 58","Time 58","Time 58","Time 59","Time 60","Time 60","Time 60","Time 61","Time 62","Time 62","Time 62","Time 63","Time 64","Time 64","Time 64","Time 65","Time 66","Time 66","Time 66","Time 67","Time 68","Time 68","Time 68","Time 69","Time 70","Time 70","Time 70","Time 71","Time 72","Time 72","Time 72","Time 73","Time 74","Time 74","Time 74","Time 75","Time 76","Time 76","Time 76","Time 77","Time 78","Time 78","Time 78","Time 79","Time 80","Time 80","Time 80","Time 81","Time 82","Time 82","Time 82","Time 83","Time 84","Time 84","Time 84","Time 85","Time 86","Time 86","Time 86","Time 87","Time 88","Time 88","Time 88","Time 89","Time 90","Time 90","Time 90","Time 91","Time 92","Time 92","Time 92","Time 93","Time 94","Time 94","Time 94","Time 95","Time 96","Time 96","Time 96","Time 97","Time 98","Time 98","Time 98","Time 99","Time 100","Time 100","Time 100","Time 101","Time 102","Time 102","Time 102","Time 103","Time 104","Time 104","Time 104","Time 105","Time 106","Time 106","Time 106","Time 107","Time 108","Time 108","Time 108","Time 109","Time 110","Time 110","Time 110","Time 111","Time 112","Time 112","Time 112","Time 113","Time 114","Time 114","Time 114","Time 115","Time 116","Time 116","Time 116","Time 117","Time 118","Time 118","Time 118","Time 119","Time 120","Time 120","Time 120","Time 121","Time 122","Time 122","Time 122","Time 123","Time 124","Time 124","Time 124","Time 125","Time 126","Time 126","Time 126","Time 127","Time 128","Time 128","Time 128","Time 129","Time 130","Time 130","Time 130","Time 131","Time 132","Time 132","Time 132","Time 133","Time 134","Time 134","Time 134","Time 135","Time 136","Time 136","Time 136","Time 137","Time 138","Time 138","Time 138","Time 139","Time 140","Time 140","Time 140","Time 141","Time 142","Time 142","Time 142","Time 143","Time 144","Time 144","Time 144","Time 145","Time 146","Time 146","Time 146","Time 147","Time 148","Time 148","Time 148","Time 149","Time 150","Time 150","Time 150","Time 151","Time 152","Time 152","Time 152","Time 153","Time 154","Time 154","Time 154","Time 155","Time 156","Time 156","Time 156","Time 157","Time 158","Time 158","Time 158","Time 159","Time 160","Time 160","Time 160","Time 161","Time 162","Time 162","Time 162","Time 163","Time 164","Time 164","Time 164","Time 165","Time 166","Time 166","Time 166","Time 167","Time 168","Time 168","Time 168","Time 169","Time 170","Time 170","Time 170","Time 171","Time 172","Time 172","Time 172","Time 173","Time 174","Time 174","Time 174","Time 175","Time 176","Time 176","Time 176","Time 177","Time 178","Time 178","Time 178","Time 179","Time 180","Time 180","Time 180","Time 181","Time 182","Time 182","Time 182","Time 183","Time 184","Time 184","Time 184","Time 185","Time 186","Time 186","Time 186","Time 187","Time 188","Time 188","Time 188","Time 189","Time 190","Time 190","Time 190","Time 191","Time 192","Time 192","Time 192","Time 193","Time 194","Time 194","Time 194","Time 195","Time 196","Time 196","Time 196","Time 197","Time 198","Time 198","Time 198","Time 199","Time 200","Time 200","Time 200","Time 201","Time 202","Time 202","Time 202","Time 203","Time 204","Time 204","Time 204","Time 205","Time 206","Time 206","Time 206","Time 207","Time 208","Time 208","Time 208","Time 209","Time 210","Time 210","Time 210","Time 211","Time 212","Time 212","Time 212","Time 213","Time 214","Time 214","Time 214","Time 215","Time 216","Time 216","Time 216","Time 217","Time 218","Time 218","Time 218","Time 219","Time 220","Time 220","Time 220","Time 221","Time 222","Time 222","Time 222","Time 223","Time 224","Time 224","Time 224","Time 225","Time 226","Time 226","Time 226","Time 227","Time 228","Time 228","Time 228","Time 229","Time 230","Time 230","Time 230","Time 231","Time 232","Time 232","Time 232","Time 233","Time 234","Time 234","Time 234","Time 235","Time 236","Time 236","Time 236","Time 237","Time 238","Time 238","Time 238","Time 239","Time 240","Time 240"],"tracks":[{"p":[[1.0,0.5],[1.125,0.538],[1.228,0.586],[1.302,0.644],[1.344,0.711],[1.353,0.787],[1.33,0.871],[1.28,0.96],[1.207,1.053],[1.114,1.144],[1.007,1.232],[0.893,1.309],[0.776,1.372],[0.663,1.417],[0.559,1.441],[0.468,1.444],[0.392,1.427],[0.331,1.393],[0.283,1.347],[0.247,1.292],[0.221,1.232],[0.203,1.169],[0.192,1.106],[0.186,1.045],[0.186,0.987],[0.19,0.932],[0.2,0.881],[0.214,0.836],[0.234,0.795],[0.26,0.76],[0.292,0.731],[0.332,0.707],[0.379,0.69],[0.433,0.679],[0.495,0.675],[0.562,0.678],[0.632,0.688],[0.702,0.706],[0.769,0.731],[0.828,0.762],[0.875,0.801],[0.908,0.846],[0.925,0.896],[0.924,0.949],[0.908,1.005],[0.876,1.061],[0.831,1.115],[0.777,1.165],[0.716,1.207],[0.652,1.241],[0.589,1.264],[0.528,1.275],[0.473,1.275],[0.424,1.265],[0.383,1.244],[0.349,1.216],[0.322,1.182],[0.301,1.144],[0.287,1.104],[0.278,1.062],[0.274,1.021],[0.276,0.982],[0.282,0.944],[0.293,0.91],[0.308,0.878],[0.328,0.851],[0.353,0.828],[0.383,0.81],[0.417,0.797],[0.455,0.788],[0.497,0.785],[0.54,0.787],[0.585,0.795],[0.628,0.808],[0.668,0.827],[0.703,0.85],[0.731,0.877],[0.75,0.909],[0.76,0.943],[0.76,0.98],[0.75,1.017],[0.73,1.053],[0.704,1.087],[0.671,1.118],[0.634,1.144],[0.594,1.164],[0.554,1.177],[0.515,1.184],[0.478,1.183],[0.445,1.176],[0.416,1.162],[0.392,1.144],[0.372,1.121],[0.357,1.096],[0.346,1.068],[0.34,1.04],[0.337,1.012],[0.339,0.984],[0.345,0.958],[0.355,0.934],[0.368,0.912],[0.385,0.893],[0.406,0.878],[0.429,0.866],[0.455,0.857],[0.483,0.853],[0.512,0.853],[0.542,0.857],[0.571,0.864],[0.599,0.876],[0.623,0.891],[0.643,0.909],[0.658,0.93],[0.667,0.953],[0.67,0.977],[0.667,1.002],[0.658,1.027],[0.644,1.051],[0.624,1.073],[0.602,1.091],[0.577,1.107],[0.551,1.118],[0.524,1.124],[0.498,1.126],[0.474,1.124],[0.452,1.117],[0.433,1.106],[0.416,1.093],[0.403,1.076],[0.393,1.058],[0.387,1.039],[0.384,1.019],[0.384,0.999],[0.387,0.98],[0.393,0.962],[0.402,0.946],[0.414,0.931],[0.428,0.919],[0.444,0.909],[0.462,0.903],[0.482,0.898],[0.502,0.897],[0.523,0.899],[0.543,0.904],[0.562,0.911],[0.578,0.921],[0.593,0.934],[0.604,0.948],[0.611,0.964],[0.614,0.98],[0.614,0.998],[0.609,1.015],[0.601,1.031],[0.589,1.047],[0.575,1.06],[0.559,1.071],[0.541,1.08],[0.523,1.085],[0.505,1.087],[0.488,1.087],[0.472,1.083],[0.457,1.077],[0.445,1.068],[0.434,1.058],[0.426,1.046],[0.42,1.032],[0.417,1.019],[0.416,1.005],[0.418,0.991],[0.422,0.978],[0.428,0.966],[0.436,0.955],[0.446,0.946],[0.457,0.938],[0.47,0.933],[0.484,0.929],[0.498,0.928],[0.513,0.929],[0.527,0.932],[0.54,0.937],[0.552,0.943],[0.562,0.952],[0.57,0.962],[0.575,0.973],[0.578,0.984],[0.578,0.996],[0.576,1.008],[0.571,1.02],[0.563,1.03],[0.554,1.04],[0.544,1.048],[0.532,1.054],[0.52,1.059],[0.507,1.061],[0.495,1.061],[0.483,1.059],[0.473,1.055],[0.463,1.05],[0.455,1.043],[0.449,1.035],[0.444,1.026],[0.441,1.016],[0.44,1.006],[0.441,0.996],[0.443,0.987],[0.448,0.978],[0.453,0.97],[0.46,0.963],[0.468,0.958],[0.477,0.954],[0.487,0.951],[0.497,0.95],[0.507,0.95],[0.517,0.952],[0.526,0.955],[0.534,0.959],[0.541,0.965],[0.547,0.972],[0.551,0.979],[0.554,0.988],[0.554,0.996],[0.553,1.004],[0.55,1.012],[0.545,1.02],[0.539,1.027],[0.532,1.033],[0.524,1.037],[0.516,1.04],[0.507,1.042],[0.498,1.043],[0.49,1.042],[0.482,1.039],[0.475,1.036],[0.469,1.031],[0.465,1.026],[0.461,1.02],[0.459,1.013],[0.458,1.006],[0.458,0.999],[0.459,0.992],[0.462,0.986],[0.466,0.98],[0.471,0.975],[0.476,0.971],[0.483,0.968],[0.489,0.966],[0.496,0.965],[0.504,0.965],[0.51,0.966],[0.517,0.968],[0.523,0.971],[0.528,0.975],[0.532,0.979],[0.535,0.985],[0.537,0.99],[0.538,0.996],[0.537,1.002],[0.535,1.008],[0.532,1.013],[0.528,1.018],[0.523,1.022],[0.518,1.026],[0.512,1.028],[0.506,1.03],[0.5,1.03],[0.494,1.03],[0.489,1.028],[0.484,1.026],[0.479,1.023],[0.476,1.019],[0.473,1.015],[0.471,1.01],[0.47,1.005],[0.47,1.0],[0.471,0.996],[0.473,0.991],[0.475,0.987],[0.479,0.983],[0.482,0.98],[0.487,0.978],[0.492,0.976],[0.497,0.975],[0.502,0.975],[0.507,0.976],[0.511,0.977],[0.515,0.979],[0.519,0.982],[0.522,0.985],[0.524,0.989],[0.526,0.993],[0.526,0.997],[0.526,1.001],[0.525,1.005],[0.523,1.009],[0.52,1.012],[0.517,1.015],[0.513,1.018],[0.509,1.019],[0.505,1.021],[0.501,1.021],[0.497,1.021],[0.493,1.02],[0.489,1.019],[0.486,1.016],[0.483,1.014],[0.481,1.011],[0.48,1.008],[0.479,1.004],[0.479,1.001],[0.479,0.998],[0.48,0.994],[0.482,0.991],[0.484,0.989],[0.487,0.986],[0.49,0.985],[0.494,0.983],[0.497,0.983],[0.501,0.982],[0.504,0.983],[0.507,0.984],[0.51,0.985],[0.513,0.987],[0.515,0.989],[0.517,0.992],[0.518,0.994],[0.518,0.997],[0.518,1.0],[0.518,1.003],[0.516,1.006],[0.515,1.008],[0.512,1.01],[0.51,1.012],[0.507,1.013],[0.504,1.014],[0.501,1.015],[0.498,1.015],[0.495,1.014],[0.493,1.013],[0.49,1.012],[0.489,1.01],[0.487,1.008],[0.486,1.006],[0.485,1.004],[0.485,1.001],[0.485,0.999],[0.486,0.996],[0.487,0.994],[0.489,0.992],[0.491,0.991],[0.493,0.989],[0.495,0.988],[0.497,0.988],[0.5,0.988],[0.502,0.988],[0.505,0.988],[0.507,0.989],[0.509,0.991],[0.51,0.992],[0.512,0.994],[0.512,0.996],[0.513,0.998],[0.513,1.0],[0.512,1.002],[0.512,1.004],[0.51,1.005],[0.509,1.007],[0.507,1.008],[0.505,1.009],[0.503,1.01],[0.501,1.01],[0.499,1.01],[0.497,1.01],[0.495,1.009],[0.494,1.009],[0.492,1.007],[0.491,1.006],[0.49,1.005],[0.49,1.003],[0.489,1.001],[0.49,0.999],[0.49,0.998],[0.491,0.996],[0.492,0.995],[0.493,0.994],[0.495,0.993],[0.496,0.992],[0.498,0.991],[0.5,0.991],[0.501,0.991],[0.503,0.992],[0.505,0.992],[0.506,0.993],[0.507,0.994],[0.508,0.995],[0.509,0.997],[0.509,0.998],[0.509,1.0],[0.509,1.001],[0.508,1.002],[0.507,1.004],[0.507,1.005],[0.505,1.006],[0.504,1.006],[0.503,1.007],[0.501,1.007],[0.5,1.007],[0.498,1.007],[0.497,1.007],[0.496,1.006],[0.495,1.005],[0.494,1.004],[0.493,1.003],[0.493,1.002],[0.493,1.001],[0.493,1.0],[0.493,0.999],[0.493,0.998],[0.494,0.997],[0.495,0.996],[0.496,0.995],[0.497,0.994],[0.498,0.994],[0.5,0.994],[0.501,0.994],[0.502,0.994],[0.503,0.995],[0.504,0.995],[0.505,0.996],[0.506,0.997],[0.506,0.998],[0.506,0.998],[0.506,1.0],[0.506,1.001],[0.506,1.001],[0.505,1.002],[0.505,1.003],[0.504,1.004],[0.503,1.004],[0.502,1.005],[0.501,1.005],[0.5,1.005],[0.499,1.005],[0.498,1.005],[0.497,1.004],[0.496,1.004],[0.496,1.003],[0.495,1.003],[0.495,1.002],[0.495,1.001],[0.495,1.0],[0.495,0.999],[0.495,0.998],[0.496,0.998],[0.496,0.997],[0.497,0.997],[0.498,0.996],[0.499,0.996],[0.5,0.996],[0.5,0.996],[0.501,0.996],[0.502,0.996],[0.503,0.996],[0.503,0.997],[0.504,0.998],[0.504,0.998],[0.504,0.999],[0.504,1.0],[0.504,1.0],[0.504,1.001],[0.504,1.002],[0.503,1.002],[0.503,1.003],[0.502,1.003],[0.502,1.003],[0.501,1.004],[0.5,1.004],[0.499,1.004],[0.499,1.003],[0.498,1.003],[0.498,1.003],[0.497,1.002]],"c":12,"trail":1}],"ms":30,"r":6,"still":480}},{"title":"Where the swings begin","x":{"min":2,"max":5,"ticks":[[2,"2"],[3,"3"],[4,"4"],[5,"5"]],"label":"How many prey the land can feed"},"y":{"min":0,"max":4,"ticks":[[0,"0"],[1,"1"],[2,"2"],[3,"3"],[4,"4"]],"label":"Prey: highest and lowest"},"refs":[{"axis":"x","v":3.0,"label":"Swings begin"}],"lines":[{"pts":[[2.0,0.5],[2.1,0.5],[2.2,0.5],[2.3,0.5],[2.4,0.5],[2.5,0.5],[2.6,0.5],[2.7,0.5],[2.8,0.5],[2.9,0.5],[3.0,0.5],[3.1,0.887],[3.2,1.091],[3.3,1.267],[3.4,1.428],[3.5,1.581],[3.6,1.728],[3.7,1.87],[3.8,2.009],[3.9,2.145],[4.0,2.279],[4.1,2.412],[4.2,2.543],[4.3,2.673],[4.4,2.801],[4.5,2.929],[4.6,3.056],[4.7,3.183],[4.8,3.308],[4.9,3.433],[5.0,3.558]],"c":10},{"pts":[[2.0,0.5],[2.1,0.5],[2.2,0.5],[2.3,0.5],[2.4,0.5],[2.5,0.5],[2.6,0.5],[2.7,0.5],[2.8,0.5],[2.9,0.5],[3.0,0.5],[3.1,0.246],[3.2,0.174],[3.3,0.13],[3.4,0.1],[3.5,0.078],[3.6,0.061],[3.7,0.049],[3.8,0.039],[3.9,0.031],[4.0,0.025],[4.1,0.02],[4.2,0.016],[4.3,0.013],[4.4,0.01],[4.5,0.008],[4.6,0.007],[4.7,0.005],[4.8,0.004],[4.9,0.003],[5.0,0.003]],"c":11}],"legend":[[10,"Highest"],[11,"Lowest"]],"hover":[[2.0,"Limit 2: highest 0.50, lowest 0.50"],[2.1,"Limit 2.1: highest 0.50, lowest 0.50"],[2.2,"Limit 2.2: highest 0.50, lowest 0.50"],[2.3,"Limit 2.3: highest 0.50, lowest 0.50"],[2.4,"Limit 2.4: highest 0.50, lowest 0.50"],[2.5,"Limit 2.5: highest 0.50, lowest 0.50"],[2.6,"Limit 2.6: highest 0.50, lowest 0.50"],[2.7,"Limit 2.7: highest 0.50, lowest 0.50"],[2.8,"Limit 2.8: highest 0.50, lowest 0.50"],[2.9,"Limit 2.9: highest 0.50, lowest 0.50"],[3.0,"Limit 3: highest 0.50, lowest 0.50"],[3.1,"Limit 3.1: highest 0.89, lowest 0.25"],[3.2,"Limit 3.2: highest 1.09, lowest 0.17"],[3.3,"Limit 3.3: highest 1.27, lowest 0.13"],[3.4,"Limit 3.4: highest 1.43, lowest 0.10"],[3.5,"Limit 3.5: highest 1.58, lowest 0.08"],[3.6,"Limit 3.6: highest 1.73, lowest 0.06"],[3.7,"Limit 3.7: highest 1.87, lowest 0.05"],[3.8,"Limit 3.8: highest 2.01, lowest 0.04"],[3.9,"Limit 3.9: highest 2.15, lowest 0.03"],[4.0,"Limit 4: highest 2.28, lowest 0.03"],[4.1,"Limit 4.1: highest 2.41, lowest 0.02"],[4.2,"Limit 4.2: highest 2.54, lowest 0.02"],[4.3,"Limit 4.3: highest 2.67, lowest 0.01"],[4.4,"Limit 4.4: highest 2.80, lowest 0.01"],[4.5,"Limit 4.5: highest 2.93, lowest 0.01"],[4.6,"Limit 4.6: highest 3.06, lowest 0.01"],[4.7,"Limit 4.7: highest 3.18, lowest 0.01"],[4.8,"Limit 4.8: highest 3.31, lowest 0.00"],[4.9,"Limit 4.9: highest 3.43, lowest 0.00"],[5.0,"Limit 5: highest 3.56, lowest 0.00"]]}],"n":0,"tips":null,"height":380,"pick":false,"r":4.5});</script>
 <ul class="sg-tiles"><li class="sg-tile"><div class="sg-tile-in"><span class="sg-tile-value">3.0</span><span class="sg-tile-label">carrying capacity at which steady coexistence is lost (Hopf point)</span></div></li><li class="sg-tile"><div class="sg-tile-in"><span class="sg-tile-value">0.0027</span><span class="sg-tile-label">prey at the bottom of each cycle at K = 5 (peak 3.6)</span></div></li><li class="sg-tile"><div class="sg-tile-in"><span class="sg-tile-value">25</span><span class="sg-tile-label">period of the cycle (time units)</span></div></li></ul>
 <h3>The problem</h3>
 <p>Prey grow logistically; predators eat them but can only handle so many at once (a saturating, Holling type II functional response). Enriching the prey's environment (raising <span class="sg-im"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>K</mi></mrow></math></span>) sounds good for both species. What actually happens?</p>
@@ -438,7 +874,37 @@ window.SGW = SGW;
                              ['Prey equilibrium x*', xs, '', 2], ['Prey range (late)', mn.toFixed(2) + '–' + mx.toFixed(2)]]};
           }});</script>
 <h3>Key findings</h3>
-<ul class="sg-findings"><li><strong>Enrichment destabilises</strong>: raising <span class="sg-im"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>K</mi></mrow></math></span> past 3.0 does not raise the steady prey level (it is pinned at 0.50 by the predators) but triggers cycles that grow with <span class="sg-im"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>K</mi></mrow></math></span>.</li><li><strong>Big swings bring real risk</strong>: at K = 5 prey fall to 0.0027 and predators to 0.2 at the troughs; in a real population with chance events (Chapter 5) such lows invite extinction.</li><li><strong>A limit cycle is robust</strong>, unlike the neutral cycles of the classic Lotka–Volterra model (which conserve <code>dynamics.lotka_volterra_invariant</code>): disturb it and it returns to the same loop.</li></ul>
+<style>
+.sg-study ul.sg-findings.sgf{grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:.9rem}
+.sg-study ul.sgf>li{background:#fff;border:1px solid var(--sg-line);border-top:4px solid var(--sg-forest);border-radius:10px;
+  padding:1.1rem 1.2rem 1rem;display:flex;flex-direction:column}
+.sg-study ul.sgf>li:nth-child(3n+2){border-top-color:var(--sg-brass)}
+.sg-study ul.sgf>li:nth-child(3n){border-top-color:var(--sg-night)}
+.sg-study ul.sgf>li:last-child:nth-child(odd){grid-column:1/-1}
+.sg-study ul.sgf>li::before{content:none}
+.sg-study ul.sgf>li:hover{border-color:var(--sg-slate);box-shadow:0 10px 24px rgba(6,47,79,.10)}
+.sg-study .sgf .sg-tile-value{font-size:2.3rem;margin:0 0 .2rem}
+.sg-study .sgf-title{font-weight:600;color:var(--sg-ink);line-height:1.4;margin:0 0 .8rem}
+.sg-study .sgf-viz{margin:0 0 .9rem}
+.sg-study .sgf-pips{display:flex;flex-wrap:wrap;gap:5px;max-width:420px}
+.sg-study .sgf-pips i{width:14px;height:14px;border-radius:50%;background:var(--sg-line)}
+.sg-study .sgf-pips.sgf-many{gap:3px;max-width:340px}
+.sg-study .sgf-pips.sgf-many i{width:10px;height:10px}
+.sg-study .sgf-pips i.sgf-on{background:var(--sg-forest)}
+.sg-study .sgf-row{margin:0 0 .5rem;font-size:.8rem;color:var(--sg-muted)}
+.sg-study .sgf-row span{display:flex;justify-content:space-between;gap:.8rem;margin-bottom:.2rem}
+.sg-study .sgf-row b{color:var(--sg-ink);font-weight:600;white-space:nowrap}
+.sg-study .sgf-track{height:12px;background:var(--sg-mist);border-radius:0 4px 4px 0;overflow:hidden}
+.sg-study .sgf-track i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--sg-slate);transform-origin:left}
+.sg-study .sgf-track i.sgf-on{background:var(--sg-forest)}
+.sg-study .sgf-key{font-size:.76rem;color:var(--sg-muted);margin:.45rem 0 0}
+.sg-study .sgf-detail{font-size:.84rem;line-height:1.55;color:var(--sg-muted);margin:auto 0 0;padding-top:.7rem;border-top:1px solid var(--sg-line)}
+.sg-study.sg-js .sgf.sg-reveal .sgf-pips i.sgf-on{background:var(--sg-line);transition:background-color .3s ease calc(var(--p)*1.4s + .4s)}
+.sg-study.sg-js .sgf.sg-reveal.sg-in .sgf-pips i.sgf-on{background:var(--sg-forest)}
+.sg-study.sg-js .sgf.sg-reveal .sgf-track i{transform:scaleX(0);transition:transform 1s cubic-bezier(.2,.7,.2,1) calc(var(--p)*.6s + .4s)}
+.sg-study.sg-js .sgf.sg-reveal.sg-in .sgf-track i{transform:none}
+</style>
+<ul class="sg-findings sgf"><li><span class="sg-tile-value">Above 3</span><p class="sgf-title">the swings start, and they grow as the land gets richer</p><div class="sgf-viz"><div class="sgf-row"><span>Limit 5<b>3.55</b></span><div class="sgf-track"><i class="sgf-on" style="width:88.9%;--p:0.00"></i></div></div><div class="sgf-row"><span>Limit 4<b>2.25</b></span><div class="sgf-track"><i style="width:56.4%;--p:0.33"></i></div></div><div class="sgf-row"><span>Limit 2.5<b>0.00</b></span><div class="sgf-track"><i style="width:0.0%;--p:0.67"></i></div></div><p class="sgf-key">Gap between the most and the fewest prey.</p></div><p class="sgf-detail"><strong>Enrichment destabilises</strong>: raising <span class="sg-im"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>K</mi></mrow></math></span> past 3.0 does not raise the steady prey level (it is pinned at 0.50 by the predators) but triggers cycles that grow with <span class="sg-im"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>K</mi></mrow></math></span>.</p></li><li><span class="sg-tile-value">0.0027</span><p class="sgf-title">prey left at the lowest point, when the limit is 5</p><div class="sgf-viz"><div class="sgf-row"><span>Prey, at most<b>3.56</b></span><div class="sgf-track"><i style="width:89.0%;--p:0.00"></i></div></div><div class="sgf-row"><span>Prey, at least<b>0.0027</b></span><div class="sgf-track"><i class="sgf-on" style="width:0.1%;--p:0.50"></i></div></div><p class="sgf-key">Prey over one round.</p></div><p class="sgf-detail"><strong>Big swings bring real risk</strong>: at K = 5 prey fall to 0.0027 and predators to 0.2 at the troughs; in a real population with chance events (Chapter 5) such lows invite extinction.</p></li><li><span class="sg-tile-value">Every 25</span><p class="sgf-title">units of time, the same loop again, even after a disturbance</p><div class="sgf-viz"><div class="sgf-row"><span>Predators, at most<b>2.93</b></span><div class="sgf-track"><i class="sgf-on" style="width:73.2%;--p:0.00"></i></div></div><div class="sgf-row"><span>Predators, at least<b>0.20</b></span><div class="sgf-track"><i style="width:4.9%;--p:0.50"></i></div></div><p class="sgf-key">Predators over one round.</p></div><p class="sgf-detail"><strong>A limit cycle is robust</strong>, unlike the neutral cycles of the classic Lotka–Volterra model (which conserve <code>dynamics.lotka_volterra_invariant</code>): disturb it and it returns to the same loop.</p></li></ul>
 <pre class="sg-code"><code>from books.concrete_mathematics import dynamics as dy
 print(dy.rm_equilibrium(K=5.0, r=1, a=1, h=0.5, e=0.5, m=0.2))
 t, z = dy.settle(dy.rm_rhs, [1.0, 0.5], (1, 5.0, 1, 0.5, 0.5, 0.2), 2000, 200)
