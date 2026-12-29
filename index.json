@@ -435,7 +435,7 @@
   {
    "section": "songrove",
    "title": "Cacao cadmium",
-   "summary": "Blending lots to product-level EU limits with 25% headroom buys 100% of demand and cuts unsold lots from 42% to 28%; the planned 15% headroom would fail ~15% of product tests.",
+   "summary": "Blending lots to product-level EU limits with 25% headroom buys 100% of demand and cuts unsold lots from 42% to 28%; the planned 15% headroom would fail ~15% of the weakest blend's product tests.",
    "date": "2026-12-28",
    "url": "/songrove/s06_cacao_cadmium_blending/",
    "simulated": true,
