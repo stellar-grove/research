@@ -324,6 +324,7 @@ body{margin:0;background:#fff;color:#0D1C24;font-family:'Montserrat',system-ui,-
       function ghost(i){ el('path', {d: shape(F[i][1]), fill: 'none', stroke: NAVY, 'stroke-opacity': .2}, trail); }
       if (still || reduce) { F.forEach(function(f, i){ ghost(i); }); put(F[F.length - 1][1], F[F.length - 1][0]); return; }
       var i = 0, left = 700, last = null, MOVE = 550, REST = 450;
+      cfg.rolling = true;
       put(F[0][1], F[0][0]);
       function step(now){
         if (me !== run) return;
@@ -333,7 +334,7 @@ body{margin:0;background:#fff;color:#0D1C24;font-family:'Montserrat',system-ui,-
         if (i > 0) {
           var p = Math.min(1, (MOVE + REST - left) / MOVE), z = p * p * (3 - 2 * p);
           put(F[i][1].map(function(v, k){ return F[i - 1][1][k] + (v - F[i - 1][1][k]) * z; }), F[i][0]);
-          if (i === F.length - 1 && p === 1) { ghost(i); return; }
+          if (i === F.length - 1 && p === 1) { ghost(i); cfg.rolling = false; if (cfg.rolled) cfg.rolled(); return; }
         }
         requestAnimationFrame(step);
       }
@@ -488,8 +489,8 @@ body{margin:0;background:#fff;color:#0D1C24;font-family:'Montserrat',system-ui,-
           rowsAt.push({x: null, y: mid, h: slot / 2, tip: r.tip});
         });
       }
+      lastW = W; cfg.rolling = false;      // a resize that leaves the width alone (a phone's address bar) must not stop a radar or film
       if (s.radar) radar(s, o, still);
-      lastW = W; cfg.rolling = false;      // a resize that leaves the width alone (a phone's address bar) must not stop the film
       if (s.film) film(s, o, still, px, py, [L, T, W - L - R, H - T - B]);
       if (cfg.rolled) cfg.rolled();
       at = [];
@@ -571,6 +572,8 @@ body{margin:0;background:#fff;color:#0D1C24;font-family:'Montserrat',system-ui,-
     var holder = document.createElement('div');
     box.insertBefore(holder, list);
     var st = Stage(holder, cfg), cur = -1, playing = false, started = false, visible = false, timer = null;
+    // The main button pauses and resumes a radar or film even when the story isn't playing itself (last scene; after Back, Next
+    // or a jump). ``hush`` says what was paused: the "scene" alone, or the whole "story".
     var hush = ''; cfg.rolled = label;
     box.classList.add('sga-live');
     var bar = h('div', 'sga-bar', box), main = h('button', 'sga-btn sga-main', bar), back = h('button', 'sga-btn', bar, 'Back'),
@@ -604,7 +607,7 @@ body{margin:0;background:#fff;color:#0D1C24;font-family:'Montserrat',system-ui,-
     }
     function stop(){ playing = false; started = true; clearTimeout(timer); label(); }
     main.addEventListener('click', function(){
-      if (!playing && cfg.rolling && hush !== 'story') { hush = hush ? '' : 'film'; st.hold(!!hush); label(); return; }
+      if (!playing && cfg.rolling && hush !== 'story') { hush = hush ? '' : 'scene'; st.hold(!!hush); label(); return; }
       hush = playing ? 'story' : '';
       if (playing) { stop(); st.hold(true); return; }
       st.hold(false); started = true; visible = true; playing = true;
